@@ -12,7 +12,9 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = Path(r"G:\streaming app\scraper\worker_export")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SRC = REPO_ROOT / "scraper" / "worker_export"
+WRANGLER_BIN = REPO_ROOT / "frontend" / "node_modules" / ".bin" / ("wrangler.cmd" if sys.platform == "win32" else "wrangler")
 BUCKET = "streamapp-catalog"
 
 def upload_file(rel_path: str):
@@ -21,17 +23,18 @@ def upload_file(rel_path: str):
         return (rel_path, False, "file not found")
     
     key = f"{BUCKET}/{rel_path.replace(os.sep, '/')}"
+    wrangler_exe = str(WRANGLER_BIN) if WRANGLER_BIN.exists() else ("wrangler.cmd" if sys.platform == "win32" else "wrangler")
     cmd = [
-        "npx", "wrangler", "r2", "object", "put", key,
+        wrangler_exe, "r2", "object", "put", key,
         "--file", str(file_path),
         "--content-type", "application/json",
-        "--remote", "-y"
+        "--remote"
     ]
     for attempt in range(3):
         try:
             res = subprocess.run(
                 cmd,
-                shell=True,
+                cwd=str(REPO_ROOT / "frontend"),
                 capture_output=True,
                 text=True,
                 encoding="utf-8",

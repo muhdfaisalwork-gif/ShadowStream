@@ -738,33 +738,73 @@ def build_schema_json(topic: dict, cover_img: str, faqs: list[dict], featured_ti
     }
 
 
+def _resolve_wrangler_bin() -> str:
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    local_cmd = os.path.join(repo_root, "frontend", "node_modules", ".bin", "wrangler.cmd" if sys.platform == "win32" else "wrangler")
+    if os.path.exists(local_cmd):
+        return local_cmd
+    return "wrangler.cmd" if sys.platform == "win32" else "wrangler"
+
+
 def upload_to_r2(local_path: str, r2_key: str) -> bool:
     """Uploads a generated file to Cloudflare R2 bucket streamapp-catalog."""
-    cmd_str = f'npx wrangler r2 object put "streamapp-catalog/{r2_key}" --file="{local_path}" --remote'
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    wrangler_bin = _resolve_wrangler_bin()
+    cmd = [
+        wrangler_bin, "r2", "object", "put",
+        f"streamapp-catalog/{r2_key}",
+        f"--file={local_path}",
+        "--content-type=application/json; charset=utf-8",
+        "--remote",
+    ]
     try:
         res = subprocess.run(
-            cmd_str,
+            cmd,
+            cwd=os.path.join(repo_root, "frontend"),
             capture_output=True,
             encoding="utf-8",
             errors="replace",
             timeout=60,
-            shell=True
         )
         if res.returncode == 0:
             print(f"  [R2 Upload] ✓ Synced {r2_key} to streamapp-catalog", flush=True)
             return True
         else:
             err_msg = (res.stderr or res.stdout or "").strip()
-            print(f"  [R2 Upload] Notice on {r2_key}: {err_msg[:80]}", flush=True)
+            print(f"  [R2 Upload] Notice on {r2_key}: {err_msg[:120]}", flush=True)
             return False
     except Exception as e:
         print(f"  [R2 Upload] Exception uploading {r2_key}: {e}", flush=True)
         return False
 
 
+def ping_search_engines(new_slugs: list[str]) -> None:
+    """Non-fatal search-engine / IndexNow ping for newly published blog URLs and sitemaps."""
+    if not new_slugs:
+        return
+    indexnow_key = os.environ.get("INDEXNOW_KEY", "").strip()
+    if indexnow_key:
+        try:
+            payload = json.dumps({
+                "host": "www.ssmoviestvs.site",
+                "key": indexnow_key,
+                "urlList": [f"https://www.ssmoviestvs.site/blog/{s}" for s in new_slugs[:20]],
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.indexnow.org/indexnow",
+                data=payload,
+                headers={"Content-Type": "application/json; charset=utf-8"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                print(f"  [IndexNow] Pinged {len(new_slugs)} URL(s) -> HTTP {resp.status}")
+        except Exception as e:
+            print(f"  [IndexNow] Notice (non-fatal): {e}")
+
+
 def run_seo_agent(
-    db_path: str = "G:/streaming app/scraper/catalog.db",
-    export_dir: str = "G:/streaming app/scraper/worker_export",
+    db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog.db"),
+    export_dir: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "worker_export"),
     force_all: bool = False
 ) -> list[dict]:
     conn = sqlite3.connect(db_path)
@@ -1010,7 +1050,7 @@ def run_seo_agent(
         json.dump(state_data, sf, indent=2)
     print(f"  ✓ Saved SEO state to {state_file}")
 
-    # 10. Run generate_sitemap.py
+    # 10. Run generate_sitemap.py & optional IndexNow ping
     sitemap_script = os.path.join(os.path.dirname(os.path.dirname(__file__)), "scripts", "generate_sitemap.py")
     if os.path.exists(sitemap_script):
         try:
@@ -1018,6 +1058,8 @@ def run_seo_agent(
             print("  ✓ Sitemap updated with all blogs and titles.")
         except Exception as e:
             print(f"  Notice updating sitemap: {e}")
+
+    ping_search_engines(sorted(changed_slugs))
 
     conn.close()
     print(f"\n[ShadowStream SEO Agent] Success: All {len(all_blogs_summary)} showbiz editorial articles verified, cross-backlinked, and uploaded to R2!")

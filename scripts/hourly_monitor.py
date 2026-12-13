@@ -133,16 +133,16 @@ def auto_heal_service(name, cfg):
 def trigger_deploy():
     log("  [DEPLOY] Changes or fixes detected. Deploying to Cloudflare Workers...")
     try:
-        npx_cmd = "npx.cmd" if sys.platform == "win32" else "npx"
+        local_wrangler = REPO / "frontend" / "node_modules" / ".bin" / ("wrangler.cmd" if sys.platform == "win32" else "wrangler")
+        wrangler_bin = str(local_wrangler) if local_wrangler.exists() else ("wrangler.cmd" if sys.platform == "win32" else "wrangler")
         r = subprocess.run(
-            [npx_cmd, "wrangler", "deploy"],
+            [wrangler_bin, "deploy"],
             cwd=str(REPO / "frontend"),
             capture_output=True,
             text=True,
             encoding="utf-8",
             errors="replace",
             timeout=180,
-            shell=(sys.platform == "win32")
         )
         if r.returncode == 0:
             log("  [DEPLOY SUCCESS] Cloudflare Worker deployed successfully.")
@@ -312,8 +312,8 @@ def get_seo_sync_info():
 
 def check_and_run_daily_catalog_sync():
     info = get_catalog_sync_info()
-    if info["elapsed_hours"] >= 24.0:
-        log("  [CATALOG SYNC] 24+ hours elapsed since last catalog sync. Triggering auto_daily_sync.py...")
+    if info["elapsed_hours"] >= 4.0:
+        log("  [CATALOG SYNC] 4+ hours elapsed since last catalog sync. Triggering auto_daily_sync.py...")
         try:
             r = subprocess.run(
                 [PYTHON_EXE, str(REPO / "scraper" / "auto_daily_sync.py")],
@@ -337,7 +337,7 @@ def check_and_run_daily_catalog_sync():
 
 def check_and_run_seo_agent():
     info = get_seo_sync_info()
-    if info["elapsed_hours"] >= 6.0:
+    if info["elapsed_hours"] >= 4.0:
         log(f"  [SEO] {info['elapsed_hours']:.1f} hours elapsed since last SEO cycle. Triggering run_seo_refresh()...")
         return run_seo_refresh()
     return False

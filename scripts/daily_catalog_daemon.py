@@ -21,7 +21,7 @@ STATE_FILE = SCRAPER_DIR / "daily_sync_state.json"
 LOG_FILE = LOGS_DIR / "daily_sync.log"
 PYTHON_EXE = sys.executable
 
-SYNC_INTERVAL_SECONDS = 24 * 3600  # 24 hours
+SYNC_INTERVAL_SECONDS = 4 * 3600   # 4 hours
 CHECK_INTERVAL_SECONDS = 300       # Check every 5 minutes
 
 
