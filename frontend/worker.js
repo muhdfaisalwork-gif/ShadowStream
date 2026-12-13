@@ -823,9 +823,9 @@ Sitemap: https://www.ssmoviestvs.site/sitemap_index.xml
           .on('head', {
             element(e) {
               // Inject Canonical Link & JSON-LD Structured Data
-              e.append(`\n    <link rel="canonical" href="${meta.canonical}" />`, { html: true });
+              e.append(`\n    <link rel="canonical" href="${escapeHtml(meta.canonical)}" />`, { html: true });
               if (meta.schema) {
-                e.append(`\n    <script type="application/ld+json">${JSON.stringify(meta.schema)}</script>`, { html: true });
+                e.append(`\n    <script type="application/ld+json">${safeJsonLd(meta.schema)}</script>`, { html: true });
               }
             }
           })
@@ -855,13 +855,27 @@ Sitemap: https://www.ssmoviestvs.site/sitemap_index.xml
 
       return new Response('Not found', { status: 404 });
     } catch (err) {
-      return new Response(`Worker Error: ${err.message}\n${err.stack}`, {
+      console.error('Worker Error:', err);
+      return new Response('Internal Server Error', {
         status: 500,
         headers: { 'Content-Type': 'text/plain' },
       });
     }
   }
 };
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeJsonLd(obj) {
+  return JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+}
 
 /**
  * Curated spotlight titles for SSR navigation & semantic crawler discovery.
@@ -960,25 +974,31 @@ async function resolvePageMetadata(pathname, url) {
       } catch (_) {}
     }
 
-    const titleName = item?.title || slug.replace(/-\d{4}.*$/, '').replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    const year = item?.year || '2026';
+    const rawTitleName = item?.title || slug.replace(/-\d{4}.*$/, '').replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const rawYear = item?.year || '2026';
     const mediaType = (item?.type || type) === 'tv' ? 'TVSeries' : ((item?.type || type) === 'anime' ? 'TVSeries' : 'Movie');
     const typeLabel = mediaType === 'TVSeries' ? 'TV Series' : 'Movie';
-    const overview = item?.overview || `Watch ${titleName} (${year}) online in Full HD with multiple fallback mirrors, original audio, and synchronized subtitles on ShadowStream.`;
+    const rawOverview = item?.overview || `Watch ${rawTitleName} (${rawYear}) online in Full HD with multiple fallback mirrors, original audio, and synchronized subtitles on ShadowStream.`;
     const rating = item?.rating ? Number(item.rating).toFixed(1) : '8.5';
-    const poster = item?.poster || 'https://www.ssmoviestvs.site/icons/shadowstream-banner.png';
+    const rawPoster = item?.poster || 'https://www.ssmoviestvs.site/icons/shadowstream-banner.png';
 
-    const title = `${titleName} (${year}) - Watch Free Online | ShadowStream`;
-    const description = `Stream ${titleName} (${year}) ${typeLabel} online in HD with multi-mirror playback and zero sign-up. ${overview.slice(0, 140)}`;
+    const titleName = escapeHtml(rawTitleName);
+    const year = escapeHtml(rawYear);
+    const overview = escapeHtml(rawOverview);
+    const poster = escapeHtml(rawPoster);
+    const safeSlug = escapeHtml(encodeURIComponent(slug));
+
+    const title = `${rawTitleName} (${rawYear}) - Watch Free Online | ShadowStream`;
+    const description = `Stream ${rawTitleName} (${rawYear}) ${typeLabel} online in HD with multi-mirror playback and zero sign-up. ${rawOverview.slice(0, 140)}`;
 
     const schema = {
       '@context': 'https://schema.org',
       '@type': mediaType,
-      'name': titleName,
+      'name': rawTitleName,
       'url': canonical,
-      'description': overview,
-      'datePublished': `${year}-01-01`,
-      'image': poster,
+      'description': rawOverview,
+      'datePublished': `${rawYear}-01-01`,
+      'image': rawPoster,
       'aggregateRating': {
         '@type': 'AggregateRating',
         'ratingValue': rating,
@@ -1002,7 +1022,7 @@ async function resolvePageMetadata(pathname, url) {
               <h1 style="font-size:32px;margin:0 0 16px 0;color:#fff;font-weight:800;">${titleName} (${year})</h1>
               <p style="font-size:16px;line-height:1.6;color:#ccc;margin-bottom:24px;">${overview}</p>
               <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
-                <a href="/play/${slug}" style="background:#e50914;color:#fff;font-weight:bold;padding:12px 28px;border-radius:6px;text-decoration:none;font-size:15px;display:inline-block;">▶ Watch Stream Online</a>
+                <a href="/play/${safeSlug}" style="background:#e50914;color:#fff;font-weight:bold;padding:12px 28px;border-radius:6px;text-decoration:none;font-size:15px;display:inline-block;">▶ Watch Stream Online</a>
                 <a href="/movies" style="background:#262626;color:#fff;font-weight:bold;padding:12px 20px;border-radius:6px;text-decoration:none;font-size:15px;display:inline-block;">Browse Catalog</a>
               </div>
               <p style="font-size:13px;color:#888;margin:0;">Features: 10 Instant Multi-Mirror Sources &bull; Original Audio &bull; Synchronized Multilingual Subtitles &bull; Zero Sign-Up Required</p>
