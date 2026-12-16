@@ -1,8 +1,8 @@
-version: 2.4.47
+version: 2.4.48
 files:
   - url: ShadowStream-Setup-x64.exe
-    sha512: GKt2lCOl2xNAh446rXF/+EGmzNwJPclWZ86/aNu1f09eDH9x06BYWrLUBLvipjq+Gf5jU5COGnJytDrz6wFJLw==
-    size: 81798085
+    sha512: o1RXykQwVxVRVXZV6itdU6JJyHJUXfMetGodFHQl+teAcP5MRw1g2xDiwy3CiKHZI7GWA7Oj2lc87RknbjJsvw==
+    size: 81771811
 path: ShadowStream-Setup-x64.exe
-sha512: GKt2lCOl2xNAh446rXF/+EGmzNwJPclWZ86/aNu1f09eDH9x06BYWrLUBLvipjq+Gf5jU5COGnJytDrz6wFJLw==
-releaseDate: '2026-11-06T03:55:44.990Z'
+sha512: o1RXykQwVxVRVXZV6itdU6JJyHJUXfMetGodFHQl+teAcP5MRw1g2xDiwy3CiKHZI7GWA7Oj2lc87RknbjJsvw==
+releaseDate: '2026-12-16T09:37:13.940Z'

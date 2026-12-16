@@ -13,7 +13,7 @@ import hashlib
 import plistlib
 from pathlib import Path
 
-REPO_ROOT = Path(r"G:\streaming app")
+REPO_ROOT = Path(__file__).resolve().parent.parent
 XTOOL_DIR = REPO_ROOT / "packaging" / "ios" / "ShadowStream-xtool"
 STREAMAPP_IOS = REPO_ROOT / "packaging" / "ios" / "StreamApp"
 DOWNLOADS_DIR = REPO_ROOT / "downloads"
@@ -155,21 +155,11 @@ def build_ipa():
     ipa_size = FINAL_IPA.stat().st_size
     print(f"  [✓] Built: {FINAL_IPA} ({ipa_size:,} bytes / {ipa_size / (1024*1024):.2f} MB)")
     
-    # 4. Copy to downloads and public directories
-    print("[4/5] Distributing IPA to repository download endpoints...")
+    # Copy to downloads directory (avoid placing 18MB+ binary under frontend/public/downloads to keep Wrangler static upload lean)
+    print("[4/5] Distributing IPA to downloads directory...")
     downloads_target = DOWNLOADS_DIR / IPA_NAME
     shutil.copy2(FINAL_IPA, downloads_target)
     print(f"  [✓] Copied to: {downloads_target}")
-    
-    frontend_public = REPO_ROOT / "frontend" / "public" / "downloads"
-    frontend_public.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(FINAL_IPA, frontend_public / IPA_NAME)
-    print(f"  [✓] Copied to: {frontend_public / IPA_NAME}")
-    
-    frontend_dist = REPO_ROOT / "frontend" / "dist" / IPA_NAME
-    if (REPO_ROOT / "frontend" / "dist").exists():
-        shutil.copy2(FINAL_IPA, frontend_dist)
-        print(f"  [✓] Copied to: {frontend_dist}")
         
     # Clean staging
     shutil.rmtree(staging_dir, ignore_errors=True)

@@ -374,7 +374,7 @@ function createWindow() {
             try {
                 window.ShadowStreamDesktop = {
                     version: '${app.getVersion()}',
-                    versionCode: 287,
+                    versionCode: 288,
                     platform: 'win32',
                     isElectron: true,
                     triggerUpdate: function() {
@@ -471,7 +471,7 @@ if (!gotTheLock) {
                         defaultId: 0,
                         cancelId: 1,
                         title: 'ShadowStream Update Ready',
-                        message: `ShadowStream v${info.version || '2.4.47'} has been downloaded and is ready to install.`,
+                        message: `ShadowStream v${info.version || app.getVersion() || '2.4.48'} has been downloaded and is ready to install.`,
                         detail: 'Restart the application now to apply the update and activate the hardened AdShield protection.'
                     }).then(({ response }) => {
                         if (response === 0) {

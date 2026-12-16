@@ -26,21 +26,35 @@ import sys
 import time
 import zipfile
 from pathlib import Path
-from PIL import Image
-
-SCRATCH = Path(r"C:\Users\Lucifer\.gemini\antigravity\brain\9b67df9c-ed18-47e9-89da-a96f43a473c9\scratch")
-AAPT2 = SCRATCH / "aapt2.exe"
-ANDROID_JAR = SCRATCH / "android.jar"
-R8_JAR = SCRATCH / "r8.jar"
-
-JDK = Path(r"C:\Users\Lucifer\.antigravity\extensions\redhat.java-1.54.0-win32-x64\jre\21.0.10-win32-x86_64\bin")
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
 
 REPO = Path(__file__).resolve().parent.parent
 
-# Official Android build-tools (r34). jarsigner alone only produces a v1 (JAR) signature,
-# which Android 11+ rejects for targetSdk >= 30 ("App not installed" / "package appears
-# to be invalid"). zipalign + apksigner produce the required aligned v2/v3-signed APK.
 BUILD_TOOLS = Path(os.environ.get("ANDROID_BUILD_TOOLS", str(REPO / ".android-tools" / "android-14")))
+SCRATCH = Path(r"C:\Users\Lucifer\.gemini\antigravity\brain\9b67df9c-ed18-47e9-89da-a96f43a473c9\scratch")
+AAPT2 = (BUILD_TOOLS / "aapt2.exe") if (BUILD_TOOLS / "aapt2.exe").exists() else (SCRATCH / "aapt2.exe")
+R8_JAR = (BUILD_TOOLS / "lib" / "d8.jar") if (BUILD_TOOLS / "lib" / "d8.jar").exists() else (SCRATCH / "r8.jar")
+ANDROID_JAR = Path(os.environ.get("ANDROID_PLATFORM_JAR", "")) if os.environ.get("ANDROID_PLATFORM_JAR") else (
+    (REPO / ".android-tools" / "android-34" / "android.jar") if (REPO / ".android-tools" / "android-34" / "android.jar").exists() else (SCRATCH / "android.jar")
+)
+
+def _detect_jdk_bin():
+    for candidate in (
+        os.environ.get("JAVA_HOME", ""),
+        shutil.which("javac") and str(Path(shutil.which("javac")).resolve().parent.parent) or "",
+        r"C:\Users\Lucifer\.antigravity\extensions\redhat.java-1.54.0-win32-x64\jre\21.0.10-win32-x86_64",
+    ):
+        if candidate:
+            p = Path(candidate)
+            b = p / "bin" if (p / "bin" / "javac.exe").exists() else p
+            if (b / "javac.exe").exists():
+                return b
+    return Path(r"C:\Users\Lucifer\.antigravity\extensions\redhat.java-1.54.0-win32-x64\jre\21.0.10-win32-x86_64\bin")
+
+JDK = _detect_jdk_bin()
 ADS_LIBS_DIR = REPO / ".android-tools" / "ads"
 ZIPALIGN = BUILD_TOOLS / "zipalign.exe"
 APKSIGNER_JAR = BUILD_TOOLS / "lib" / "apksigner.jar"
@@ -53,8 +67,8 @@ PACKAGE = "com.streamapp.app"
 APP_NAME = "ShadowStream"
 MIN_SDK = 24
 TARGET_SDK = 34
-VERSION_CODE = 287
-VERSION_NAME = "2.4.47"
+VERSION_CODE = 288
+VERSION_NAME = "2.4.48"
 APP_URL = "https://ssmoviestvs.site"
 ADMOB_APP_ID = "ca-app-pub-6153181915558699~3081162043"
 ADMOB_BANNER_UNIT_ID = "ca-app-pub-6153181915558699/4134243478"

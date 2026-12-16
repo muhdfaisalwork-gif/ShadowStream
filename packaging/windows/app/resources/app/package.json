@@ -1,8 +1,8 @@
 {
-  "name": "streamapp",
-  "productName": "StreamApp",
-  "version": "2.4.46",
-  "description": "StreamApp Desktop \u2014 Cinematic Streaming Aggregator across 42 nations",
+  "name": "shadowstream",
+  "productName": "ShadowStream",
+  "version": "2.4.48",
+  "description": "ShadowStream Desktop — Cinematic Streaming Aggregator across 42 nations",
   "main": "main.js",
-  "author": "StreamApp Foundation"
+  "author": "ShadowStream"
 }

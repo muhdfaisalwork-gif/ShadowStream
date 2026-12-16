@@ -129,21 +129,23 @@ export const KNOWN_TITLE_MAP: Record<string, { tmdbId?: number | string; imdbId?
 
 const CURRENT_APP_RELEASE = {
 
-    version: "2.4.47",
+    version: "2.4.48",
 
-    versionCode: 287,
+    versionCode: 288,
 
     minVersion: "1.0.0",
 
     name: "ShadowStream",
 
-    releaseDate: "2026-11-06",
+    releaseDate: "2026-12-16",
 
     apkUrl: "https://ssmoviestvs.site/downloads/ShadowStream.apk",
 
     desktopUrl: "https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe",
 
-    releaseNotes: "v2.4.47: Complete streaming platform catalogs (Netflix, Max, Disney+, Apple TV+, Prime, Crunchyroll, Hulu), live TMDB multi-search fallback for famous titles, permanent ban of vidy.st, resolved React Error #31 child object rendering crash.",
+    iosUrl: "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
+
+    releaseNotes: "v2.4.48: Live 4h global, country-wise & platform trending rails, AdSense & AdMob integration with hostile popup/casino AdShield preserved, fixed desktop header layout, and updated native app wrappers.",
 
 };
 
