@@ -34,7 +34,17 @@ export default function AdSenseBanner({ slot = '', format = 'auto', style = null
             document.head.appendChild(s);
         }
 
-        const timer = setTimeout(() => {
+        let attempts = 0;
+        let timer = null;
+        const tryPush = () => {
+            if (pushedRef.current) return;
+            const width = containerRef.current ? containerRef.current.offsetWidth : 0;
+            if (width <= 0 && attempts < 10) {
+                attempts += 1;
+                timer = setTimeout(tryPush, 200);
+                return;
+            }
+            if (width <= 0) return;
             try {
                 if (typeof window !== 'undefined') {
                     window.adsbygoogle = window.adsbygoogle || [];
@@ -42,9 +52,13 @@ export default function AdSenseBanner({ slot = '', format = 'auto', style = null
                     pushedRef.current = true;
                 }
             } catch (_) {}
-        }, 120);
+        };
 
-        return () => clearTimeout(timer);
+        timer = setTimeout(tryPush, 120);
+
+        return () => {
+            if (timer) clearTimeout(timer);
+        };
     }, []);
 
     if (Platform.OS !== 'web') {
