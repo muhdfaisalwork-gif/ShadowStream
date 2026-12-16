@@ -102,7 +102,7 @@ jobs:
       - name: Publish version.json to R2 releases bucket
         working-directory: downloads/streamapp-worker
         if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npx wrangler r2 object put "streamapp-releases/version.json" --file ../frontend/public/version.json --content-type "application/json; charset=utf-8" --remote
+        run: npx wrangler r2 object put "streamapp-releases/version.json" --file ../../frontend/public/version.json --content-type "application/json; charset=utf-8" --remote
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

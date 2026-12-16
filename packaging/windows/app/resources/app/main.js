@@ -3,6 +3,8 @@ const path = require('path');
 const fs = require('fs');
 
 const APP_URL = 'https://ssmoviestvs.site';
+const APP_VERSION_CODE = 289;
+const FALLBACK_INSTALLER_URL = 'https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe';
 
 let autoUpdater = null;
 try {
@@ -384,11 +386,14 @@ function createWindow() {
             try {
                 window.ShadowStreamDesktop = {
                     version: '${app.getVersion()}',
-                    versionCode: 288,
+                    versionCode: ${APP_VERSION_CODE},
                     platform: 'win32',
                     isElectron: true,
                     triggerUpdate: function() {
-                        window.location.href = 'https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe';
+                        if (window.ShadowStreamElectron && typeof window.ShadowStreamElectron.triggerUpdate === 'function') {
+                            return window.ShadowStreamElectron.triggerUpdate();
+                        }
+                        window.location.href = '${FALLBACK_INSTALLER_URL}';
                     }
                 };
             } catch(e) {}
@@ -433,8 +438,23 @@ if (!gotTheLock) {
     });
 
     app.whenReady().then(() => {
+        app.isQuitting = false;
         ipcMain.on('shadowstream:setNoAdsActive', (_, enabled) => {
             noAdsActive = Boolean(enabled);
+        });
+        ipcMain.handle('shadowstream:triggerUpdate', async () => {
+            if (autoUpdater) {
+                try {
+                    await autoUpdater.checkForUpdatesAndNotify();
+                    return { ok: true, mode: 'autoUpdater' };
+                } catch (err) {
+                    console.warn('[updater] Manual trigger fallback due to error:', err && err.message);
+                }
+            }
+            try {
+                await shell.openExternal(FALLBACK_INSTALLER_URL);
+            } catch (_) {}
+            return { ok: true, mode: 'externalFallback' };
         });
 
         // Network-Level AdShield: cancel ad/tracker & AdSense requests while No Ads is ON
@@ -477,6 +497,7 @@ if (!gotTheLock) {
         if (autoUpdater) {
             autoUpdater.autoDownload = true;
             autoUpdater.autoInstallOnAppQuit = true;
+            autoUpdater.allowDowngrade = false;
 
             autoUpdater.on('checking-for-update', () => {
                 console.log('[updater] Checking for updates on https://ssmoviestvs.site/downloads/ ...');
@@ -508,10 +529,19 @@ if (!gotTheLock) {
                         defaultId: 0,
                         cancelId: 1,
                         title: 'ShadowStream Update Ready',
-                        message: `ShadowStream v${info.version || app.getVersion() || '2.4.48'} has been downloaded and is ready to install.`,
+                        message: `ShadowStream v${info.version || app.getVersion() || '2.4.49'} has been downloaded and is ready to install.`,
                         detail: 'Restart the application now to apply the update and activate the hardened AdShield protection.'
                     }).then(({ response }) => {
                         if (response === 0) {
+                            app.isQuitting = true;
+                            try {
+                                if (mainWindow && !mainWindow.isDestroyed()) {
+                                    mainWindow.removeAllListeners('close');
+                                }
+                                BrowserWindow.getAllWindows().forEach((w) => {
+                                    if (!w.isDestroyed()) w.removeAllListeners('close');
+                                });
+                            } catch (_) {}
                             autoUpdater.quitAndInstall(false, true);
                         }
                     }).catch(() => {});

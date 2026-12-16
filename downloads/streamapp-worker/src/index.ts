@@ -129,9 +129,9 @@ export const KNOWN_TITLE_MAP: Record<string, { tmdbId?: number | string; imdbId?
 
 const CURRENT_APP_RELEASE = {
 
-    version: "2.4.48",
+    version: "2.4.49",
 
-    versionCode: 288,
+    versionCode: 289,
 
     minVersion: "1.0.0",
 
@@ -145,7 +145,7 @@ const CURRENT_APP_RELEASE = {
 
     iosUrl: "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
 
-    releaseNotes: "v2.4.48: Live 4h global, country-wise & platform trending rails, AdSense & AdMob integration with hostile popup/casino AdShield preserved, fixed desktop header layout, and updated native app wrappers.",
+    releaseNotes: "v2.4.49: Bundled electron-updater in Windows Desktop, fixed Android 14+ APK in-app installer & MIME handling, wired PWA install prompt, hardened cross-platform AdShield, and unified iOS CI build pipeline.",
 
 };
 
@@ -5046,11 +5046,11 @@ export default {
                         }
                     } catch (_) {}
                 }
-                const latestYml = `version: ${CURRENT_APP_RELEASE.version}\nfiles:\n  - url: ShadowStream-Setup-x64.exe\n    sha512: N6RimMa1Na9wLYIIHPmIQsb+p3vRUV9+URlUlFYf1SaOfZ6D7bf9CU2EtrytwnY6UscaCtTOl/egnCTBPZBVAA==\n    size: 115094528\npath: ShadowStream-Setup-x64.exe\nsha512: N6RimMa1Na9wLYIIHPmIQsb+p3vRUV9+URlUlFYf1SaOfZ6D7bf9CU2EtrytwnY6UscaCtTOl/egnCTBPZBVAA==\nreleaseDate: '2026-10-27T00:00:00.000Z'\n`;
+                const latestYml = `version: ${CURRENT_APP_RELEASE.version}\nfiles:\n  - url: ShadowStream-Setup-x64.exe\n    sha512: 4qp5Qj0dYyIGjoqid9/Cl/QvsnDyYFSex3m4UZHzCzXN4RUIk/PD4fI9/BEjqmD/T4/O2eoBzoTC+9hZ5pw8qQ==\n    size: 82097819\npath: ShadowStream-Setup-x64.exe\nsha512: 4qp5Qj0dYyIGjoqid9/Cl/QvsnDyYFSex3m4UZHzCzXN4RUIk/PD4fI9/BEjqmD/T4/O2eoBzoTC+9hZ5pw8qQ==\nreleaseDate: '2026-12-16T16:58:45.572Z'\n`;
                 return new Response(latestYml, {
                     headers: {
                         "Content-Type": "text/yaml; charset=utf-8",
-                        "Cache-Control": "no-cache, must-revalidate",
+                        "Cache-Control": "no-store, no-cache, must-revalidate",
                         "X-Content-Type-Options": "nosniff",
                         ...CORS,
                     },
@@ -5151,7 +5151,7 @@ export default {
 
                 if (!obj && (lowerName === "latest.yml" || lowerName === "latest-win.yml")) {
 
-                    const latestYml = `version: ${CURRENT_APP_RELEASE.version}\npath: ShadowStream-Setup-x64.exe\nsha512: d41d8cd98f00b204e9800998ecf8427e\nreleaseDate: '${new Date().toISOString()}'\n`;
+                    const latestYml = `version: ${CURRENT_APP_RELEASE.version}\nfiles:\n  - url: ShadowStream-Setup-x64.exe\n    sha512: 4qp5Qj0dYyIGjoqid9/Cl/QvsnDyYFSex3m4UZHzCzXN4RUIk/PD4fI9/BEjqmD/T4/O2eoBzoTC+9hZ5pw8qQ==\n    size: 82097819\npath: ShadowStream-Setup-x64.exe\nsha512: 4qp5Qj0dYyIGjoqid9/Cl/QvsnDyYFSex3m4UZHzCzXN4RUIk/PD4fI9/BEjqmD/T4/O2eoBzoTC+9hZ5pw8qQ==\nreleaseDate: '2026-12-16T16:58:45.572Z'\n`;
 
                     return new Response(latestYml, {
 
@@ -5159,7 +5159,7 @@ export default {
 
                             "Content-Type": "text/yaml; charset=utf-8",
 
-                            "Cache-Control": "no-cache, must-revalidate",
+                            "Cache-Control": "no-store, no-cache, must-revalidate",
 
                             "X-Content-Type-Options": "nosniff",
 

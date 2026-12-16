@@ -49,6 +49,7 @@ export default function UpdateBanner() {
                             action: () => {
                                 const dlUrl = remote.apkUrl || 'https://ssmoviestvs.site/downloads/ShadowStream.apk';
                                 setDownloading(true);
+                                setTimeout(() => setDownloading(false), 8000);
                                 if (typeof window.ShadowStreamNative.downloadUpdate === 'function') {
                                     window.ShadowStreamNative.downloadUpdate(dlUrl);
                                     if (typeof alert !== 'undefined') {
@@ -88,7 +89,12 @@ export default function UpdateBanner() {
                             action: () => {
                                 const dlUrl = remote.desktopUrl || 'https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe';
                                 setDownloading(true);
-                                if (typeof window.ShadowStreamDesktop?.triggerUpdate === 'function') {
+                                setTimeout(() => setDownloading(false), 8000);
+                                if (typeof window.ShadowStreamElectron?.triggerUpdate === 'function') {
+                                    Promise.resolve(window.ShadowStreamElectron.triggerUpdate()).catch(() => {
+                                        window.location.href = dlUrl;
+                                    });
+                                } else if (typeof window.ShadowStreamDesktop?.triggerUpdate === 'function') {
                                     window.ShadowStreamDesktop.triggerUpdate();
                                 } else {
                                     window.location.href = dlUrl;
@@ -142,6 +148,8 @@ export default function UpdateBanner() {
                     onPress={updateInfo.action}
                     disabled={downloading}
                     activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Update Now"
                 >
                     <Text style={styles.updateBtnText}>
                         {downloading ? 'Updating...' : 'Update Now'}

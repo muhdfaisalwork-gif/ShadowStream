@@ -1,6 +1,6 @@
 // Single source of truth for app versioning across all frontend targets
-export const CURRENT_VERSION = '2.4.48';
-export const CURRENT_CODE = 288;
+export const CURRENT_VERSION = '2.4.49';
+export const CURRENT_CODE = 289;
 export const CURRENT_RELEASE_DATE = 'December 16, 2026';
 
 /**

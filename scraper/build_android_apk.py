@@ -67,8 +67,8 @@ PACKAGE = "com.streamapp.app"
 APP_NAME = "ShadowStream"
 MIN_SDK = 24
 TARGET_SDK = 34
-VERSION_CODE = 288
-VERSION_NAME = "2.4.48"
+VERSION_CODE = 289
+VERSION_NAME = "2.4.49"
 APP_URL = "https://ssmoviestvs.site"
 ADMOB_APP_ID = "ca-app-pub-6153181915558699~3081162043"
 ADMOB_BANNER_UNIT_ID = "ca-app-pub-6153181915558699/4134243478"
@@ -446,7 +446,8 @@ public class MainActivity extends Activity {{
                             startActivity(manageIntent);
                         }}
                         String ua = web != null ? web.getSettings().getUserAgentString() : null;
-                        updateDownloadId = handleNativeDownload(downloadUrl, ua, "attachment; filename=\"ShadowStream.apk\"", "application/vnd.android.package-archive");
+                        String apkFileName = "ShadowStream-v" + System.currentTimeMillis() + ".apk";
+                        updateDownloadId = handleNativeDownload(downloadUrl, ua, "attachment; filename=\"" + apkFileName + "\"", "application/vnd.android.package-archive");
                         Toast.makeText(getApplicationContext(), "⬇ Downloading update... Installer will open automatically when finished.", Toast.LENGTH_LONG).show();
                     }} catch (Throwable t) {{
                         Toast.makeText(getApplicationContext(), "Download error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
@@ -754,7 +755,12 @@ public class MainActivity extends Activity {{
             }}
         }};
         try {{
-            registerReceiver(downloadReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+            IntentFilter dlFilter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+            if (Build.VERSION.SDK_INT >= 33) {{
+                registerReceiver(downloadReceiver, dlFilter, Context.RECEIVER_EXPORTED);
+            }} else {{
+                registerReceiver(downloadReceiver, dlFilter);
+            }}
         }} catch (Throwable ignored) {{}}
     }}
 
@@ -800,11 +806,21 @@ public class MainActivity extends Activity {{
                     return;
                 }}
             }}
-            Intent installIntent = new Intent(Intent.ACTION_VIEW);
-            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
-            installIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(installIntent);
+            updateDownloadId = -1L;
+            try {{
+                Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                installIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(installIntent);
+            }} catch (Throwable viewErr) {{
+                Intent fallbackIntent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+                fallbackIntent.setData(apkUri);
+                fallbackIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                fallbackIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                fallbackIntent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
+                startActivity(fallbackIntent);
+            }}
         }} catch (Throwable t) {{
             Toast.makeText(this, "Could not open installer: " + t.getMessage(), Toast.LENGTH_LONG).show();
         }}
@@ -1213,6 +1229,10 @@ public class MainActivity extends Activity {{
                 pendingInstallUri = null;
                 promptInstallApk(uriToInstall);
             }}
+        }} else if (updateDownloadId != -1L) {{
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {{
+                handleDownloadCompleted(updateDownloadId);
+            }}
         }}
     }}
 
@@ -1269,13 +1289,20 @@ def build():
             "mipmap-xxhdpi": 144,
             "mipmap-xxxhdpi": 192,
         }
-        with Image.open(icon_src) as img:
-            for folder, sz in densities.items():
+        if Image is not None:
+            with Image.open(icon_src) as img:
+                for folder, sz in densities.items():
+                    d = BUILD / "res" / folder
+                    d.mkdir(parents=True, exist_ok=True)
+                    resized = img.resize((sz, sz), Image.Resampling.LANCZOS)
+                    resized.save(d / "ic_launcher.png")
+            print("  generated multi-density launcher icons (mdpi -> xxxhdpi)")
+        else:
+            for folder in ("mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"):
                 d = BUILD / "res" / folder
                 d.mkdir(parents=True, exist_ok=True)
-                resized = img.resize((sz, sz), Image.Resampling.LANCZOS)
-                resized.save(d / "ic_launcher.png")
-        print("  generated multi-density launcher icons (mdpi -> xxxhdpi)")
+                shutil.copy2(icon_src, d / "ic_launcher.png")
+            print("  copied launcher icons (Pillow unavailable; used source PNG across xhdpi-xxxhdpi)")
     else:
         print("  WARNING: frontend/assets/icon.png not found; using fallback icon")
 
@@ -1285,10 +1312,9 @@ def build():
         print("  running npm run build:web in frontend/...")
         subprocess.run(["npm", "run", "build:web"], cwd=str(REPO / "frontend"), check=True, shell=True)
 
-    print("  bundling frontend/dist into assets/www/ ...")
-    shutil.copytree(dist_dir, BUILD / "assets" / "www", dirs_exist_ok=True)
-    asset_count = len(list((BUILD / "assets" / "www").rglob("*")))
-    print(f"  packaged {asset_count} web distribution files into assets/www/")
+    print("  verifying frontend/dist for offline assets/www/ ...")
+    dist_files = [p for p in dist_dir.rglob("*") if p.is_file()]
+    print(f"  staged {len(dist_files)} web distribution files for assets/www/")
 
     (BUILD / "res" / "values" / "strings.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
@@ -1440,11 +1466,13 @@ def build():
     with zipfile.ZipFile(unsigned, "a", zipfile.ZIP_DEFLATED) as z:
         for d in dex_files:
             z.write(d, d.name)
-        assets_root = BUILD / "assets"
-        for item in assets_root.rglob("*"):
+        for item in dist_dir.rglob("*"):
             if item.is_file():
-                arc = str(item.relative_to(BUILD)).replace("\\", "/")
-                z.write(item, arc)
+                arc = "assets/www/" + item.relative_to(dist_dir).as_posix()
+                src_path = str(item)
+                if os.name == "nt" and len(src_path) >= 240 and not src_path.startswith("\\\\?\\"):
+                    src_path = "\\\\?\\" + os.path.abspath(src_path)
+                z.write(src_path, arc)
 
     print("  5/5  zipalign + apksigner (v1 + v2 + v3, permanent keystore)")
     # zipalign MUST run before apksigner: v2/v3 signatures cover the whole file, so any

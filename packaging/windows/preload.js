@@ -6,4 +6,5 @@ contextBridge.exposeInMainWorld('ShadowStreamElectron', {
             ipcRenderer.send('shadowstream:setNoAdsActive', Boolean(enabled));
         } catch (_) {}
     },
+    triggerUpdate: () => ipcRenderer.invoke('shadowstream:triggerUpdate'),
 });

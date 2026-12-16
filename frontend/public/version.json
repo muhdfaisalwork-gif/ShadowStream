@@ -1,11 +1,11 @@
 {
-  "version": "2.4.48",
-  "versionCode": 288,
+  "version": "2.4.49",
+  "versionCode": 289,
   "minVersion": "1.0.0",
   "name": "ShadowStream",
   "releaseDate": "2026-12-16",
   "apkUrl": "https://ssmoviestvs.site/downloads/ShadowStream.apk",
   "desktopUrl": "https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe",
   "iosUrl": "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
-  "releaseNotes": "v2.4.48: Live 4h global, country-wise & platform trending rails, AdSense & AdMob integration with hostile popup/casino AdShield preserved, fixed desktop header layout, and updated native app wrappers."
+  "releaseNotes": "v2.4.49: Bundled electron-updater in Windows Desktop, fixed Android 14+ APK in-app installer & MIME handling, wired PWA install prompt, hardened cross-platform AdShield, and unified iOS CI build pipeline."
 }

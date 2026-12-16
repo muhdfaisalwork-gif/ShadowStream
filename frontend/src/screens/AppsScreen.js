@@ -7,7 +7,7 @@ import AppHeader from '../components/AppHeader';
 import MobileTabBar from '../components/MobileTabBar';
 import { useRouteMeta } from '../utils/useRouteMeta';
 import { getApiBase } from '../utils/api';
-import { applyAppUpdate } from '../utils/pwa';
+import { applyAppUpdate, promptInstall } from '../utils/pwa';
 import { CURRENT_VERSION, CURRENT_CODE, CURRENT_RELEASE_DATE } from '../config/version';
 
 export function getReleaseBase() {
@@ -26,7 +26,7 @@ const APPS = [
         platform: 'Android (APK)',
         icon: '📱',
         arch: 'ARM64 & x86_64 (Phones, Tablets & TV)',
-        size: '2.85 MB',
+        size: '4.28 MB',
         fileName: 'ShadowStream.apk',
         url: `${RELEASE_BASE}/ShadowStream.apk`,
         status: 'ready',
@@ -49,7 +49,7 @@ const APPS = [
         platform: 'Windows (Desktop App)',
         icon: '🪟',
         arch: 'x64 (Windows 10 / 11)',
-        size: '~115 MB',
+        size: '~82 MB',
         fileName: 'ShadowStream-Setup-x64.exe',
         url: `${RELEASE_BASE}/ShadowStream-Setup-x64.exe`,
         status: 'ready',
@@ -64,7 +64,7 @@ const APPS = [
         fileName: 'ShadowStream.ipa',
         url: `${RELEASE_BASE}/ShadowStream.ipa`,
         status: 'ready',
-        notes: 'Native iOS package (.ipa). Sideload easily via Sideloadly, AltStore, TrollStore, or xtool with PiP, background audio, and popup shield.',
+        notes: 'Native iOS package (.ipa). Sideload via Sideloadly, AltStore, TrollStore, or xtool — or tap "Install / Open Web App" above in Safari (Share → Add to Home Screen) for instant app mode.',
     },
     {
         id: 'linux-x64',
@@ -142,6 +142,9 @@ export default function AppsScreen({ navigation }) {
         releaseNotes: 'Direct APK in-app installer prompt, background download receiver, zero-cache version sync, and responsive global scaling.',
     });
     const [refreshing, setRefreshing] = useState(false);
+    const [pwaInstallable, setPwaInstallable] = useState(
+        typeof window !== 'undefined' && Boolean(window.__shadowStreamInstallPrompt)
+    );
 
     useEffect(() => {
         fetch('/api/v1/app-version?_t=' + Date.now(), { cache: 'no-store' })
@@ -152,6 +155,16 @@ export default function AppsScreen({ navigation }) {
                 }
             })
             .catch(() => {});
+
+        if (typeof window === 'undefined') return;
+        const onInstallable = () => setPwaInstallable(true);
+        const onInstalled = () => setPwaInstallable(false);
+        window.addEventListener('shadowstream:installable', onInstallable);
+        window.addEventListener('shadowstream:installed', onInstalled);
+        return () => {
+            window.removeEventListener('shadowstream:installable', onInstallable);
+            window.removeEventListener('shadowstream:installed', onInstalled);
+        };
     }, []);
 
     // Responsive grid column calculation
@@ -167,8 +180,20 @@ export default function AppsScreen({ navigation }) {
             return;
         }
         if (app.id === 'web') {
-            if (typeof window !== 'undefined') {
-                window.location.href = app.url;
+            if (pwaInstallable) {
+                try {
+                    const accepted = await promptInstall();
+                    if (accepted) {
+                        setPwaInstallable(false);
+                        return;
+                    }
+                } catch (_) {}
+            }
+            const msg = 'To install ShadowStream as a Web App:\n• Chrome / Edge: click the Install icon in the browser address bar or menu.\n• iPhone / iPad Safari: tap Share → Add to Home Screen.';
+            if (typeof alert !== 'undefined') {
+                alert(msg);
+            } else {
+                Alert.alert('Install Web App', msg);
             }
             return;
         }
@@ -186,8 +211,9 @@ export default function AppsScreen({ navigation }) {
             : (app.url || `${getReleaseBase()}/${app.fileName}`);
 
         try {
-            // If running inside Android APK wrapper
-            if (typeof window !== 'undefined' && window.ShadowStreamNative && typeof window.ShadowStreamNative.downloadUpdate === 'function') {
+            // If running inside Android APK wrapper and installing/updating the Android APK itself
+            const isApkDownload = app.id === 'android' || targetUrl.toLowerCase().endsWith('.apk');
+            if (isApkDownload && typeof window !== 'undefined' && window.ShadowStreamNative && typeof window.ShadowStreamNative.downloadUpdate === 'function') {
                 window.ShadowStreamNative.downloadUpdate(targetUrl);
                 if (typeof alert !== 'undefined') {
                     alert('ShadowStream update is downloading. When finished, the package installer will open automatically.');
@@ -281,7 +307,7 @@ export default function AppsScreen({ navigation }) {
                             >
                                 <Text style={styles.downloadBtnText}>
                                     {app.status === 'broken' ? 'Unavailable' :
-                                     app.id === 'web' ? 'Open Web App →' :
+                                     app.id === 'web' ? (pwaInstallable ? 'Install Web App →' : 'Install / Open Web App →') :
                                      app.fileName?.endsWith('.ipa') ? 'Download iOS App (.ipa) →' :
                                      `Download ${app.fileName?.endsWith('.apk') ? 'APK' : app.fileName?.endsWith('.exe') ? 'Installer' : 'App'} →`}
                                 </Text>
