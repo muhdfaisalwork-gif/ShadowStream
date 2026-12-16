@@ -1,5 +1,6 @@
-const { app, BrowserWindow, Menu, shell, session } = require('electron');
+const { app, BrowserWindow, Menu, shell, session, ipcMain } = require('electron');
 const path = require('path');
+const fs = require('fs');
 
 const APP_URL = 'https://ssmoviestvs.site';
 
@@ -11,6 +12,7 @@ try {
 }
 
 let mainWindow;
+let noAdsActive = true;
 
 // Comprehensive AdShield blocklist for known ad, casino, and tracking networks
 const AD_DOMAINS = [
@@ -113,6 +115,12 @@ const ALLOWED_STREAM_HOSTS = [
     'youtube.com',
     'youtube-nocookie.com',
     'ytimg.com',
+    'localhost',
+    '127.0.0.1'
+];
+
+// Google AdSense / DoubleClick domains blocked under Option B when No Ads is ON, permitted when OFF
+const ADSENSE_HOSTS = [
     'googlesyndication.com',
     'pagead2.googlesyndication.com',
     'tpc.googlesyndication.com',
@@ -120,12 +128,9 @@ const ALLOWED_STREAM_HOSTS = [
     'doubleclick.net',
     'adservice.google.com',
     'adtrafficquality.google',
-    'google.com',
-    'localhost',
-    '127.0.0.1'
 ];
 
-// Strict allowlist for opening external links in the default OS browser
+// Strict allowlist for opening external links when AdShield is toggled OFF
 const TRUSTED_EXTERNAL_HOSTS = [
     'github.com',
     'themoviedb.org',
@@ -135,13 +140,17 @@ const TRUSTED_EXTERNAL_HOSTS = [
     'discord.com',
     'youtube.com',
     'youtu.be',
-    'googleadservices.com',
-    'doubleclick.net',
     'google.com',
 ];
 
 // Allowed external application protocols (e.g. native media players)
 const ALLOWED_SCHEMES = ['vlc:', 'potplayer:', 'mpv:'];
+
+function isAdSenseHost(host) {
+    if (!host) return false;
+    const h = host.toLowerCase();
+    return ADSENSE_HOSTS.some((d) => h === d || h.endsWith('.' + d));
+}
 
 /**
  * Validates whether a URL strictly belongs to a trusted external service.
@@ -207,6 +216,18 @@ function isAdUrl(urlStr) {
 }
 
 function createWindow() {
+    const preloadPath = path.join(__dirname, 'preload.js');
+    const webPreferences = {
+        nodeIntegration: false,
+        contextIsolation: true,
+        webSecurity: true,
+        allowRunningInsecureContent: false,
+        plugins: true,
+    };
+    if (fs.existsSync(preloadPath)) {
+        webPreferences.preload = preloadPath;
+    }
+
     mainWindow = new BrowserWindow({
         width: 1400,
         height: 900,
@@ -216,13 +237,7 @@ function createWindow() {
         backgroundColor: '#0d0d0d',
         show: false,
         autoHideMenuBar: true,
-        webPreferences: {
-            nodeIntegration: false,
-            contextIsolation: true,
-            webSecurity: true,
-            allowRunningInsecureContent: false,
-            plugins: true
-        }
+        webPreferences,
     });
 
     Menu.setApplicationMenu(null);
@@ -233,15 +248,9 @@ function createWindow() {
         mainWindow.show();
     });
 
-    // 1. Strict Window Open Handler: Deny all popup/popunder creation from iframes
+    // 1. Strict Window Open Handler: toggle-aware popup & 3rd-party link interception
     mainWindow.webContents.setWindowOpenHandler(({ url }) => {
         if (!url || url === 'about:blank' || url === '') return { action: 'deny' };
-
-        // Drop known ad/tracker/betting URLs immediately
-        if (isAdUrl(url)) {
-            console.log('[AdShield] Blocked ad popup:', url);
-            return { action: 'deny' };
-        }
 
         let parsed;
         try {
@@ -262,6 +271,12 @@ function createWindow() {
             return { action: 'deny' };
         }
 
+        // Safe external player schemes (VLC, PotPlayer, MPV)
+        if (ALLOWED_SCHEMES.some((s) => url.startsWith(s))) {
+            shell.openExternal(url);
+            return { action: 'deny' };
+        }
+
         // Official release binary downloads from our GitHub or Workers CDN
         if ((host === 'github.com' || host.endsWith('.github.com') || host.endsWith('.workers.dev')) &&
             (url.endsWith('.exe') || url.endsWith('.zip') || url.endsWith('.apk') || url.includes('/releases/download/'))) {
@@ -269,32 +284,26 @@ function createWindow() {
             return { action: 'deny' };
         }
 
-        // Trusted external metadata links (IMDb, TMDB, YouTube trailers, Discord, GitHub)
-        if (isTrustedExternalUrl(url)) {
-            shell.openExternal(url);
+        // When AdShield is ON, block all 3rd-party popups, ad links, and AdSense click-throughs
+        if (noAdsActive) {
+            if (isAdUrl(url) || isAdSenseHost(host)) {
+                console.log('[AdShield] Blocked ad/AdSense popup:', url);
+            } else {
+                console.warn('[AdShield] Denied 3rd-party popup/link while shield ON:', url);
+            }
             return { action: 'deny' };
         }
 
-        // Safe external player schemes (VLC, PotPlayer, MPV)
-        if (ALLOWED_SCHEMES.some((s) => url.startsWith(s))) {
+        // When AdShield is OFF, allow safe http/https external links to open in default browser
+        if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && !isAdUrl(url)) {
             shell.openExternal(url);
-            return { action: 'deny' };
         }
-
-        // ALL OTHER 3RD-PARTY POPUPS & POPUNDERS: DENY UNCONDITIONALLY
-        console.warn('[AdShield] Denied 3rd-party popup attempt:', url);
         return { action: 'deny' };
     });
 
     // 2. Navigation Guard: prevent hostile ad redirects from hijacking the main window
     mainWindow.webContents.on('will-navigate', (event, url) => {
         if (!url) return;
-
-        if (isAdUrl(url)) {
-            event.preventDefault();
-            console.warn('[AdShield] Blocked top-level ad navigation:', url);
-            return;
-        }
 
         let parsed;
         try {
@@ -308,7 +317,6 @@ function createWindow() {
         const isOurs = host === 'ssmoviestvs.site' || host.endsWith('.ssmoviestvs.site') || host === 'localhost' || host === '127.0.0.1';
 
         if (isOurs) {
-            // Allow in-app download links to launch external download
             if (url.endsWith('.exe') || url.endsWith('.zip') || url.endsWith('.apk') || url.includes('/downloads/')) {
                 event.preventDefault();
                 shell.openExternal(url);
@@ -316,26 +324,23 @@ function createWindow() {
             return;
         }
 
-        // Prevent top-level hijacking by any third-party domain
+        // Never allow the main Desktop frame itself to navigate off-origin
         event.preventDefault();
-        console.warn('[AdShield] Prevented top-level navigation outside app:', url);
 
-        // Only open in external browser if it is an explicitly trusted destination
-        if (isTrustedExternalUrl(url)) {
+        if (noAdsActive) {
+            console.warn('[AdShield] Prevented 3rd-party top-level navigation while shield ON:', url);
+            return;
+        }
+
+        if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && !isAdUrl(url)) {
             shell.openExternal(url);
         }
     });
 
-    // 3. Subframe Guard: block unauthorized navigations inside subframes
+    // 3. Subframe Guard: toggle-aware filtering for iframe subframes
     mainWindow.webContents.on('will-frame-navigate', (event) => {
         const url = event.url || '';
         if (!url || url === 'about:blank') return;
-
-        if (isAdUrl(url)) {
-            event.preventDefault();
-            console.warn('[AdShield] Blocked ad frame navigation:', url);
-            return;
-        }
 
         let parsed;
         try {
@@ -346,31 +351,36 @@ function createWindow() {
         }
 
         const host = (parsed.hostname || '').toLowerCase();
-        const isAllowedHost = ALLOWED_STREAM_HOSTS.some((allowed) => host === allowed || host.endsWith('.' + allowed));
-        if (!isAllowedHost) {
-            event.preventDefault();
-            console.warn('[AdShield] Blocked unauthorized 3rd-party subframe navigation:', url);
+        if (noAdsActive) {
+            if (isAdUrl(url) || isAdSenseHost(host)) {
+                event.preventDefault();
+                console.warn('[AdShield] Blocked ad frame navigation:', url);
+                return;
+            }
+            const isAllowedHost = ALLOWED_STREAM_HOSTS.some((allowed) => host === allowed || host.endsWith('.' + allowed));
+            if (!isAllowedHost) {
+                event.preventDefault();
+                console.warn('[AdShield] Blocked unauthorized 3rd-party subframe navigation:', url);
+            }
+        } else {
+            if (isAdUrl(url) && !isAdSenseHost(host)) {
+                event.preventDefault();
+            }
         }
     });
 
-    // 4. Fallback Child Window Guard: destroy any rogue child window immediately
+    // 4. Fallback Child Window Guard: destroy rogue child windows only while AdShield is ON
     mainWindow.webContents.on('did-create-window', (childWindow) => {
-        try {
-            childWindow.destroy();
-        } catch (_) {}
+        if (noAdsActive) {
+            try {
+                childWindow.destroy();
+            } catch (_) {}
+        }
     });
 
-    // 5. In-Page AdShield: neutralize window.open in all frames on DOM ready
+    // 5. Desktop Bridge & Toggle Sync (preserve configurable window.open so adShield.js toggle/counters work)
     mainWindow.webContents.on('dom-ready', () => {
         const clientAdShield = `
-            try {
-                var mockWin = { closed: true, close: function(){}, focus: function(){}, blur: function(){}, postMessage: function(){} };
-                Object.defineProperty(window, 'open', {
-                    value: function() { return mockWin; },
-                    writable: false,
-                    configurable: false
-                });
-            } catch(e) {}
             try {
                 window.ShadowStreamDesktop = {
                     version: '${app.getVersion()}',
@@ -381,6 +391,26 @@ function createWindow() {
                         window.location.href = 'https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe';
                     }
                 };
+            } catch(e) {}
+            try {
+                var val = window.localStorage ? window.localStorage.getItem('no_ads_mode') : null;
+                var active = (val === null) ? true : (val === 'true' || val === '1');
+                if (window.ShadowStreamElectron && typeof window.ShadowStreamElectron.setNoAdsActive === 'function') {
+                    window.ShadowStreamElectron.setNoAdsActive(active);
+                }
+            } catch(e) {}
+            try {
+                setTimeout(function() {
+                    if (!window.__adShield && typeof window.open === 'function') {
+                        var realOpen = window.open;
+                        var mockWin = { closed: true, close: function(){}, focus: function(){}, blur: function(){}, postMessage: function(){} };
+                        window.open = function(u, t, f) {
+                            var v = window.localStorage ? window.localStorage.getItem('no_ads_mode') : null;
+                            var on = (v === null) ? true : (v === 'true' || v === '1');
+                            return on ? mockWin : realOpen.call(window, u, t, f);
+                        };
+                    }
+                }, 1500);
             } catch(e) {}
         `;
         mainWindow.webContents.executeJavaScript(clientAdShield).catch(() => {});
@@ -403,25 +433,32 @@ if (!gotTheLock) {
     });
 
     app.whenReady().then(() => {
-        // Network-Level AdShield: cancel all requests to known ad networks before they transfer
+        ipcMain.on('shadowstream:setNoAdsActive', (_, enabled) => {
+            noAdsActive = Boolean(enabled);
+        });
+
+        // Network-Level AdShield: cancel ad/tracker & AdSense requests while No Ads is ON
         if (session.defaultSession && session.defaultSession.webRequest) {
             session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
+                if (!noAdsActive) {
+                    return callback({ cancel: false });
+                }
+
                 const url = details.url || '';
-                if (isAdUrl(url)) {
+                let parsed;
+                try { parsed = new URL(url); } catch (_) {}
+                const host = parsed ? (parsed.hostname || '').toLowerCase() : '';
+
+                if (isAdUrl(url) || isAdSenseHost(host)) {
                     return callback({ cancel: true });
                 }
 
                 // Subframe filter: prevent unauthorized ad frames from even initiating
-                if (details.resourceType === 'subFrame') {
-                    let parsed;
-                    try { parsed = new URL(url); } catch (_) {}
-                    if (parsed) {
-                        const host = (parsed.hostname || '').toLowerCase();
-                        const isAllowedHost = ALLOWED_STREAM_HOSTS.some((allowed) => host === allowed || host.endsWith('.' + allowed));
-                        if (!isAllowedHost) {
-                            console.warn('[AdShield] Blocked subFrame request to:', host);
-                            return callback({ cancel: true });
-                        }
+                if (details.resourceType === 'subFrame' && parsed) {
+                    const isAllowedHost = ALLOWED_STREAM_HOSTS.some((allowed) => host === allowed || host.endsWith('.' + allowed));
+                    if (!isAllowedHost) {
+                        console.warn('[AdShield] Blocked subFrame request to:', host);
+                        return callback({ cancel: true });
                     }
                 }
 

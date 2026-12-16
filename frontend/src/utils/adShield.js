@@ -32,11 +32,13 @@ function writeStoredPreference(val) {
     } catch (_) {}
 }
 
-/** Origins and CDNs we own or explicitly trust for media playback, downloads, and app links. */
+/** First-party origins and trusted metadata/CDN hosts allowed for top-level navigation and links. */
 const FIRST_PARTY = [
     'ssmoviestvs.site',
     'localhost',
     '127.0.0.1',
+    'streamapp.pages.dev',
+    'shadowstream.pages.dev',
     'archive.org',
     'googleapis.com',
     'googleusercontent.com',
@@ -46,26 +48,41 @@ const FIRST_PARTY = [
     'themoviedb.org',
     'tmdb.org',
     'imdb.com',
+    'opensubtitles.org',
+    'opensubtitles.com',
+];
+
+/** Player embed hosts allowed ONLY inside player iframes (never as popup/link targets when AdShield is ON). */
+const EMBED_HOSTS = [
     'vidstuck.cc',
     'vidy.st',
-    'www.vidy.st',
     'donkey.to',
     'vidsrc.to',
     'vidsrc.me',
     'vidsrc.rip',
+    'vidsrc.sh',
+    'vidsrc.pm',
+    'vidsrc.net',
+    'vidsrc.xyz',
+    'vidsrc.in',
     '2embed.cc',
-    'www.2embed.cc',
     '2embed.skin',
-    'www.2embed.skin',
+    '2embed.org',
+    '2embed.to',
     'nontongo.win',
-    'www.nontongo.win',
     'vidlink.pro',
     'vidlink.org',
-    'opensubtitles.org',
-    'opensubtitles.com',
+    'multiembed.mov',
+    'superembed.stream',
+    'embed.su',
+    'moviesapi.club',
+    'autoembed.co',
+    'autoembed.cc',
+];
+
+/** Google AdSense / DoubleClick domains blocked under Option B when No Ads is ON. */
+const ADSENSE_HOSTS = [
     'googlesyndication.com',
-    'pagead2.googlesyndication.com',
-    'tpc.googlesyndication.com',
     'googleadservices.com',
     'doubleclick.net',
     'adservice.google.com',
@@ -143,17 +160,27 @@ const AD_KEYWORDS = [
     'googletagmanager', 'google-analytics', 'cloudflareinsights',
     'soycdn.lol', 'adplox', 'crwdcntrl', 'lotame',
     'intelligenceadx', 'rtmark.net', 'luugy.com', 'umami',
-    '.cfd/', '.qpon/',
     // Provider-side ad injectors, identified by path.
     '/vidstuck.js', '/__ads/', '/cdn-cgi/rum', '/scripts/vidy.js', '/lt/shared/',
     '/api/script.js'
 ];
+
+const BLOCKED_TLDS = ['.cfd', '.qpon', '.cyou'];
+const SHIELD_STYLE_ID = 'shadowstream-adshield-css';
 
 let noAdsActive = readStoredPreference();
 let blockedCount = 0;
 let installed = false;
 let originalOpen = null;
 let originalAnchorClick = null;
+let originalFormSubmit = null;
+let originalFormRequestSubmit = null;
+let originalDispatchEvent = null;
+let originalAssign = null;
+let originalReplace = null;
+let unloadGuardHandler = null;
+let trackIframeFocusHandler = null;
+let visibilityPopupGuardHandler = null;
 let clickInterceptorAttached = false;
 let beforeUnloadAttached = false;
 let blurTrapAttached = false;
@@ -161,13 +188,90 @@ let blurTrapAttached = false;
 const blockedListeners = new Set();
 const toggleListeners = new Set();
 
+function matchesDomain(host, domain) {
+    return host === domain || host.endsWith('.' + domain);
+}
+
+/**
+ * Sync Option B CSS rules hiding Google AdSense slots/auto-ads when AdShield is ON.
+ */
+function syncAdSenseSuppressionCss(active) {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+    try {
+        const existing = document.getElementById(SHIELD_STYLE_ID);
+        if (!active) {
+            if (existing && existing.parentNode) {
+                existing.parentNode.removeChild(existing);
+            }
+            return;
+        }
+        if (existing) return;
+        const container = document.head || document.documentElement;
+        if (!container || typeof document.createElement !== 'function') return;
+        const styleEl = document.createElement('style');
+        styleEl.id = SHIELD_STYLE_ID;
+        styleEl.textContent = [
+            '.adsbygoogle, ins.adsbygoogle, div.google-auto-placed,',
+            'iframe[id^="aswift_"], iframe[id^="google_ads_iframe"],',
+            'iframe[src*="googlesyndication.com"], iframe[src*="doubleclick.net"] {',
+            '  display: none !important;',
+            '  visibility: hidden !important;',
+            '  pointer-events: none !important;',
+            '  height: 0 !important;',
+            '  min-height: 0 !important;',
+            '  max-height: 0 !important;',
+            '  overflow: hidden !important;',
+            '  margin: 0 !important;',
+            '  padding: 0 !important;',
+            '}'
+        ].join('\n');
+        container.appendChild(styleEl);
+    } catch (_) {}
+}
+
+/**
+ * Push current No Ads toggle state to Android, Electron, and iOS native containers.
+ */
+function syncNativeAdShield(active) {
+    const enabled = Boolean(active);
+    if (typeof window === 'undefined') return;
+    try {
+        if (window.ShadowStreamNative) {
+            if (typeof window.ShadowStreamNative.setNoAdsActive === 'function') {
+                window.ShadowStreamNative.setNoAdsActive(enabled);
+            }
+            if (enabled && typeof window.ShadowStreamNative.setAdMobBannerVisible === 'function') {
+                window.ShadowStreamNative.setAdMobBannerVisible(false);
+            }
+        }
+    } catch (_) {}
+    try {
+        if (window.ShadowStreamElectron && typeof window.ShadowStreamElectron.setNoAdsActive === 'function') {
+            window.ShadowStreamElectron.setNoAdsActive(enabled);
+        }
+    } catch (_) {}
+    try {
+        if (window.webkit?.messageHandlers?.adShield?.postMessage) {
+            window.webkit.messageHandlers.adShield.postMessage({ noAdsActive: enabled });
+        }
+    } catch (_) {}
+}
+
 /**
  * Check if a URL belongs to a first-party, allowed stream CDN, or internal route.
+ * Pass { context: 'embed' } to also permit vetted embed hostnames for player iframes.
  */
-export function isAllowed(url) {
-    if (typeof url !== 'string' || url.trim() === '') return false;
+export function isAllowed(rawUrl, options = {}) {
+    if (typeof rawUrl !== 'string') return false;
+    const url = rawUrl.trim();
+    if (!url) return false;
 
     const lowerUrl = url.toLowerCase();
+
+    // Explicitly block script/injection URI schemes upfront
+    if (lowerUrl.startsWith('javascript:') || lowerUrl.startsWith('vbscript:')) {
+        return false;
+    }
 
     // Fast reject ad networks and tracker indicators
     if (AD_KEYWORDS.some((kw) => lowerUrl.includes(kw))) {
@@ -176,43 +280,78 @@ export function isAllowed(url) {
 
     // Reject known ad query patterns
     if (lowerUrl.includes('zoneid=') || lowerUrl.includes('bannerid=') || lowerUrl.includes('popunder') ||
-        lowerUrl.includes('campaignid=') || lowerUrl.includes('aff_id=') || lowerUrl.includes('/pop/')) {
+        lowerUrl.includes('campaignid=') || lowerUrl.includes('aff_id=') || lowerUrl.includes('/pop/') ||
+        lowerUrl.includes('clickid=') || lowerUrl.includes('tracking_id=')) {
         return false;
     }
 
     // blob:/data: URLs are generated by our own download + player code.
-    if (url.startsWith('blob:') || url.startsWith('data:')) return true;
+    if (lowerUrl.startsWith('blob:') || lowerUrl.startsWith('data:')) return true;
 
     // Guard intent:// URIs: only permit intents explicitly targeting trusted video players
-    if (url.startsWith('intent:')) {
+    if (lowerUrl.startsWith('intent:')) {
         return lowerUrl.includes('videolan') || lowerUrl.includes('video/*') || lowerUrl.includes('mxtech');
     }
 
-    // External player protocols (VLC, MPV, PotPlayer)
-    if (ALLOWED_SCHEMES.some((s) => url.startsWith(s))) return true;
+    // External player protocols (VLC, MPV, PotPlayer, mailto)
+    if (ALLOWED_SCHEMES.some((s) => lowerUrl.startsWith(s))) return true;
 
-    // Relative URLs are same-document / our own in-app routing.
-    if (url.startsWith('/') || url.startsWith('./') || url.startsWith('#')) return true;
+    // Detect protocol-relative bypasses (e.g. //evil-ad.com or /\evil-ad.com) BEFORE relative route check
+    const isProtocolRelative = url.startsWith('//') || url.startsWith('/\\') || url.startsWith('\\\\');
+
+    // Genuine relative URLs are same-document / our own in-app routing.
+    if (!isProtocolRelative && (url.startsWith('/') || url.startsWith('./') || url.startsWith('../') || url.startsWith('#') || url.startsWith('?'))) {
+        return true;
+    }
+
+    const candidate = isProtocolRelative ? ('https:' + url.replace(/^[/\\]+/, '//')) : url;
 
     let parsed;
     try {
         const baseOrigin = typeof window !== 'undefined' && window.location?.origin
             ? window.location.origin
             : 'https://ssmoviestvs.site';
-        parsed = new URL(url, baseOrigin);
+        parsed = new URL(candidate, baseOrigin);
     } catch (_) {
         return false;
     }
 
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return false;
+    }
+
     const host = parsed.hostname.toLowerCase();
+    if (!host) return false;
+
+    // Reject rotating throwaway ad TLDs even without trailing slash (e.g. https://promo.cfd)
+    if (BLOCKED_TLDS.some((tld) => host === tld.slice(1) || host.endsWith(tld))) {
+        return false;
+    }
+
+    // Explicitly block Google AdSense / DoubleClick domains unless AdShield is OFF
+    if (ADSENSE_HOSTS.some((d) => matchesDomain(host, d))) {
+        return false;
+    }
 
     // Same-origin is always safe
     if (typeof window !== 'undefined' && window.location && parsed.origin === window.location.origin) {
         return true;
     }
 
-    // Explicitly trusted first-party, media CDN, and ecosystem domains
-    return FIRST_PARTY.some((domain) => host === domain || host.endsWith('.' + domain));
+    if (FIRST_PARTY.some((domain) => matchesDomain(host, domain))) {
+        return true;
+    }
+
+    if (options && options.context === 'embed') {
+        return EMBED_HOSTS.some((domain) => matchesDomain(host, domain));
+    }
+
+    return false;
+}
+
+/** Check if an iframe embed source host is vetted for in-app playback. */
+export function isAllowedEmbedHost(rawUrl) {
+    return isAllowed(rawUrl, { context: 'embed' });
 }
 
 /** Record a blocked ad attempt and notify UI */
@@ -255,6 +394,11 @@ export function setNoAdsActive(enabled) {
         writeStoredPreference(bool);
     } catch (_) {}
 
+    if (installed) {
+        syncAdSenseSuppressionCss(bool);
+        syncNativeAdShield(bool);
+    }
+
     toggleListeners.forEach((fn) => {
         try { fn(bool); } catch (_) {}
     });
@@ -262,6 +406,7 @@ export function setNoAdsActive(enabled) {
     if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
         try {
             window.dispatchEvent(new CustomEvent('shadowstream:no-ads-toggle', { detail: { enabled: bool } }));
+            window.dispatchEvent(new CustomEvent('shadowstream:noads-change', { detail: { enabled: bool } }));
         } catch (_) {}
     }
 }
@@ -291,19 +436,58 @@ export function onNoAdsChange(callback) {
     return () => {};
 }
 
-/** Global capture-phase click and auxclick handler (stops ads before reaching document listeners) */
+/** Extract target URL from a form element (and optional submitter control) */
+function getFormTargetUrl(form, submitter) {
+    if (!form) return '';
+    try {
+        if (submitter && typeof submitter.getAttribute === 'function') {
+            const subAction = submitter.getAttribute('formaction') || submitter.formAction;
+            if (subAction) return subAction;
+        }
+        const rawAction = typeof form.getAttribute === 'function' ? form.getAttribute('action') : '';
+        return rawAction || form.action || '';
+    } catch (_) {
+        return '';
+    }
+}
+
+/** Global capture-phase click/auxclick handler (stops ads before reaching document listeners) */
 function globalCaptureClickHandler(e) {
     if (!noAdsActive) return;
 
     try {
-        const anchor = e.target && typeof e.target.closest === 'function' ? e.target.closest('a') : null;
-        if (anchor && anchor.href) {
-            if (!isAllowed(anchor.href)) {
-                e.preventDefault();
-                e.stopPropagation();
-                e.stopImmediatePropagation();
-                recordBlocked(anchor.href, `${e.type || 'link'} click`);
+        const target = e.target;
+        const linkEl = target && typeof target.closest === 'function'
+            ? target.closest('a[href], area[href], [data-href]')
+            : null;
+        if (!linkEl) return;
+
+        const rawHref = (typeof linkEl.getAttribute === 'function'
+            ? (linkEl.getAttribute('href') || linkEl.getAttribute('data-href'))
+            : '') || linkEl.href || '';
+
+        if (rawHref && !isAllowed(rawHref)) {
+            if (typeof e.preventDefault === 'function') e.preventDefault();
+            if (typeof e.stopPropagation === 'function') e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+            if (e.type !== 'mousedown') {
+                recordBlocked(rawHref, `${e.type || 'link'} click`);
             }
+        }
+    } catch (_) {}
+}
+
+/** Capture-phase form submit listener blocking native submit button clicks to 3rd-party actions */
+function globalCaptureSubmitHandler(e) {
+    if (!noAdsActive) return;
+    try {
+        const form = e.target;
+        const actionUrl = getFormTargetUrl(form, e.submitter);
+        if (actionUrl && !isAllowed(actionUrl)) {
+            if (typeof e.preventDefault === 'function') e.preventDefault();
+            if (typeof e.stopPropagation === 'function') e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+            recordBlocked(actionUrl, 'ad form submission');
         }
     } catch (_) {}
 }
@@ -324,14 +508,17 @@ function createMockWindow() {
  * Install the AdShield interceptors on the global window.
  */
 export function installAdShield() {
-    if (installed) return () => undefined;
+    if (installed) return uninstallAdShield;
     if (typeof window === 'undefined') {
         return () => undefined;
     }
 
     installed = true;
+    try {
+        window.__adShield = __adShield;
+    } catch (_) {}
 
-    // 1. Intercept window.open and lock it so hostile ad scripts cannot overwrite it
+    // 1. Intercept window.open (keep configurable/writable so toggle & native interop work cleanly)
     if (typeof window.open === 'function') {
         originalOpen = window.open;
         const guardedOpen = function shadowStreamWindowOpen(url, target, features) {
@@ -347,91 +534,137 @@ export function installAdShield() {
         try {
             Object.defineProperty(window, 'open', {
                 value: guardedOpen,
-                configurable: false,
-                writable: false,
+                configurable: true,
+                writable: true,
             });
         } catch (_) {
-            window.open = guardedOpen;
+            try { window.open = guardedOpen; } catch (_2) {}
         }
     }
 
     // 2. Intercept programmatic HTMLAnchorElement.click
     const AnchorCls = (typeof window !== 'undefined' && window.HTMLAnchorElement) ? window.HTMLAnchorElement : ((typeof globalThis !== 'undefined' && globalThis.HTMLAnchorElement) ? globalThis.HTMLAnchorElement : null);
-    if (AnchorCls && AnchorCls.prototype) {
+    if (AnchorCls && AnchorCls.prototype && typeof AnchorCls.prototype.click === 'function') {
         originalAnchorClick = AnchorCls.prototype.click;
         AnchorCls.prototype.click = function guardedClick(...args) {
-            if (noAdsActive && this && this.href && !isAllowed(this.href)) {
-                recordBlocked(this.href, 'programmatic anchor click');
+            const href = (typeof this?.getAttribute === 'function' ? this.getAttribute('href') : '') || this?.href || '';
+            if (noAdsActive && href && !isAllowed(href)) {
+                recordBlocked(href, 'programmatic anchor click');
                 return;
             }
             return originalAnchorClick ? originalAnchorClick.apply(this, args) : undefined;
         };
     }
 
-
-    // 2c. Intercept programmatic HTMLFormElement.submit (used by ad networks to bypass window.open)
-    const FormCls = (typeof window !== 'undefined' && window.HTMLFormElement) ? window.HTMLFormElement : ((typeof globalThis !== 'undefined' && globalThis.HTMLFormElement) ? globalThis.HTMLFormElement : null);
-    if (FormCls && FormCls.prototype) {
-        const originalFormSubmit = FormCls.prototype.submit;
-        FormCls.prototype.submit = function guardedFormSubmit(...args) {
-            if (noAdsActive && this) {
-                const targetAction = this.action || this.getAttribute('action') || '';
-                const targetAttr = this.target || this.getAttribute('target') || '';
-                if (targetAction && !isAllowed(targetAction)) {
-                    recordBlocked(targetAction, 'ad form submission');
-                    return;
-                }
-                if (targetAttr === '_blank' && !isAllowed(targetAction)) {
-                    recordBlocked(targetAction || 'form_blank', 'popup form submission');
-                    return;
+    // 2b. Intercept EventTarget.prototype.dispatchEvent for synthetic anchor/area/form activations
+    const EventTargetCls = (typeof window !== 'undefined' && window.EventTarget) ? window.EventTarget : ((typeof globalThis !== 'undefined' && globalThis.EventTarget) ? globalThis.EventTarget : null);
+    if (EventTargetCls && EventTargetCls.prototype && typeof EventTargetCls.prototype.dispatchEvent === 'function') {
+        originalDispatchEvent = EventTargetCls.prototype.dispatchEvent;
+        EventTargetCls.prototype.dispatchEvent = function guardedDispatchEvent(event) {
+            if (noAdsActive && event && this) {
+                const evType = typeof event.type === 'string' ? event.type.toLowerCase() : '';
+                const tag = typeof this.tagName === 'string' ? this.tagName.toUpperCase() : '';
+                if ((evType === 'click' || evType === 'auxclick') && (tag === 'A' || tag === 'AREA')) {
+                    const href = (typeof this.getAttribute === 'function' ? this.getAttribute('href') : '') || this.href || '';
+                    if (href && !isAllowed(href)) {
+                        recordBlocked(href, 'synthetic dispatchEvent');
+                        return false;
+                    }
+                } else if (evType === 'submit' && tag === 'FORM') {
+                    const actionUrl = getFormTargetUrl(this, event.submitter);
+                    if (actionUrl && !isAllowed(actionUrl)) {
+                        recordBlocked(actionUrl, 'synthetic form dispatchEvent');
+                        return false;
+                    }
                 }
             }
-            return originalFormSubmit.apply(this, args);
+            return originalDispatchEvent.call(this, event);
         };
     }
 
-    // 3. Global capture-phase click and auxclick handlers (blocks clicks before they reach ad listeners)
+    // 2c. Intercept programmatic HTMLFormElement.submit & requestSubmit (used to bypass window.open)
+    const FormCls = (typeof window !== 'undefined' && window.HTMLFormElement) ? window.HTMLFormElement : ((typeof globalThis !== 'undefined' && globalThis.HTMLFormElement) ? globalThis.HTMLFormElement : null);
+    if (FormCls && FormCls.prototype) {
+        if (typeof FormCls.prototype.submit === 'function') {
+            originalFormSubmit = FormCls.prototype.submit;
+            FormCls.prototype.submit = function guardedFormSubmit(...args) {
+                if (noAdsActive && this) {
+                    const targetAction = getFormTargetUrl(this);
+                    const targetAttr = (typeof this.getAttribute === 'function' ? this.getAttribute('target') : '') || this.target || '';
+                    if (targetAction && !isAllowed(targetAction)) {
+                        recordBlocked(targetAction, 'ad form submission');
+                        return;
+                    }
+                    if (targetAttr === '_blank' && !isAllowed(targetAction)) {
+                        recordBlocked(targetAction || 'form_blank', 'popup form submission');
+                        return;
+                    }
+                }
+                return originalFormSubmit.apply(this, args);
+            };
+        }
+        if (typeof FormCls.prototype.requestSubmit === 'function') {
+            originalFormRequestSubmit = FormCls.prototype.requestSubmit;
+            FormCls.prototype.requestSubmit = function guardedFormRequestSubmit(submitter) {
+                if (noAdsActive && this) {
+                    const targetAction = getFormTargetUrl(this, submitter);
+                    const targetAttr = (submitter && typeof submitter.getAttribute === 'function' ? submitter.getAttribute('formtarget') : '')
+                        || (typeof this.getAttribute === 'function' ? this.getAttribute('target') : '')
+                        || this.target || '';
+                    if (targetAction && !isAllowed(targetAction)) {
+                        recordBlocked(targetAction, 'ad form requestSubmit');
+                        return;
+                    }
+                    if (targetAttr === '_blank' && !isAllowed(targetAction)) {
+                        recordBlocked(targetAction || 'form_blank', 'popup form requestSubmit');
+                        return;
+                    }
+                }
+                return originalFormRequestSubmit.apply(this, submitter !== undefined ? [submitter] : []);
+            };
+        }
+    }
+
+    // 3. Global capture-phase click, auxclick, mousedown & submit handlers
     if (typeof document !== 'undefined' && document.addEventListener && !clickInterceptorAttached) {
         document.addEventListener('click', globalCaptureClickHandler, true);
         document.addEventListener('auxclick', globalCaptureClickHandler, true);
+        document.addEventListener('mousedown', globalCaptureClickHandler, true);
+        document.addEventListener('submit', globalCaptureSubmitHandler, true);
         clickInterceptorAttached = true;
     }
 
     // 4. Guard against hostile top-level navigation / popunder redirects
-    if (typeof window !== 'undefined' && window.addEventListener && !beforeUnloadAttached) {
-        const unloadGuard = (e) => {
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !beforeUnloadAttached) {
+        unloadGuardHandler = () => {
             if (!noAdsActive) return;
-            // Detect if document.activeElement is an iframe when unloading is triggered
-            if (document.activeElement && document.activeElement.tagName === 'IFRAME') {
+            if (typeof document !== 'undefined' && document.activeElement && document.activeElement.tagName === 'IFRAME') {
                 recordBlocked(document.activeElement.src || 'embed', 'top-navigation redirect');
             }
         };
-        window.addEventListener('beforeunload', unloadGuard);
+        window.addEventListener('beforeunload', unloadGuardHandler);
         beforeUnloadAttached = true;
     }
 
-    // 5. Window Blur & Visibility Focus Guardian:
-    // Clicking an iframe normally moves focus inside the same tab (document.hidden === false).
-    // If an unsandboxed embed triggers a popup/new tab, document.hidden flips to true right after iframe focus.
-    // Detect that transition, record the popup escape, and attempt to reclaim focus.
-    if (typeof window !== 'undefined' && typeof document !== 'undefined' && !blurTrapAttached) {
+    // 5. Window Blur & Visibility Focus Guardian
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !blurTrapAttached) {
         let lastIframeFocusTs = 0;
-        const trackIframeFocus = () => {
+        trackIframeFocusHandler = () => {
             if (!noAdsActive) return;
             if (document.activeElement && document.activeElement.tagName === 'IFRAME') {
                 lastIframeFocusTs = Date.now();
             }
         };
-        const visibilityPopupGuard = () => {
+        visibilityPopupGuardHandler = () => {
             if (!noAdsActive) return;
             if (document.hidden && (Date.now() - lastIframeFocusTs < 1500)) {
                 const src = (document.activeElement && document.activeElement.src) ? document.activeElement.src : 'embed-popup';
                 recordBlocked(src, '3rd-party popup tab');
-                try { window.focus(); } catch (_) {}
+                try { if (typeof window.focus === 'function') window.focus(); } catch (_) {}
             }
         };
-        window.addEventListener('blur', trackIframeFocus);
-        document.addEventListener('visibilitychange', visibilityPopupGuard);
+        window.addEventListener('blur', trackIframeFocusHandler);
+        document.addEventListener('visibilitychange', visibilityPopupGuardHandler);
         blurTrapAttached = true;
     }
 
@@ -440,33 +673,37 @@ export function installAdShield() {
         try {
             const loc = window.location;
             if (typeof loc.assign === 'function') {
-                const origAssign = loc.assign.bind(loc);
+                originalAssign = loc.assign.bind(loc);
                 loc.assign = function guardedAssign(url) {
                     if (noAdsActive && !isAllowed(url)) {
                         recordBlocked(url, 'location.assign redirect');
                         return;
                     }
-                    return origAssign(url);
+                    return originalAssign(url);
                 };
             }
             if (typeof loc.replace === 'function') {
-                const origReplace = loc.replace.bind(loc);
+                originalReplace = loc.replace.bind(loc);
                 loc.replace = function guardedReplace(url) {
                     if (noAdsActive && !isAllowed(url)) {
                         recordBlocked(url, 'location.replace redirect');
                         return;
                     }
-                    return origReplace(url);
+                    return originalReplace(url);
                 };
             }
         } catch (_) {}
     }
 
+    // 7. Apply Option B AdSense suppression CSS & sync native containers on mount
+    syncAdSenseSuppressionCss(noAdsActive);
+    syncNativeAdShield(noAdsActive);
+
     return uninstallAdShield;
 }
 
 /**
- * Remove all installed interceptors.
+ * Remove all installed interceptors cleanly.
  */
 export function uninstallAdShield() {
     if (!installed) return;
@@ -478,30 +715,87 @@ export function uninstallAdShield() {
                 writable: true,
             });
         } catch (_) {
-            window.open = originalOpen;
+            try { window.open = originalOpen; } catch (_2) {}
         }
         originalOpen = null;
     }
+
     const AnchorCls = (typeof window !== 'undefined' && window.HTMLAnchorElement) ? window.HTMLAnchorElement : ((typeof globalThis !== 'undefined' && globalThis.HTMLAnchorElement) ? globalThis.HTMLAnchorElement : null);
     if (AnchorCls && AnchorCls.prototype && originalAnchorClick) {
         AnchorCls.prototype.click = originalAnchorClick;
         originalAnchorClick = null;
     }
 
+    const EventTargetCls = (typeof window !== 'undefined' && window.EventTarget) ? window.EventTarget : ((typeof globalThis !== 'undefined' && globalThis.EventTarget) ? globalThis.EventTarget : null);
+    if (EventTargetCls && EventTargetCls.prototype && originalDispatchEvent) {
+        EventTargetCls.prototype.dispatchEvent = originalDispatchEvent;
+        originalDispatchEvent = null;
+    }
+
+    const FormCls = (typeof window !== 'undefined' && window.HTMLFormElement) ? window.HTMLFormElement : ((typeof globalThis !== 'undefined' && globalThis.HTMLFormElement) ? globalThis.HTMLFormElement : null);
+    if (FormCls && FormCls.prototype) {
+        if (originalFormSubmit) {
+            FormCls.prototype.submit = originalFormSubmit;
+            originalFormSubmit = null;
+        }
+        if (originalFormRequestSubmit) {
+            FormCls.prototype.requestSubmit = originalFormRequestSubmit;
+            originalFormRequestSubmit = null;
+        }
+    }
+
     if (typeof document !== 'undefined' && document.removeEventListener && clickInterceptorAttached) {
         document.removeEventListener('click', globalCaptureClickHandler, true);
         document.removeEventListener('auxclick', globalCaptureClickHandler, true);
+        document.removeEventListener('mousedown', globalCaptureClickHandler, true);
+        document.removeEventListener('submit', globalCaptureSubmitHandler, true);
         clickInterceptorAttached = false;
     }
+
+    if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function' && beforeUnloadAttached && unloadGuardHandler) {
+        window.removeEventListener('beforeunload', unloadGuardHandler);
+        unloadGuardHandler = null;
+        beforeUnloadAttached = false;
+    }
+
+    if (blurTrapAttached) {
+        if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function' && trackIframeFocusHandler) {
+            window.removeEventListener('blur', trackIframeFocusHandler);
+        }
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function' && visibilityPopupGuardHandler) {
+            document.removeEventListener('visibilitychange', visibilityPopupGuardHandler);
+        }
+        trackIframeFocusHandler = null;
+        visibilityPopupGuardHandler = null;
+        blurTrapAttached = false;
+    }
+
+    if (typeof window !== 'undefined' && window.location) {
+        try {
+            if (originalAssign) {
+                window.location.assign = originalAssign;
+                originalAssign = null;
+            }
+            if (originalReplace) {
+                window.location.replace = originalReplace;
+                originalReplace = null;
+            }
+        } catch (_) {}
+    }
+
+    syncAdSenseSuppressionCss(false);
     installed = false;
 }
 
 /** Test seam: exposed for assertion without a browser click. */
 export const __adShield = {
     isAllowed,
+    isAllowedEmbedHost,
     isNoAdsActive,
     setNoAdsActive,
     toggleNoAds,
     getBlockedCount,
-    recordBlocked
+    recordBlocked,
+    installAdShield,
+    uninstallAdShield,
 };

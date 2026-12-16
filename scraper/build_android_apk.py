@@ -231,16 +231,31 @@ public class MainActivity extends Activity {{
         "1xbet", "melbet", "mostbet", "parimatch", "dafabet", "stake"
     }};
 
-    private static boolean isAdOrTracker(Uri uri) {{
+    private static boolean isHostOrSubdomain(String host, String domain) {{
+        if (host == null || domain == null) return false;
+        String h = host.toLowerCase();
+        String d = domain.toLowerCase();
+        return h.equals(d) || h.endsWith("." + d);
+    }}
+
+    private static boolean isAdSenseHost(String host) {{
+        if (host == null) return false;
+        return isHostOrSubdomain(host, "googlesyndication.com")
+            || isHostOrSubdomain(host, "googleadservices.com")
+            || isHostOrSubdomain(host, "doubleclick.net")
+            || host.equalsIgnoreCase("adservice.google.com")
+            || isHostOrSubdomain(host, "adtrafficquality.google");
+    }}
+
+    private boolean isAdOrTracker(Uri uri) {{
+        if (!noAdsActive) return false;
         if (uri == null) return false;
         String host = uri.getHost();
         if (host == null) return false;
         host = host.toLowerCase();
-        // Allow Google AdSense / first-party ad delivery hosts while blocking hostile popunders
-        if (host.endsWith("googlesyndication.com") || host.endsWith("googleadservices.com") ||
-            host.endsWith("doubleclick.net") || host.equals("adservice.google.com") ||
-            host.endsWith("adtrafficquality.google")) {{
-            return false;
+        // Option B: Block Google AdSense / DoubleClick domains while AdShield is ON
+        if (isAdSenseHost(host)) {{
+            return true;
         }}
         // The rotating ad hosts live on throwaway TLDs and change on every
         // load: t2f.<random>.cfd / zfz7hwz.<random>.cfd (the ad script),
@@ -298,8 +313,10 @@ public class MainActivity extends Activity {{
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
 
-    private boolean isVideoPlaying = false;
-    private boolean adBannerEnabled = true;
+    private volatile boolean isVideoPlaying = false;
+    private volatile boolean noAdsActive = true;
+    private volatile boolean isOnPlayRoute = false;
+    private boolean adBannerEnabled = false;
     private boolean forceOfflineFallback = false;
     private long lastBackPress = 0L;
     private long updateDownloadId = -1L;
@@ -384,11 +401,22 @@ public class MainActivity extends Activity {{
         }}
 
         @JavascriptInterface
+        public void setNoAdsActive(final boolean active) {{
+            noAdsActive = active;
+            runOnUiThread(new Runnable() {{
+                @Override
+                public void run() {{
+                    setNativeAdBannerVisible(!active && !isOnPlayRoute);
+                }}
+            }});
+        }}
+
+        @JavascriptInterface
         public void setAdMobBannerVisible(final boolean visible) {{
             runOnUiThread(new Runnable() {{
                 @Override
                 public void run() {{
-                    setNativeAdBannerVisible(visible);
+                    setNativeAdBannerVisible(visible && !noAdsActive && !isOnPlayRoute);
                 }}
             }});
         }}
@@ -591,9 +619,9 @@ public class MainActivity extends Activity {{
             @Override
             public void onPageFinished(WebView view, String url) {{
                 injectNativeHooks(view);
-                boolean isPlayRoute = (url != null && url.contains("/play/"));
-                setNativeAdBannerVisible(!isPlayRoute);
-                if (!isPlayRoute) {{
+                isOnPlayRoute = (url != null && url.contains("/play/"));
+                setNativeAdBannerVisible(!noAdsActive && !isOnPlayRoute);
+                if (!isOnPlayRoute) {{
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                 }}
             }}
@@ -629,11 +657,16 @@ public class MainActivity extends Activity {{
                             @Override
                             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {{
                                 if (req != null && req.getUrl() != null) {{
-                                    String h = req.getUrl().getHost();
-                                    if (h != null) {{
-                                        String lh = h.toLowerCase();
-                                        if (lh.endsWith("googleadservices.com") || lh.endsWith("doubleclick.net")) {{
-                                            try {{ startActivity(new Intent(Intent.ACTION_VIEW, req.getUrl())); }} catch (Throwable ignored) {{}}
+                                    Uri u = req.getUrl();
+                                    String h = u.getHost();
+                                    if (h != null && isHostOrSubdomain(h, DOMAIN) && web != null) {{
+                                        web.loadUrl(u.toString());
+                                        return true;
+                                    }}
+                                    if (!noAdsActive) {{
+                                        String sch = u.getScheme();
+                                        if (sch != null && (sch.equalsIgnoreCase("http") || sch.equalsIgnoreCase("https"))) {{
+                                            try {{ startActivity(new Intent(Intent.ACTION_VIEW, u)); }} catch (Throwable ignored) {{}}
                                         }}
                                     }}
                                 }}
@@ -645,9 +678,13 @@ public class MainActivity extends Activity {{
                                 if (url != null) {{
                                     Uri u = Uri.parse(url);
                                     String h = u.getHost();
-                                    if (h != null) {{
-                                        String lh = h.toLowerCase();
-                                        if (lh.endsWith("googleadservices.com") || lh.endsWith("doubleclick.net")) {{
+                                    if (h != null && isHostOrSubdomain(h, DOMAIN) && web != null) {{
+                                        web.loadUrl(u.toString());
+                                        return true;
+                                    }}
+                                    if (!noAdsActive) {{
+                                        String sch = u.getScheme();
+                                        if (sch != null && (sch.equalsIgnoreCase("http") || sch.equalsIgnoreCase("https"))) {{
                                             try {{ startActivity(new Intent(Intent.ACTION_VIEW, u)); }} catch (Throwable ignored) {{}}
                                         }}
                                     }}
@@ -696,7 +733,7 @@ public class MainActivity extends Activity {{
                 }}
 
                 web.setVisibility(View.VISIBLE);
-                setNativeAdBannerVisible(true);
+                setNativeAdBannerVisible(!noAdsActive && !isOnPlayRoute);
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                 setImmersiveFullscreen(false);
             }}
@@ -928,12 +965,16 @@ public class MainActivity extends Activity {{
         }}
 
         // 2. Let our app domain and workers load directly in WebView
-        if (host != null && (host.endsWith(DOMAIN) || host.endsWith("workers.dev"))) {{
+        if (host != null && (isHostOrSubdomain(host, DOMAIN) || isHostOrSubdomain(host, "workers.dev") || isHostOrSubdomain(host, "pages.dev"))) {{
             return false;
         }}
 
-        // 3. Allow media stream CDNs and first-party services to load in WebView
-        if (host != null && (host.contains("archive.org") || host.contains("cloudflare") || host.contains("google"))) {{
+        // 3. Allow vetted media CDNs / storage hosts (never match broad substrings like *google*)
+        if (host != null && (isHostOrSubdomain(host, "archive.org")
+                || isHostOrSubdomain(host, "cloudflarestream.com")
+                || isHostOrSubdomain(host, "r2.cloudflarestorage.com")
+                || isHostOrSubdomain(host, "googleapis.com")
+                || isHostOrSubdomain(host, "googleusercontent.com"))) {{
             return false;
         }}
 
@@ -963,9 +1004,8 @@ public class MainActivity extends Activity {{
             return true; // Block unauthorized intent!
         }}
 
-        // 6. Launch external browser for explicit trusted links & AdSense click-throughs
-        if (host != null && (host.contains("github.com") || host.contains("themoviedb.org") || host.contains("imdb.com") ||
-            host.endsWith("googleadservices.com") || host.endsWith("doubleclick.net"))) {{
+        // 6. When AdShield is OFF, allow http/https external links in OS browser
+        if (!noAdsActive && scheme != null && (scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) {{
             try {{
                 startActivity(new Intent(Intent.ACTION_VIEW, uri));
             }} catch (ActivityNotFoundException e) {{
@@ -974,7 +1014,7 @@ public class MainActivity extends Activity {{
             return true;
         }}
 
-        // 7. Silently block all other 3rd-party ad redirects and popups from hijacking the app
+        // 7. Silently block all 3rd-party ad redirects, AdSense clicks, and external links when AdShield is ON
         return true;
     }}
 
@@ -1038,7 +1078,7 @@ public class MainActivity extends Activity {{
     public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {{
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
         if (web != null) {{
-            setNativeAdBannerVisible(!isInPictureInPictureMode);
+            setNativeAdBannerVisible(!isInPictureInPictureMode && !noAdsActive && !isOnPlayRoute);
             String script = isInPictureInPictureMode
                     ? "document.body.classList.add('pip-mode');"
                     : "document.body.classList.remove('pip-mode');";
@@ -1095,8 +1135,22 @@ public class MainActivity extends Activity {{
             String js = "(function() {{"
                     + "  try {{"
                     + "    window.ShadowStreamAdMob = {{ appId: '" + ADMOB_APP_ID + "', bannerUnitId: '" + ADMOB_BANNER_UNIT_ID + "' }};"
-                    + "    var dummyWin = {{ closed: true, close: function(){{}}, focus: function(){{}}, blur: function(){{}}, postMessage: function(){{}} }};"
-                    + "    window.open = function() {{ return dummyWin; }};"
+                    + "    var v = window.localStorage ? window.localStorage.getItem('no_ads_mode') : null;"
+                    + "    var active = (v === null) ? true : (v === 'true' || v === '1');"
+                    + "    if (window.ShadowStreamNative && typeof window.ShadowStreamNative.setNoAdsActive === 'function') {{"
+                    + "      window.ShadowStreamNative.setNoAdsActive(active);"
+                    + "    }}"
+                    + "    setTimeout(function() {{"
+                    + "      if (!window.__adShield && typeof window.open === 'function') {{"
+                    + "        var origOpen = window.open;"
+                    + "        var dummyWin = {{ closed: true, close: function(){{}}, focus: function(){{}}, blur: function(){{}}, postMessage: function(){{}} }};"
+                    + "        window.open = function(u, t, f) {{"
+                    + "          var cur = window.localStorage ? window.localStorage.getItem('no_ads_mode') : null;"
+                    + "          var on = (cur === null) ? true : (cur === 'true' || cur === '1');"
+                    + "          return on ? dummyWin : origOpen.call(window, u, t, f);"
+                    + "        }};"
+                    + "      }}"
+                    + "    }}, 1500);"
                     + "  }} catch(e) {{}}"
                     + "  function bindVideoEvents() {{"
                     + "    var vids = document.querySelectorAll('video');"

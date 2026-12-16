@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Platform, View, Text, StyleSheet } from 'react-native';
 import { COLORS } from '../theme/colors';
+import { isNoAdsActive, onNoAdsChange } from '../utils/adShield';
 
 const ADSENSE_CLIENT = 'ca-pub-6153181915558699';
 const ADMOB_APP_ID = 'ca-app-pub-6153181915558699~3081162043';
@@ -8,17 +9,48 @@ const ADMOB_BANNER_UNIT_ID = 'ca-app-pub-6153181915558699/4134243478';
 
 /**
  * Renders a non-intrusive responsive Google AdSense / AdMob WebView display slot.
- * Native mobile/desktop WebView wrappers load https://ssmoviestvs.site, so Platform.OS === 'web'
- * covers the browser as well as Android APK (linked to AdMob App & Banner IDs), Electron, and iOS.
+ * Under Option B, hides/suppresses AdSense and AdMob banners whenever AdShield (No Ads) is ON,
+ * while rendering and pushing ad slots normally whenever No Ads is toggled OFF.
  */
 export default function AdSenseBanner({ slot = '', format = 'auto', style = null, label = 'SPONSORED' }) {
     const containerRef = useRef(null);
     const pushedRef = useRef(false);
+    const [noAdsOn, setNoAdsOn] = useState(() => isNoAdsActive());
 
     useEffect(() => {
-        if (Platform.OS !== 'web' || typeof window === 'undefined' || pushedRef.current) return;
+        const unsub = onNoAdsChange((enabled) => {
+            setNoAdsOn(Boolean(enabled));
+        });
+        if (typeof window === 'undefined') return unsub;
 
-        // If inside the Android APK wrapper, ensure its native AdMob banner is enabled on non-player views
+        const onStorage = (ev) => {
+            if (ev && ev.key === 'no_ads_mode') {
+                setNoAdsOn(isNoAdsActive());
+            }
+        };
+        window.addEventListener('storage', onStorage);
+        return () => {
+            unsub();
+            window.removeEventListener('storage', onStorage);
+        };
+    }, []);
+
+    useEffect(() => {
+        if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+
+        if (noAdsOn) {
+            pushedRef.current = false;
+            try {
+                if (window.ShadowStreamNative && typeof window.ShadowStreamNative.setAdMobBannerVisible === 'function') {
+                    window.ShadowStreamNative.setAdMobBannerVisible(false);
+                }
+            } catch (_) {}
+            return;
+        }
+
+        if (pushedRef.current) return;
+
+        // If inside the Android APK wrapper and user allowed ads (No Ads OFF), show native AdMob banner
         try {
             if (window.ShadowStreamNative && typeof window.ShadowStreamNative.setAdMobBannerVisible === 'function') {
                 window.ShadowStreamNative.setAdMobBannerVisible(true);
@@ -37,7 +69,7 @@ export default function AdSenseBanner({ slot = '', format = 'auto', style = null
         let attempts = 0;
         let timer = null;
         const tryPush = () => {
-            if (pushedRef.current) return;
+            if (pushedRef.current || isNoAdsActive()) return;
             const width = containerRef.current ? containerRef.current.offsetWidth : 0;
             if (width <= 0 && attempts < 10) {
                 attempts += 1;
@@ -59,9 +91,9 @@ export default function AdSenseBanner({ slot = '', format = 'auto', style = null
         return () => {
             if (timer) clearTimeout(timer);
         };
-    }, []);
+    }, [noAdsOn]);
 
-    if (Platform.OS !== 'web') {
+    if (Platform.OS !== 'web' || noAdsOn) {
         return null;
     }
 
