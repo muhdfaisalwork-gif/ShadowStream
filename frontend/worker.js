@@ -733,9 +733,9 @@ Sitemap: https://www.ssmoviestvs.site/sitemap_index.xml
       }
 
       // -------------------------------------------------------------
-      // 7.9. Google AdSense /ads.txt
+      // 7.9. Google AdSense /ads.txt & AdMob /app-ads.txt
       // -------------------------------------------------------------
-      if (url.pathname === '/ads.txt') {
+      if (url.pathname === '/ads.txt' || url.pathname === '/app-ads.txt') {
         return new Response('google.com, pub-6153181915558699, DIRECT, f08c47fec0942fa0\n', {
           status: 200,
           headers: {

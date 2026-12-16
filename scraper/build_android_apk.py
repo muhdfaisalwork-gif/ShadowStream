@@ -35,12 +35,13 @@ R8_JAR = SCRATCH / "r8.jar"
 
 JDK = Path(r"C:\Users\Lucifer\.antigravity\extensions\redhat.java-1.54.0-win32-x64\jre\21.0.10-win32-x86_64\bin")
 
-REPO = Path(r"G:\streaming app")
+REPO = Path(__file__).resolve().parent.parent
 
 # Official Android build-tools (r34). jarsigner alone only produces a v1 (JAR) signature,
 # which Android 11+ rejects for targetSdk >= 30 ("App not installed" / "package appears
 # to be invalid"). zipalign + apksigner produce the required aligned v2/v3-signed APK.
 BUILD_TOOLS = Path(os.environ.get("ANDROID_BUILD_TOOLS", str(REPO / ".android-tools" / "android-14")))
+ADS_LIBS_DIR = REPO / ".android-tools" / "ads"
 ZIPALIGN = BUILD_TOOLS / "zipalign.exe"
 APKSIGNER_JAR = BUILD_TOOLS / "lib" / "apksigner.jar"
 OUT_DIR = REPO / "packaging" / "android"
@@ -55,6 +56,8 @@ TARGET_SDK = 34
 VERSION_CODE = 287
 VERSION_NAME = "2.4.47"
 APP_URL = "https://ssmoviestvs.site"
+ADMOB_APP_ID = "ca-app-pub-6153181915558699~3081162043"
+ADMOB_BANNER_UNIT_ID = "ca-app-pub-6153181915558699/4134243478"
 
 # Signing material
 KEYSTORE = Path(os.environ.get(
@@ -148,12 +151,15 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.graphics.Bitmap;
+import android.view.Gravity;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -267,14 +273,19 @@ public class MainActivity extends Activity {{
 
     private static final String DOMAIN = "ssmoviestvs.site";
     private static final String HOME_URL = "https://" + DOMAIN + "/";
+    private static final String ADMOB_APP_ID = "{admob_app_id}";
+    private static final String ADMOB_BANNER_UNIT_ID = "{admob_banner_unit_id}";
 
     private WebView web;
     private FrameLayout rootLayout;
+    private LinearLayout mainContainer;
+    private FrameLayout adBannerContainer;
     private FrameLayout fullscreenContainer;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
 
     private boolean isVideoPlaying = false;
+    private boolean adBannerEnabled = true;
     private boolean forceOfflineFallback = false;
     private long lastBackPress = 0L;
     private long updateDownloadId = -1L;
@@ -346,6 +357,26 @@ public class MainActivity extends Activity {{
         @JavascriptInterface
         public int getAppVersionCode() {{
             return {version_code};
+        }}
+
+        @JavascriptInterface
+        public String getAdMobAppId() {{
+            return ADMOB_APP_ID;
+        }}
+
+        @JavascriptInterface
+        public String getAdMobBannerUnitId() {{
+            return ADMOB_BANNER_UNIT_ID;
+        }}
+
+        @JavascriptInterface
+        public void setAdMobBannerVisible(final boolean visible) {{
+            runOnUiThread(new Runnable() {{
+                @Override
+                public void run() {{
+                    setNativeAdBannerVisible(visible);
+                }}
+            }});
         }}
 
         @JavascriptInterface
@@ -428,19 +459,33 @@ public class MainActivity extends Activity {{
         rootLayout = new FrameLayout(this);
         rootLayout.setBackgroundColor(0xFF0D0D0D);
 
+        mainContainer = new LinearLayout(this);
+        mainContainer.setOrientation(LinearLayout.VERTICAL);
+        mainContainer.setBackgroundColor(0xFF0D0D0D);
+
         web = new WebView(this);
         web.setBackgroundColor(0xFF0D0D0D);
+
+        adBannerContainer = new FrameLayout(this);
+        adBannerContainer.setBackgroundColor(0xFF0D0D0D);
+        adBannerContainer.setVisibility(View.GONE);
+
+        mainContainer.addView(web, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f));
+        mainContainer.addView(adBannerContainer, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         fullscreenContainer = new FrameLayout(this);
         fullscreenContainer.setBackgroundColor(0xFF000000);
         fullscreenContainer.setVisibility(View.GONE);
 
-        rootLayout.addView(web, new FrameLayout.LayoutParams(
+        rootLayout.addView(mainContainer, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         rootLayout.addView(fullscreenContainer, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(rootLayout);
+        initAdMobSdkAndBanner();
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -532,7 +577,9 @@ public class MainActivity extends Activity {{
             @Override
             public void onPageFinished(WebView view, String url) {{
                 injectNativeHooks(view);
-                if (url != null && !url.contains("/play/")) {{
+                boolean isPlayRoute = (url != null && url.contains("/play/"));
+                setNativeAdBannerVisible(!isPlayRoute);
+                if (!isPlayRoute) {{
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                 }}
             }}
@@ -613,6 +660,7 @@ public class MainActivity extends Activity {{
                 customViewCallback = callback;
 
                 web.setVisibility(View.GONE);
+                setNativeAdBannerVisible(false);
                 fullscreenContainer.addView(view, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 fullscreenContainer.setVisibility(View.VISIBLE);
@@ -634,6 +682,7 @@ public class MainActivity extends Activity {{
                 }}
 
                 web.setVisibility(View.VISIBLE);
+                setNativeAdBannerVisible(true);
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                 setImmersiveFullscreen(false);
             }}
@@ -975,6 +1024,7 @@ public class MainActivity extends Activity {{
     public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {{
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
         if (web != null) {{
+            setNativeAdBannerVisible(!isInPictureInPictureMode);
             String script = isInPictureInPictureMode
                     ? "document.body.classList.add('pip-mode');"
                     : "document.body.classList.remove('pip-mode');";
@@ -982,10 +1032,55 @@ public class MainActivity extends Activity {{
         }}
     }}
 
+    private void setNativeAdBannerVisible(boolean visible) {{
+        adBannerEnabled = visible;
+        if (adBannerContainer != null && adBannerContainer.getChildCount() > 0) {{
+            adBannerContainer.setVisibility(visible ? View.VISIBLE : View.GONE);
+        }}
+    }}
+
+    private void initAdMobSdkAndBanner() {{
+        try {{
+            Class<?> mobileAdsCls = Class.forName("com.google.android.gms.ads.MobileAds");
+            try {{
+                Method initMethod = mobileAdsCls.getMethod("initialize", Context.class);
+                initMethod.invoke(null, this);
+            }} catch (Throwable ignored) {{}}
+            try {{
+                Method regMethod = mobileAdsCls.getMethod("registerWebView", WebView.class);
+                regMethod.invoke(null, web);
+            }} catch (Throwable ignored) {{}}
+
+            Class<?> adViewCls = Class.forName("com.google.android.gms.ads.AdView");
+            Class<?> adSizeCls = Class.forName("com.google.android.gms.ads.AdSize");
+            Class<?> adReqBuilderCls = Class.forName("com.google.android.gms.ads.AdRequest$Builder");
+            Class<?> adReqCls = Class.forName("com.google.android.gms.ads.AdRequest");
+
+            View adView = (View) adViewCls.getConstructor(Context.class).newInstance(this);
+            adViewCls.getMethod("setAdUnitId", String.class).invoke(adView, ADMOB_BANNER_UNIT_ID);
+            Object bannerSize = adSizeCls.getField("BANNER").get(null);
+            adViewCls.getMethod("setAdSize", adSizeCls).invoke(adView, bannerSize);
+
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+            adBannerContainer.addView(adView, lp);
+            if (adBannerEnabled) {{
+                adBannerContainer.setVisibility(View.VISIBLE);
+            }}
+
+            Object reqBuilder = adReqBuilderCls.getConstructor().newInstance();
+            Object adRequest = adReqBuilderCls.getMethod("build").invoke(reqBuilder);
+            adViewCls.getMethod("loadAd", adReqCls).invoke(adView, adRequest);
+        }} catch (Throwable ignored) {{
+            // Google Mobile Ads SDK JAR not bundled at compile time; WebView AdSense / AdMob tags still run seamlessly.
+        }}
+    }}
+
     private void injectNativeHooks(WebView view) {{
         try {{
             String js = "(function() {{"
                     + "  try {{"
+                    + "    window.ShadowStreamAdMob = {{ appId: '" + ADMOB_APP_ID + "', bannerUnitId: '" + ADMOB_BANNER_UNIT_ID + "' }};"
                     + "    var dummyWin = {{ closed: true, close: function(){{}}, focus: function(){{}}, blur: function(){{}}, postMessage: function(){{}} }};"
                     + "    window.open = function() {{ return dummyWin; }};"
                     + "  }} catch(e) {{}}"
@@ -1145,6 +1240,7 @@ def build():
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
@@ -1178,6 +1274,18 @@ def build():
         android:allowBackup="true"
         android:supportsRtl="true">
 
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="{ADMOB_APP_ID}" />
+        <meta-data
+            android:name="com.google.android.gms.ads.AD_MANAGER_APP"
+            android:value="false" />
+        <activity
+            android:name="com.google.android.gms.ads.AdActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -1196,7 +1304,20 @@ def build():
 """, encoding="utf-8")
 
     java_path = BUILD / "java" / PACKAGE.replace(".", "/") / "MainActivity.java"
-    java_path.write_text(JAVA_SOURCE.format(pkg=PACKAGE, version_name=VERSION_NAME, version_code=VERSION_CODE), encoding="utf-8")
+    java_path.write_text(
+        JAVA_SOURCE.format(
+            pkg=PACKAGE,
+            version_name=VERSION_NAME,
+            version_code=VERSION_CODE,
+            admob_app_id=ADMOB_APP_ID,
+            admob_banner_unit_id=ADMOB_BANNER_UNIT_ID,
+        ),
+        encoding="utf-8",
+    )
+
+    ads_jars = sorted(ADS_LIBS_DIR.glob("*.jar")) if ADS_LIBS_DIR.exists() else []
+    classpath_entries = [str(ANDROID_JAR)] + [str(j) for j in ads_jars]
+    javac_cp = os.pathsep.join(classpath_entries)
 
     print("  1/5  aapt2 compile resources")
     flat = BUILD / "out" / "resources.zip"
@@ -1219,7 +1340,7 @@ def build():
     classes = BUILD / "out" / "classes"
     classes.mkdir(parents=True, exist_ok=True)
     r = run([str(JDK / "javac.exe"), "-encoding", "UTF-8", "-source", "8", "-target", "8",
-             "-bootclasspath", str(ANDROID_JAR), "-classpath", str(ANDROID_JAR),
+             "-bootclasspath", str(ANDROID_JAR), "-classpath", javac_cp,
              "-d", str(classes), str(java_path)])
     if r.returncode != 0:
         print("javac failed:\n", r.stdout, r.stderr)
@@ -1233,9 +1354,10 @@ def build():
         print(f"d8: no class files found under {classes}")
         sys.exit(2)
 
+    d8_inputs = class_files + [str(j) for j in ads_jars]
     r = run([str(JDK / "java.exe"), "-cp", str(R8_JAR), "com.android.tools.r8.D8",
              "--lib", str(ANDROID_JAR),
-             "--min-api", str(MIN_SDK), "--output", str(dex_dir)] + class_files)
+             "--min-api", str(MIN_SDK), "--output", str(dex_dir)] + d8_inputs)
     if r.returncode != 0:
         print("d8 failed:\n", r.stdout, r.stderr)
         sys.exit(2)

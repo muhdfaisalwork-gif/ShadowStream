@@ -3,11 +3,13 @@ import { Platform, View, Text, StyleSheet } from 'react-native';
 import { COLORS } from '../theme/colors';
 
 const ADSENSE_CLIENT = 'ca-pub-6153181915558699';
+const ADMOB_APP_ID = 'ca-app-pub-6153181915558699~3081162043';
+const ADMOB_BANNER_UNIT_ID = 'ca-app-pub-6153181915558699/4134243478';
 
 /**
- * Renders a non-intrusive responsive Google AdSense display slot on web/PWA/wrapper builds.
+ * Renders a non-intrusive responsive Google AdSense / AdMob WebView display slot.
  * Native mobile/desktop WebView wrappers load https://ssmoviestvs.site, so Platform.OS === 'web'
- * covers the browser as well as Android APK, Electron Windows/Linux/macOS, and iOS WKWebView apps.
+ * covers the browser as well as Android APK (linked to AdMob App & Banner IDs), Electron, and iOS.
  */
 export default function AdSenseBanner({ slot = '', format = 'auto', style = null, label = 'SPONSORED' }) {
     const containerRef = useRef(null);
@@ -15,6 +17,13 @@ export default function AdSenseBanner({ slot = '', format = 'auto', style = null
 
     useEffect(() => {
         if (Platform.OS !== 'web' || typeof window === 'undefined' || pushedRef.current) return;
+
+        // If inside the Android APK wrapper, ensure its native AdMob banner is enabled on non-player views
+        try {
+            if (window.ShadowStreamNative && typeof window.ShadowStreamNative.setAdMobBannerVisible === 'function') {
+                window.ShadowStreamNative.setAdMobBannerVisible(true);
+            }
+        } catch (_) {}
 
         // Ensure AdSense script is present if an offline wrapper didn't inject head script
         if (typeof document !== 'undefined' && !document.querySelector('script[src*="adsbygoogle.js"]')) {
@@ -46,6 +55,8 @@ export default function AdSenseBanner({ slot = '', format = 'auto', style = null
         className: 'adsbygoogle',
         style: { display: 'block', width: '100%', minHeight: '90px' },
         'data-ad-client': ADSENSE_CLIENT,
+        'data-admob-app-id': (typeof window !== 'undefined' && window.ShadowStreamNative?.getAdMobAppId?.()) || ADMOB_APP_ID,
+        'data-admob-unit-id': (typeof window !== 'undefined' && window.ShadowStreamNative?.getAdMobBannerUnitId?.()) || ADMOB_BANNER_UNIT_ID,
         'data-ad-format': format,
         'data-full-width-responsive': 'true',
     };
