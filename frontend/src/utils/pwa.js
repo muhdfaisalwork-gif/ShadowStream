@@ -56,11 +56,13 @@ export async function registerServiceWorker() {
     }
 }
 
-// Automatically reload on controllerchange when the new service worker activates
+// Reload on controllerchange only when upgrading an already-controlled session;
+// first-time visitors being claimed (`null -> sw.js`) should not lose state mid-session.
 if (isWeb && 'serviceWorker' in navigator) {
+    const hadControllerAtBoot = Boolean(navigator.serviceWorker.controller);
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) {
+        if (hadControllerAtBoot && !refreshing) {
             refreshing = true;
             window.location.reload();
         }
