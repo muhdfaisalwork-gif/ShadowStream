@@ -733,6 +733,20 @@ Sitemap: https://www.ssmoviestvs.site/sitemap_index.xml
       }
 
       // -------------------------------------------------------------
+      // 7.9. Google AdSense /ads.txt
+      // -------------------------------------------------------------
+      if (url.pathname === '/ads.txt') {
+        return new Response('google.com, pub-6153181915558699, DIRECT, f08c47fec0942fa0\n', {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'public, max-age=86400',
+            'Access-Control-Allow-Origin': '*'
+          }
+        });
+      }
+
+      // -------------------------------------------------------------
       // 8. Static Content-Hashed Assets & Non-HTML Files
       // -------------------------------------------------------------
       const isStaticFile = 

@@ -59,6 +59,10 @@ public struct WebViewContainer: UIViewRepresentable {
             parent.isLoading = false
         }
 
+        public func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            parent.isLoading = false
+        }
+
         // Block 3rd-party popup windows while allowing first-party target="_blank" links
         public func webView(
             _ webView: WKWebView,
@@ -67,9 +71,14 @@ public struct WebViewContainer: UIViewRepresentable {
             windowFeatures: WKWindowFeatures
         ) -> WKWebView? {
             if navigationAction.targetFrame == nil,
-               let host = navigationAction.request.url?.host?.lowercased(),
-               (host == "ssmoviestvs.site" || host.hasSuffix(".ssmoviestvs.site") || host == "localhost" || host == "127.0.0.1") {
-                webView.load(navigationAction.request)
+               let url = navigationAction.request.url,
+               let host = url.host?.lowercased() {
+                if (host == "ssmoviestvs.site" || host.hasSuffix(".ssmoviestvs.site") || host == "localhost" || host.hasSuffix("127.0.0.1")) {
+                    webView.load(navigationAction.request)
+                } else if (host.hasSuffix("googleadservices.com") || host.hasSuffix("doubleclick.net") ||
+                           host.contains("github.com") || host.contains("imdb.com") || host.contains("themoviedb.org")) {
+                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                }
             }
             return nil
         }
@@ -123,6 +132,10 @@ public struct WebViewContainer: NSViewRepresentable {
             parent.isLoading = false
         }
 
+        public func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            parent.isLoading = false
+        }
+
         public func webView(
             _ webView: WKWebView,
             createWebViewWith configuration: WKWebViewConfiguration,
@@ -130,9 +143,14 @@ public struct WebViewContainer: NSViewRepresentable {
             windowFeatures: WKWindowFeatures
         ) -> WKWebView? {
             if navigationAction.targetFrame == nil,
-               let host = navigationAction.request.url?.host?.lowercased(),
-               (host == "ssmoviestvs.site" || host.hasSuffix(".ssmoviestvs.site") || host == "localhost" || host == "127.0.0.1") {
-                webView.load(navigationAction.request)
+               let url = navigationAction.request.url,
+               let host = url.host?.lowercased() {
+                if (host == "ssmoviestvs.site" || host.hasSuffix(".ssmoviestvs.site") || host == "localhost" || host.hasSuffix("127.0.0.1")) {
+                    webView.load(navigationAction.request)
+                } else if (host.hasSuffix("googleadservices.com") || host.hasSuffix("doubleclick.net") ||
+                           host.contains("github.com") || host.contains("imdb.com") || host.contains("themoviedb.org")) {
+                    NSWorkspace.shared.open(url)
+                }
             }
             return nil
         }

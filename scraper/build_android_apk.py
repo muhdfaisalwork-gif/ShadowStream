@@ -167,9 +167,9 @@ public class MainActivity extends Activity {{
         "vdo.ai", "infolinks.com", "onclicktop.com", "poppush.com",
         "ad-maven.com", "admaven.com", "juicyads.com", "clicksor.com",
         "zergnet.com", "outbrain.com", "taboola.com", "mgid.com",
-        "revcontent.com", "doubleclick.net", "adnxs.com", "criteo.com",
-        "scorecardresearch.com", "quantserve.com", "googlesyndication.com",
-        "adservice.google.com", "googleadservices.com", "adcolony.com",
+        "revcontent.com", "adnxs.com", "criteo.com",
+        "scorecardresearch.com", "quantserve.com",
+        "adcolony.com",
         "highperformancegate.com", "effectivegate.com", "al5sm.com",
         "whomeverwhistle.com", "profitablegatetocontent.com", "onclickperformance.com",
         "deloton.com", "glispa.com", "adkeep.net", "creativecdn.com",
@@ -203,7 +203,7 @@ public class MainActivity extends Activity {{
     }};
 
     private static final String[] AD_PATTERNS = new String[] {{
-        "adserver", "adservice", "adsystem", "popcash", "popads", "propeller",
+        "adserver", "adsystem", "popcash", "popads", "propeller",
         "monetag", "clickadu", "hilltop", "adsterra", "exoclick", "trafficjunky",
         "juicyads", "onclick", "highperformancegate", "profitablegate",
         "effectivegate", "al5sm", "whomeverwhistle", "deloton", "galaksion",
@@ -216,6 +216,12 @@ public class MainActivity extends Activity {{
         String host = uri.getHost();
         if (host == null) return false;
         host = host.toLowerCase();
+        // Allow Google AdSense / first-party ad delivery hosts while blocking hostile popunders
+        if (host.endsWith("googlesyndication.com") || host.endsWith("googleadservices.com") ||
+            host.endsWith("doubleclick.net") || host.equals("adservice.google.com") ||
+            host.endsWith("adtrafficquality.google")) {{
+            return false;
+        }}
         // The rotating ad hosts live on throwaway TLDs and change on every
         // load: t2f.<random>.cfd / zfz7hwz.<random>.cfd (the ad script),
         // meatusbyway.cfd (popunder beacon), nifty.<random>.qpon (click
@@ -561,12 +567,31 @@ public class MainActivity extends Activity {{
                         dummy.setWebViewClient(new WebViewClient() {{
                             @Override
                             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {{
-                                return true; // Discard completely
+                                if (req != null && req.getUrl() != null) {{
+                                    String h = req.getUrl().getHost();
+                                    if (h != null) {{
+                                        String lh = h.toLowerCase();
+                                        if (lh.endsWith("googleadservices.com") || lh.endsWith("doubleclick.net")) {{
+                                            try {{ startActivity(new Intent(Intent.ACTION_VIEW, req.getUrl())); }} catch (Throwable ignored) {{}}
+                                        }}
+                                    }}
+                                }}
+                                return true; // Discard popup WebView
                             }}
                             @SuppressWarnings("deprecation")
                             @Override
                             public boolean shouldOverrideUrlLoading(WebView v, String url) {{
-                                return true; // Discard completely
+                                if (url != null) {{
+                                    Uri u = Uri.parse(url);
+                                    String h = u.getHost();
+                                    if (h != null) {{
+                                        String lh = h.toLowerCase();
+                                        if (lh.endsWith("googleadservices.com") || lh.endsWith("doubleclick.net")) {{
+                                            try {{ startActivity(new Intent(Intent.ACTION_VIEW, u)); }} catch (Throwable ignored) {{}}
+                                        }}
+                                    }}
+                                }}
+                                return true; // Discard popup WebView
                             }}
                         }});
                         WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
@@ -875,8 +900,9 @@ public class MainActivity extends Activity {{
             return true; // Block unauthorized intent!
         }}
 
-        // 6. Only launch external browser for explicit trusted links (github, tmdb, imdb)
-        if (host != null && (host.contains("github.com") || host.contains("themoviedb.org") || host.contains("imdb.com"))) {{
+        // 6. Launch external browser for explicit trusted links & AdSense click-throughs
+        if (host != null && (host.contains("github.com") || host.contains("themoviedb.org") || host.contains("imdb.com") ||
+            host.endsWith("googleadservices.com") || host.endsWith("doubleclick.net"))) {{
             try {{
                 startActivity(new Intent(Intent.ACTION_VIEW, uri));
             }} catch (ActivityNotFoundException e) {{

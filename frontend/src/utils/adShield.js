@@ -63,6 +63,13 @@ const FIRST_PARTY = [
     'vidlink.org',
     'opensubtitles.org',
     'opensubtitles.com',
+    'googlesyndication.com',
+    'pagead2.googlesyndication.com',
+    'tpc.googlesyndication.com',
+    'googleadservices.com',
+    'doubleclick.net',
+    'adservice.google.com',
+    'adtrafficquality.google',
 ];
 
 // REMOVED from the trusted list on v2.4.41:
@@ -96,11 +103,11 @@ const AD_KEYWORDS = [
     'exoclick', 'trafficjunky', 'hilltopads', 'clickadu', 'admaven', 'bet365', '1xbet',
     'highperformancegate', 'effectivegate', 'profitablegatetocontent', 'al5sm', 'whomeverwhistle',
     'deloton', 'galaksion', 'rollerads', 'richpush', 'evadav', 'juicyads', 'vdo.ai',
-    'doubleclick', 'googleadservices', 'googlesyndication', 'adnxs', 'criteo', 'taboola',
+    'adnxs', 'criteo', 'taboola',
     'outbrain', 'melbet', 'mostbet', 'parimatch', 'dafabet', 'stake.com', 'betwinner',
     'megapari', 'linebet', 'pin-up.bet', 'sodlessteargas', 'yllix', 'adcash', 'pubfuture',
     'richaudience', 'infolinks', 'poppush', 'ad-maven', 'clicksor', 'zergnet', 'mgid',
-    'revcontent', 'scorecardresearch', 'quantserve', 'adservice.google', 'adcolony',
+    'revcontent', 'scorecardresearch', 'quantserve', 'adcolony',
     'onclickperformance', 'glispa', 'adkeep', 'creativecdn', 'cpmstar', 'adtrue',
     'inpagepush', 'pushame', 'propellerclick', 'propu.sh', 'onclickalgo', 'onclkds',
     'ad-delivery', 'trafficstars', 'bidgear', 'adsco.re', 'adexc', 'adkernel',
@@ -113,7 +120,7 @@ const AD_KEYWORDS = [
     'appsflyer', 'branch.io', 'singular.net', 'kochava',
     'aclib', 'histats', 'llvpn', 'notix', 'webpushr', 'popmyads', 'bidvertiser',
     'pushwelcome', 'ad-score', 'adtelligent', 'pubmine', 'clickfair', 'adserver',
-    'adservice', 'adnuntius', 'trafficjunky', 'cryptoloot', 'zergnet', 'adcash',
+    'adnuntius', 'trafficjunky', 'cryptoloot', 'zergnet', 'adcash',
     'creative-serving', 'trackvoluum', 'propeller', 'unfortunatelyejectinflected',
     // Observed live on player.videasy.to and vidstuck.cc (v2.4.41):
     //   meatusbyway.cfd            -> popunder ("cuid") tracker

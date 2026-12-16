@@ -64,7 +64,7 @@ const APPS = [
         fileName: 'ShadowStream.ipa',
         url: `${RELEASE_BASE}/ShadowStream.ipa`,
         status: 'ready',
-        notes: 'Native iOS package (.ipa). Sideload easily via Sideloadly, AltStore, TrollStore, or xtool with PiP, background audio, and zero ads.',
+        notes: 'Native iOS package (.ipa). Sideload easily via Sideloadly, AltStore, TrollStore, or xtool with PiP, background audio, and popup shield.',
     },
     {
         id: 'linux-x64',
@@ -235,7 +235,7 @@ export default function AppsScreen({ navigation }) {
                         <View style={{ flex: 1 }}>
                             <Text style={styles.heroTitle}>📦  Install ShadowStream</Text>
                             <Text style={styles.heroSub}>
-                                Native mobile + desktop apps. Pick your platform — same catalog, same player, zero ads.
+                                Native mobile + desktop apps. Pick your platform — same catalog, same player, popup-shielded playback.
                             </Text>
                             <Text style={styles.heroMeta}>
                                 Current Live Build v{liveRelease.version} (Code {liveRelease.versionCode}) · Updated {liveRelease.releaseDate}

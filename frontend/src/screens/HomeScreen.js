@@ -11,6 +11,7 @@ import MediaCard from '../components/MediaCard';
 import CategoryRow from '../components/CategoryRow';
 import SkeletonGrid from '../components/SkeletonGrid';
 import SurpriseModal from '../components/SurpriseModal';
+import AdSenseBanner from '../components/AdSenseBanner';
 import { getApiBase } from '../utils/api';
 import { Storage, HistoryAPI, WatchlistAPI } from '../utils/storage';
 import { useRouteMeta } from '../utils/useRouteMeta';
@@ -55,6 +56,25 @@ function HomeSportsChannelCard({ channel, cardWidth, onPress }) {
     );
 }
 
+const TRENDING_COUNTRY_CHIPS = [
+    { code: 'GLOBAL', flag: '🌍', label: 'Global' },
+    { code: 'US', flag: '🇺🇸', label: 'USA' },
+    { code: 'PK', flag: '🇵🇰', label: 'Pakistan' },
+    { code: 'IN', flag: '🇮🇳', label: 'India' },
+    { code: 'GB', flag: '🇬🇧', label: 'UK' },
+    { code: 'KR', flag: '🇰🇷', label: 'Korea' },
+    { code: 'JP', flag: '🇯🇵', label: 'Japan' },
+    { code: 'TR', flag: '🇹🇷', label: 'Turkey' },
+    { code: 'NG', flag: '🇳🇬', label: 'Nigeria' },
+    { code: 'EG', flag: '🇪🇬', label: 'Egypt' },
+    { code: 'FR', flag: '🇫🇷', label: 'France' },
+    { code: 'DE', flag: '🇩🇪', label: 'Germany' },
+    { code: 'BR', flag: '🇧🇷', label: 'Brazil' },
+    { code: 'MX', flag: '🇲🇽', label: 'Mexico' },
+    { code: 'CA', flag: '🇨🇦', label: 'Canada' },
+    { code: 'AU', flag: '🇦🇺', label: 'Australia' },
+];
+
 export default function HomeScreen({ navigation }) {
     const { width } = useWindowDimensions();
     const isDesktop = width >= 1024;
@@ -70,6 +90,9 @@ export default function HomeScreen({ navigation }) {
     const [loading, setLoading] = useState(true);
     const [apiStatus, setApiStatus] = useState('loading'); // 'loading' | 'ok' | 'unreachable'
     const [surpriseOpen, setSurpriseOpen] = useState(false);
+    const [selectedTrendingCountry, setSelectedTrendingCountry] = useState('GLOBAL');
+    const [countryTrendingItems, setCountryTrendingItems] = useState([]);
+    const [countryTrendingLoading, setCountryTrendingLoading] = useState(false);
 
     useRouteMeta('Home');
 
@@ -217,10 +240,27 @@ export default function HomeScreen({ navigation }) {
         }
     }, []);
 
+    const loadCountryTrending = useCallback(async (countryCode) => {
+        setSelectedTrendingCountry(countryCode);
+        setCountryTrendingLoading(true);
+        try {
+            const res = await fetch(`${getApiBase()}/trending?country=${encodeURIComponent(countryCode)}&limit=24`);
+            if (res.ok) {
+                const data = await res.json();
+                setCountryTrendingItems(Array.isArray(data.items) ? data.items : []);
+            }
+        } catch (err) {
+            console.warn('[HomeScreen] loadCountryTrending error:', err);
+        } finally {
+            setCountryTrendingLoading(false);
+        }
+    }, []);
+
     useEffect(() => {
         loadHome();
         loadContinueWatching();
-    }, [loadHome, loadContinueWatching]);
+        loadCountryTrending('GLOBAL');
+    }, [loadHome, loadContinueWatching, loadCountryTrending]);
 
     useEffect(() => {
         if (!navigation?.addListener) return;
@@ -565,6 +605,67 @@ export default function HomeScreen({ navigation }) {
                     </View>
                 )}
 
+                {/* 🌍 Trending by Country & Global Selector */}
+                <View style={styles.countryTrendingSection}>
+                    <View style={styles.sectionHeader}>
+                        <Text style={styles.sectionTitle}>🌍 Trending Worldwide & By Country</Text>
+                        {selectedTrendingCountry !== 'GLOBAL' ? (
+                            <TouchableOpacity
+                                onPress={() => navigation.navigate('CountryDetail', { country: { code: selectedTrendingCountry } })}
+                                activeOpacity={0.7}
+                            >
+                                <Text style={styles.sectionMeta}>Explore {selectedTrendingCountry} ❯</Text>
+                            </TouchableOpacity>
+                        ) : (
+                            <Text style={styles.sectionMeta}>4h Live Sync</Text>
+                        )}
+                    </View>
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.countryChipList}
+                    >
+                        {TRENDING_COUNTRY_CHIPS.map(chip => {
+                            const active = selectedTrendingCountry === chip.code;
+                            return (
+                                <TouchableOpacity
+                                    key={chip.code}
+                                    style={[styles.countryChip, active && styles.countryChipActive]}
+                                    onPress={() => loadCountryTrending(chip.code)}
+                                    activeOpacity={0.8}
+                                >
+                                    <Text style={[styles.countryChipText, active && styles.countryChipTextActive]}>
+                                        {chip.flag} {chip.label}
+                                    </Text>
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </ScrollView>
+                    {countryTrendingLoading && countryTrendingItems.length === 0 ? (
+                        <View style={{ paddingVertical: 24, alignItems: 'center' }}>
+                            <ActivityIndicator size="small" color={COLORS.brand} />
+                        </View>
+                    ) : countryTrendingItems.length > 0 ? (
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={styles.continueList}
+                        >
+                            {countryTrendingItems.map((item, idx) => (
+                                <View key={`ctrend-${selectedTrendingCountry}-${item.id || idx}`} style={styles.continueCardSlot}>
+                                    <MediaCard
+                                        item={item}
+                                        width={responsive.cardWidth}
+                                        onPress={handleSelectMedia}
+                                    />
+                                </View>
+                            ))}
+                        </ScrollView>
+                    ) : null}
+                </View>
+
+                <AdSenseBanner />
+
                 {/* Discovery Categories (16 Rows) — or Offline Hub when API is unreachable */}
                 {loading ? (
                     <SkeletonGrid count={8} numCols={responsive.gridColumns} />
@@ -661,13 +762,15 @@ export default function HomeScreen({ navigation }) {
                         ) : null}
                     </View>
                 ) : (
-                    categories.map(cat => (
-                        <CategoryRow
-                            key={cat.id}
-                            category={cat}
-                            onSelectMedia={handleSelectMedia}
-                            onSelectCategory={handleSelectCategory}
-                        />
+                    categories.map((cat, catIdx) => (
+                        <React.Fragment key={cat.id}>
+                            <CategoryRow
+                                category={cat}
+                                onSelectMedia={handleSelectMedia}
+                                onSelectCategory={handleSelectCategory}
+                            />
+                            {(catIdx === 2 || catIdx === 7) && <AdSenseBanner />}
+                        </React.Fragment>
                     ))
                 )}
 
@@ -959,6 +1062,34 @@ const styles = StyleSheet.create({
     },
     continueCardSlot: {
         marginRight: 14
+    },
+    countryTrendingSection: {
+        marginBottom: 24
+    },
+    countryChipList: {
+        paddingHorizontal: 20,
+        paddingBottom: 14,
+        gap: 8
+    },
+    countryChip: {
+        paddingHorizontal: 14,
+        paddingVertical: 7,
+        borderRadius: 20,
+        backgroundColor: COLORS.surfaceAlt,
+        borderWidth: 1,
+        borderColor: COLORS.border
+    },
+    countryChipActive: {
+        backgroundColor: COLORS.brand,
+        borderColor: COLORS.brand
+    },
+    countryChipText: {
+        color: COLORS.textSecondary,
+        fontSize: 12,
+        fontWeight: '700'
+    },
+    countryChipTextActive: {
+        color: '#FFFFFF'
     },
     footerNotice: {
         padding: 30,

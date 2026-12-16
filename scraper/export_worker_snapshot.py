@@ -85,21 +85,30 @@ def export_taxonomy(conn: sqlite3.Connection, outdir: str) -> None:
         d["description"] = d.get("overview") or f"{d['name']} curated collection."
 
         # Franchise sagas sort chronologically (with unknown years last);
-        # Studio hubs, streaming platforms, regional & thematic collections sort by popularity DESC.
+        # Studio hubs, streaming platforms, regional & thematic collections sort by trending/recency/popularity.
         is_chronological = d.get("type") == "franchise" and d["slug"] not in (
             "pixar", "disney", "disney-classics", "marvel-universe", "dc-universe"
         )
-        order_clause = (
-            "CASE WHEN t.year IS NULL THEN 1 ELSE 0 END, t.year ASC, t.popularity DESC"
-            if is_chronological
-            else "t.popularity DESC, t.rating DESC"
+        is_platform = d["slug"] in (
+            "netflix", "disney-plus", "max", "prime-video", "hulu",
+            "apple-tv-plus", "paramount-plus", "peacock", "crunchyroll"
         )
+        has_tr = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trending_ranks'").fetchone())
+        if is_platform and has_tr:
+            tr_join = f"LEFT JOIN trending_ranks tr ON tr.title_id = t.id AND tr.scope = 'platform:{d['slug']}'"
+            order_clause = "CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, CASE WHEN t.year >= 2021 THEN 0 ELSE 1 END, t.popularity DESC"
+        elif is_chronological:
+            tr_join = ""
+            order_clause = "CASE WHEN t.year IS NULL THEN 1 ELSE 0 END, t.year ASC, t.popularity DESC"
+        else:
+            tr_join = ""
+            order_clause = "t.popularity DESC, t.rating DESC"
 
         # Fetch titles for this collection
         col_titles = []
         for tr in conn.execute(
             f"SELECT t.id, t.slug, t.title, t.year, t.type, t.rating, t.popularity, t.poster, t.backdrop "
-            f"FROM titles t JOIN title_collections tc ON tc.title_id=t.id "
+            f"FROM titles t JOIN title_collections tc ON tc.title_id=t.id {tr_join} "
             f"WHERE tc.collection_id=? ORDER BY {order_clause}",
             (d["id"],)
         ).fetchall():
@@ -528,27 +537,72 @@ def facet_item(r: sqlite3.Row) -> dict:
 
 def export_titles_by_country(conn: sqlite3.Connection, outdir: str, limit_per_country: int = 0) -> None:
     ensure_dir(os.path.join(outdir, "titles-by-country"))
+    has_tr = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trending_ranks'").fetchone())
     countries = conn.execute("SELECT id, code, name FROM countries").fetchall()
     for c in countries:
         c_code = c["code"].upper()
-        # No LIMIT by default: it used to be 1500, which silently truncated
-        # every country tab to the 1500 most popular titles.
-        sql = f"""
-            SELECT {FACET_COLUMNS}
-            FROM titles t
-            JOIN title_countries tc ON t.id = tc.title_id
-            WHERE tc.country_id = ?
-            ORDER BY t.popularity DESC
-        """
+        # Boost live country-wise trending titles to the front when available.
+        if has_tr:
+            sql = f"""
+                SELECT {FACET_COLUMNS}, tr.rank AS trending_rank
+                FROM titles t
+                JOIN title_countries tc ON t.id = tc.title_id
+                LEFT JOIN trending_ranks tr ON tr.title_id = t.id AND tr.scope = 'country:{c_code}'
+                WHERE tc.country_id = ?
+                ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, t.popularity DESC
+            """
+        else:
+            sql = f"""
+                SELECT {FACET_COLUMNS}, NULL AS trending_rank
+                FROM titles t
+                JOIN title_countries tc ON t.id = tc.title_id
+                WHERE tc.country_id = ?
+                ORDER BY t.popularity DESC
+            """
         rows = conn.execute(
             sql + (f" LIMIT {int(limit_per_country)}" if limit_per_country else ""), (c["id"],)
         ).fetchall()
 
-        items = [facet_item(r) for r in rows]
+        items = []
+        for r in rows:
+            it = facet_item(r)
+            if r["trending_rank"] is not None:
+                it["trendingRank"] = r["trending_rank"]
+            items.append(it)
 
         with open(os.path.join(outdir, "titles-by-country", f"{c_code}.json"), "w", encoding="utf-8") as f:
             json.dump({"items": items, "total": len(items), "country": c_code, "name": c["name"]}, f, ensure_ascii=False)
     print(f"Exported titles-by-country for {len(countries)} countries")
+
+
+def export_trending_countries(conn: sqlite3.Connection, outdir: str, genre_map: dict, country_map: dict,
+                              availability_map: dict, watch_provider_map: dict, limit: int = 24) -> None:
+    """Export precomputed global & per-country trending lists (updated every 4h)."""
+    has_tr = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trending_ranks'").fetchone())
+    payload: dict[str, list[dict]] = {}
+    if has_tr:
+        scopes = [r[0] for r in conn.execute("SELECT DISTINCT scope FROM trending_ranks WHERE scope = 'global' OR scope LIKE 'country:%'").fetchall()]
+        for scope in scopes:
+            key = "GLOBAL" if scope == "global" else scope.split(":", 1)[1].upper()
+            rows = conn.execute(
+                "SELECT t.*, tr.rank AS trending_rank "
+                "FROM trending_ranks tr "
+                "JOIN titles t ON t.id = tr.title_id "
+                "WHERE tr.scope = ? AND t.poster LIKE 'http%' "
+                "ORDER BY tr.rank ASC LIMIT ?",
+                (scope, limit),
+            ).fetchall()
+            items = []
+            for r in rows:
+                d = to_lite(title_row_to_dict(r, genre_map, country_map, availability_map, watch_provider_map))
+                d["trendingRank"] = r["trending_rank"]
+                d["backdrop"] = r["backdrop"]
+                items.append(d)
+            if items:
+                payload[key] = items
+    with open(os.path.join(outdir, "trending-countries.json"), "w", encoding="utf-8") as f:
+        json.dump({"updatedAt": int(time.time()), "regions": payload}, f, ensure_ascii=False)
+    print(f"Exported trending-countries.json for {len(payload)} regions")
 
 
 def export_titles_by_language(conn: sqlite3.Connection, outdir: str, limit_per_language: int = 0) -> None:
@@ -620,7 +674,134 @@ def export_categories(conn: sqlite3.Connection, outdir: str, genre_map: dict, co
         "(SELECT c.is_scripted FROM title_classification c WHERE c.title_id = titles.id), 1) = 0) "
     )
 
-    queries = [
+    has_tr = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trending_ranks'").fetchone())
+    if has_tr:
+        queries = [
+            ("trending-today", "🔥 Trending Today",
+             "SELECT titles.* FROM titles "
+             "LEFT JOIN trending_ranks tr ON tr.title_id = titles.id AND tr.scope = 'global' "
+             "WHERE (status='released' OR status='ongoing') AND poster LIKE 'http%' "
+             "ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, "
+             "CASE WHEN year >= 2023 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+
+            ("latest-movies", "🎬 Latest Movies",
+             f"SELECT * FROM titles WHERE type='movie' AND status='released' AND release_date <= '{today}' AND poster LIKE 'http%' "
+             "ORDER BY release_date DESC, popularity DESC LIMIT ?"),
+
+            ("latest-tv", "📺 Latest TV Shows",
+             f"SELECT * FROM titles WHERE type='tv' AND (status='released' OR status='ongoing') AND release_date <= '{today}' AND poster LIKE 'http%' "
+             "ORDER BY release_date DESC, popularity DESC LIMIT ?"),
+
+            ("ongoing-tv", "📡 Ongoing TV Series",
+             "SELECT titles.* FROM titles "
+             "LEFT JOIN trending_ranks tr ON tr.title_id = titles.id AND tr.scope = 'global_tv' "
+             "WHERE type='tv' AND status='ongoing' AND poster LIKE 'http%' "
+             "ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, "
+             "CASE WHEN year >= 2020 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+
+            ("coming-soon", "🗓️ Coming Soon",
+             f"SELECT * FROM titles WHERE status='upcoming' AND release_date > '{today}' AND poster LIKE 'http%' "
+             "ORDER BY release_date ASC, popularity DESC LIMIT ?"),
+
+            ("top-rated", "⭐ Top Rated",
+             "SELECT * FROM titles WHERE rating_count >= 500 AND status != 'upcoming' AND poster LIKE 'http%' "
+             "ORDER BY ((rating * rating_count + 7.0 * 500.0) / (rating_count + 500.0)) DESC, rating_count DESC LIMIT ?"),
+
+            ("anime-picks", "⚡ Anime Picks",
+             "SELECT * FROM titles WHERE (type='anime' OR is_anime = 1) AND status != 'upcoming' AND poster LIKE 'http%' "
+             "ORDER BY CASE WHEN year >= 2020 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+
+            ("latest-animation", "🎨 Latest Animation",
+             f"SELECT * FROM titles WHERE status != 'upcoming' AND id IN (SELECT title_id FROM title_genres WHERE genre_id IN "
+             "(SELECT id FROM genres WHERE slug='animation')) AND release_date <= '{today}' AND poster LIKE 'http%' "
+             "ORDER BY release_date DESC, popularity DESC LIMIT ?"),
+
+            ("on-max", "📺 On Max (HBO)",
+             "SELECT titles.* FROM titles "
+             "LEFT JOIN trending_ranks tr ON tr.title_id = titles.id AND tr.scope = 'platform:max' "
+             "WHERE (tr.rank IS NOT NULL OR id IN (SELECT title_id FROM title_streaming_providers WHERE provider_id = "
+             "(SELECT id FROM streaming_providers WHERE slug='max'))) "
+             "ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, "
+             "CASE WHEN year >= 2021 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+
+            ("on-disney-plus", "🏰 On Disney+",
+             "SELECT titles.* FROM titles "
+             "LEFT JOIN trending_ranks tr ON tr.title_id = titles.id AND tr.scope = 'platform:disney-plus' "
+             "WHERE (tr.rank IS NOT NULL OR id IN (SELECT title_id FROM title_streaming_providers WHERE provider_id = "
+             "(SELECT id FROM streaming_providers WHERE slug='disney-plus'))) "
+             "ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, "
+             "CASE WHEN year >= 2021 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+
+            ("on-netflix", "🔴 On Netflix",
+             "SELECT titles.* FROM titles "
+             "LEFT JOIN trending_ranks tr ON tr.title_id = titles.id AND tr.scope = 'platform:netflix' "
+             "WHERE (tr.rank IS NOT NULL OR id IN (SELECT title_id FROM title_streaming_providers WHERE provider_id = "
+             "(SELECT id FROM streaming_providers WHERE slug='netflix'))) "
+             "ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, "
+             "CASE WHEN year >= 2021 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+
+            ("on-prime-video", "📦 On Prime Video",
+             "SELECT titles.* FROM titles "
+             "LEFT JOIN trending_ranks tr ON tr.title_id = titles.id AND tr.scope = 'platform:prime-video' "
+             "WHERE (tr.rank IS NOT NULL OR id IN (SELECT title_id FROM title_streaming_providers WHERE provider_id = "
+             "(SELECT id FROM streaming_providers WHERE slug='prime-video'))) "
+             "ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, "
+             "CASE WHEN year >= 2021 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+
+            ("on-hulu", "💚 On Hulu",
+             "SELECT titles.* FROM titles "
+             "LEFT JOIN trending_ranks tr ON tr.title_id = titles.id AND tr.scope = 'platform:hulu' "
+             "WHERE (tr.rank IS NOT NULL OR id IN (SELECT title_id FROM title_streaming_providers WHERE provider_id = "
+             "(SELECT id FROM streaming_providers WHERE slug='hulu'))) "
+             "ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, "
+             "CASE WHEN year >= 2021 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+
+            ("on-apple-tv", "🍎 On Apple TV+",
+             "SELECT titles.* FROM titles "
+             "LEFT JOIN trending_ranks tr ON tr.title_id = titles.id AND tr.scope = 'platform:apple-tv-plus' "
+             "WHERE (tr.rank IS NOT NULL OR id IN (SELECT title_id FROM title_streaming_providers WHERE provider_id = "
+             "(SELECT id FROM streaming_providers WHERE slug='apple-tv-plus'))) "
+             "ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, "
+             "CASE WHEN year >= 2021 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+
+            ("on-paramount-plus", "⛰️ Paramount+ Exclusives",
+             "SELECT titles.* FROM titles "
+             "LEFT JOIN trending_ranks tr ON tr.title_id = titles.id AND tr.scope = 'platform:paramount-plus' "
+             "WHERE (tr.rank IS NOT NULL OR id IN (SELECT title_id FROM title_streaming_providers WHERE provider_id = "
+             "(SELECT id FROM streaming_providers WHERE slug='paramount-plus')) OR id IN (SELECT title_id FROM title_collections "
+             "WHERE collection_id = (SELECT id FROM collections WHERE slug='paramount-plus'))) "
+             "ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, "
+             "CASE WHEN year >= 2021 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+
+            ("on-peacock", "🦚 Peacock & NBC Hub",
+             "SELECT titles.* FROM titles "
+             "LEFT JOIN trending_ranks tr ON tr.title_id = titles.id AND tr.scope = 'platform:peacock' "
+             "WHERE (tr.rank IS NOT NULL OR id IN (SELECT title_id FROM title_streaming_providers WHERE provider_id = "
+             "(SELECT id FROM streaming_providers WHERE slug='peacock')) OR id IN (SELECT title_id FROM title_collections "
+             "WHERE collection_id = (SELECT id FROM collections WHERE slug='peacock'))) "
+             "ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, "
+             "CASE WHEN year >= 2021 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+
+            ("universal-pictures", "🌍 Universal Pictures Showcase",
+             "SELECT * FROM titles WHERE id IN (SELECT title_id FROM title_collections WHERE collection_id = "
+             "(SELECT id FROM collections WHERE slug='universal-pictures')) ORDER BY popularity DESC LIMIT ?"),
+
+            ("sony-pictures", "🎬 Sony Pictures Blockbusters",
+             "SELECT * FROM titles WHERE id IN (SELECT title_id FROM title_collections WHERE collection_id = "
+             "(SELECT id FROM collections WHERE slug='sony-pictures')) ORDER BY popularity DESC LIMIT ?"),
+
+            ("hot-short-dramas", "🔥 Hot Short TV Dramas",
+             "SELECT * FROM titles WHERE type='short_drama' OR is_short_drama = 1 ORDER BY popularity DESC LIMIT ?"),
+
+            ("playable-now", "▶️ Playable Now",
+             "SELECT titles.* FROM titles "
+             "LEFT JOIN trending_ranks tr ON tr.title_id = titles.id AND tr.scope = 'global' "
+             "WHERE id IN (SELECT title_id FROM availability WHERE status='available') "
+             "ORDER BY CASE WHEN tr.rank IS NOT NULL THEN 0 ELSE 1 END, tr.rank ASC, "
+             "CASE WHEN year >= 2023 THEN 0 ELSE 1 END, popularity DESC LIMIT ?"),
+        ]
+    else:
+        queries = [
         ("trending-today", "🔥 Trending Today",
          "SELECT * FROM titles WHERE status='released' OR status='ongoing' ORDER BY popularity DESC LIMIT ?"),
 
@@ -697,7 +878,7 @@ def export_categories(conn: sqlite3.Connection, outdir: str, genre_map: dict, co
 
         ("playable-now", "▶️ Playable Now",
          "SELECT * FROM titles WHERE id IN (SELECT title_id FROM availability WHERE status='available') ORDER BY popularity DESC LIMIT ?"),
-    ]
+        ]
     sections = []
     for section_id, section_title, sql in queries:
         # The existing WHERE clause is wrapped in parentheses before the
@@ -790,6 +971,9 @@ if __name__ == "__main__":
     export_titles_by_country(conn, args.outdir)
     export_titles_by_language(conn, args.outdir)
     export_titles_by_genre(conn, args.outdir)
+
+    print("Exporting trending countries...")
+    export_trending_countries(conn, args.outdir, genre_map, country_map, availability_map, watch_provider_map, limit=args.limit)
 
     print("Exporting categories...")
     sections = export_categories(conn, args.outdir, genre_map, country_map, availability_map, watch_provider_map, limit=args.limit)

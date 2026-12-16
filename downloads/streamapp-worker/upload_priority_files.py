@@ -51,6 +51,8 @@ def upload_file(rel_path: str):
 def main():
     to_upload = [
         "categories.json",
+        "trending-countries.json",
+        "meta.json",
         "countries.json",
         "languages.json",
         "genres.json",

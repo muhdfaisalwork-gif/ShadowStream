@@ -200,12 +200,25 @@ function errorResponse(message: string, status = 500): Response {
 // cache the small taxonomy files (~50 KB total).
 
 const memCache = new Map<string, unknown>();
+const timedSmallCache = new Map<string, { value: unknown; expiresAt: number }>();
 
-
+const TIMED_CACHE_KEYS: Record<string, number> = {
+    "categories.json": 5 * 60 * 1000,
+    "trending-countries.json": 5 * 60 * 1000,
+    "meta.json": 5 * 60 * 1000,
+};
 
 async function loadSmall(key: string, env: Env): Promise<unknown> {
 
-    if (key !== "blogs.json" && memCache.has(key)) return memCache.get(key);
+    const now = Date.now();
+    const ttl = TIMED_CACHE_KEYS[key] || 0;
+    if (ttl > 0 && timedSmallCache.has(key)) {
+        const hit = timedSmallCache.get(key)!;
+        if (hit.expiresAt > now) return hit.value;
+        timedSmallCache.delete(key);
+    } else if (ttl === 0 && key !== "blogs.json" && memCache.has(key)) {
+        return memCache.get(key);
+    }
 
     const obj = await env.CATALOG.get(R2_PREFIX + key);
 
@@ -215,7 +228,11 @@ async function loadSmall(key: string, env: Env): Promise<unknown> {
 
     const parsed = JSON.parse(text);
 
-    if (key !== "blogs.json") memCache.set(key, parsed);
+    if (ttl > 0) {
+        timedSmallCache.set(key, { value: parsed, expiresAt: now + ttl });
+    } else if (key !== "blogs.json") {
+        memCache.set(key, parsed);
+    }
 
     return parsed;
 
@@ -1269,6 +1286,15 @@ function applyListFilters(items: any[], params: URLSearchParams): any[] {
 
         out = out.slice().sort((a: any, b: any) => (b.rating || 0) - (a.rating || 0));
 
+    } else if (sort === "trending") {
+
+        out = out.slice().sort((a: any, b: any) => {
+            const ra = a.trendingRank ?? 999999;
+            const rb = b.trendingRank ?? 999999;
+            if (ra !== rb) return ra - rb;
+            return ((b.year || 0) - (a.year || 0)) || ((b.popularity || 0) - (a.popularity || 0));
+        });
+
     } else if (sort === "popularity") {
 
         out = out.slice().sort((a: any, b: any) => (b.popularity || 0) - (a.popularity || 0));
@@ -1864,15 +1890,20 @@ async function browseTitles(params: URLSearchParams, env: Env): Promise<Response
                 const tmdbPage1 = String(pageNum * 2 - 1);
                 const tmdbPage2 = String(pageNum * 2);
 
+                const recentCutoffYear = new Date().getFullYear() - 5;
+                const recentCutoffDate = `${recentCutoffYear}-01-01`;
+
                 if (!reqType || reqType === "tv") {
                     const [tvRes1, tvRes2] = await Promise.all([
                         fetchTmdbWithRotation("discover/tv", {
                             with_networks: String(platInfo.networkId),
+                            "first_air_date.gte": recentCutoffDate,
                             sort_by: "popularity.desc",
                             page: tmdbPage1
                         }),
                         fetchTmdbWithRotation("discover/tv", {
                             with_networks: String(platInfo.networkId),
+                            "first_air_date.gte": recentCutoffDate,
                             sort_by: "popularity.desc",
                             page: tmdbPage2
                         })
@@ -1902,12 +1933,14 @@ async function browseTitles(params: URLSearchParams, env: Env): Promise<Response
                             fetchTmdbWithRotation("discover/movie", {
                                 with_watch_providers: String(platInfo.providerId),
                                 watch_region: "US",
+                                "primary_release_date.gte": recentCutoffDate,
                                 sort_by: "popularity.desc",
                                 page: tmdbPage1
                             }),
                             fetchTmdbWithRotation("discover/movie", {
                                 with_watch_providers: String(platInfo.providerId),
                                 watch_region: "US",
+                                "primary_release_date.gte": recentCutoffDate,
                                 sort_by: "popularity.desc",
                                 page: tmdbPage2
                             })
@@ -4796,6 +4829,116 @@ export default {
             }
 
 
+
+            if (normPath === "/trending" || normPath === "/trending-countries") {
+                const rawCountry = (params.get("country") || "GLOBAL").trim();
+                const countryKey = rawCountry.toUpperCase() === "GLOBAL" ? "GLOBAL" : normalizeCountryCode(rawCountry);
+                const reqType = normalizeTypeFilter(params.get("type"));
+                const limit = Math.min(60, Math.max(10, parseInt(params.get("limit") || "30", 10) || 30));
+
+                if (normPath === "/trending-countries") {
+                    try {
+                        const raw = await loadSmall("trending-countries.json", env);
+                        return jsonResponse(raw, 200, { "Cache-Control": "public, max-age=300" });
+                    } catch (_) {
+                        return jsonResponse({ updatedAt: new Date().toISOString(), regions: {} });
+                    }
+                }
+
+                let items: any[] = [];
+                let updatedAt: string | null = null;
+                let source = "r2-trending";
+
+                try {
+                    const tc = (await loadSmall("trending-countries.json", env)) as { updatedAt?: string; regions?: Record<string, any[]> };
+                    updatedAt = tc?.updatedAt || null;
+                    const regions = tc?.regions || {};
+                    const regionItems = regions[countryKey] || [];
+                    if (Array.isArray(regionItems) && regionItems.length > 0) {
+                        items = regionItems;
+                    }
+                } catch (_) {}
+
+                // Live TMDB fallback if country isn't pre-exported or R2 file isn't populated yet
+                if (items.length === 0) {
+                    const liveCacheKey = `live_trending_${countryKey}`;
+                    const cachedLive = timedSmallCache.get(liveCacheKey);
+                    if (cachedLive && cachedLive.expiresAt > Date.now()) {
+                        items = cachedLive.value as any[];
+                        source = "tmdb-live-cached";
+                    } else {
+                        source = "tmdb-live";
+                        try {
+                            const recentCutoff = `${new Date().getFullYear() - 3}-01-01`;
+                            let rawResults: any[] = [];
+                            if (countryKey === "GLOBAL") {
+                                const res = await fetchTmdbWithRotation("trending/all/day", {});
+                                rawResults = Array.isArray(res?.results) ? res.results : [];
+                            } else {
+                                const [tvWatch, mvWatch] = await Promise.all([
+                                    fetchTmdbWithRotation("discover/tv", {
+                                        watch_region: countryKey,
+                                        with_origin_country: countryKey,
+                                        "first_air_date.gte": recentCutoff,
+                                        sort_by: "popularity.desc",
+                                        page: "1"
+                                    }),
+                                    fetchTmdbWithRotation("discover/movie", {
+                                        watch_region: countryKey,
+                                        with_origin_country: countryKey,
+                                        "primary_release_date.gte": recentCutoff,
+                                        sort_by: "popularity.desc",
+                                        page: "1"
+                                    })
+                                ]);
+                                const combined = [
+                                    ...(Array.isArray(tvWatch?.results) ? tvWatch.results.map((x: any) => ({ ...x, media_type: "tv" })) : []),
+                                    ...(Array.isArray(mvWatch?.results) ? mvWatch.results.map((x: any) => ({ ...x, media_type: "movie" })) : [])
+                                ];
+                                combined.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+                                rawResults = combined;
+                            }
+                            items = rawResults
+                                .filter((r: any) => r && r.id && (r.title || r.name) && r.media_type !== "person")
+                                .map((r: any, idx: number) => {
+                                    const title = r.title || r.name;
+                                    const dateStr = r.release_date || r.first_air_date || "";
+                                    return {
+                                        id: String(r.id),
+                                        tmdbId: r.id,
+                                        title,
+                                        year: parseInt(dateStr.slice(0, 4), 10) || null,
+                                        type: r.media_type || (r.first_air_date ? "tv" : "movie"),
+                                        poster: r.poster_path ? `https://image.tmdb.org/t/p/w500${r.poster_path}` : null,
+                                        backdrop: r.backdrop_path ? `https://image.tmdb.org/t/p/w1280${r.backdrop_path}` : null,
+                                        rating: Math.round((r.vote_average || 0) * 10) / 10,
+                                        overview: r.overview || "",
+                                        slug: slugifyTitle(title) + `-${r.id}`,
+                                        popularity: r.popularity || 0,
+                                        trendingRank: idx + 1,
+                                        has_playback: true
+                                    };
+                                });
+                            if (items.length > 0) {
+                                timedSmallCache.set(liveCacheKey, { value: items, expiresAt: Date.now() + 60 * 60 * 1000 });
+                            }
+                        } catch (_) {}
+                    }
+                }
+
+                if (reqType) {
+                    items = items.filter((it: any) => it.type === reqType || (reqType === "anime" && it.isAnime));
+                }
+
+                const sliced = items.slice(0, limit);
+                return jsonResponse({
+                    country: countryKey,
+                    updatedAt: updatedAt || new Date().toISOString(),
+                    source,
+                    total: sliced.length,
+                    items: await enrichListItems(sliced, env)
+                }, 200, { "Cache-Control": "public, max-age=300" });
+            }
 
             if (normPath === "/categories" || normPath === "/categories.json") {
 

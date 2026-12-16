@@ -8,6 +8,7 @@ import AppHeader from '../components/AppHeader';
 import MobileTabBar from '../components/MobileTabBar';
 import Poster from '../components/Poster';
 import MediaCard from '../components/MediaCard';
+import AdSenseBanner from '../components/AdSenseBanner';
 import { getApiBase } from '../utils/api';
 import { WatchlistAPI, HistoryAPI } from '../utils/storage';
 import { resolveAnimeInfo, formatTimeUntilAiring } from '../utils/animeResolver';
@@ -1163,6 +1164,8 @@ export default function TitleDetailScreen({ route, navigation }) {
                         </ScrollView>
                     </View>
                 )}
+
+                <AdSenseBanner />
 
                 {/* Similar Recommendations */}
                 {similar.length > 0 && (

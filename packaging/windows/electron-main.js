@@ -21,9 +21,9 @@ const AD_DOMAINS = [
     'vdo.ai', 'infolinks.com', 'onclicktop.com', 'poppush.com',
     'ad-maven.com', 'admaven.com', 'juicyads.com', 'clicksor.com',
     'zergnet.com', 'outbrain.com', 'taboola.com', 'mgid.com',
-    'revcontent.com', 'doubleclick.net', 'adnxs.com', 'criteo.com',
-    'scorecardresearch.com', 'quantserve.com', 'googlesyndication.com',
-    'adservice.google.com', 'googleadservices.com', 'adcolony.com',
+    'revcontent.com', 'adnxs.com', 'criteo.com',
+    'scorecardresearch.com', 'quantserve.com',
+    'adcolony.com',
     'highperformancegate.com', 'effectivegate.com', 'al5sm.com',
     'whomeverwhistle.com', 'profitablegatetocontent.com', 'onclickperformance.com',
     'deloton.com', 'glispa.com', 'adkeep.net', 'creativecdn.com',
@@ -55,7 +55,7 @@ const AD_DOMAINS = [
 ];
 
 const AD_PATTERNS = [
-    'adserver', 'adservice', 'adsystem', 'popcash', 'popads', 'propeller',
+    'adserver', 'adsystem', 'popcash', 'popads', 'propeller',
     'monetag', 'clickadu', 'hilltop', 'adsterra', 'exoclick', 'trafficjunky',
     'juicyads', 'onclick', 'highperformancegate', 'profitablegate',
     'effectivegate', 'al5sm', 'whomeverwhistle', 'deloton', 'galaksion',
@@ -113,6 +113,14 @@ const ALLOWED_STREAM_HOSTS = [
     'youtube.com',
     'youtube-nocookie.com',
     'ytimg.com',
+    'googlesyndication.com',
+    'pagead2.googlesyndication.com',
+    'tpc.googlesyndication.com',
+    'googleadservices.com',
+    'doubleclick.net',
+    'adservice.google.com',
+    'adtrafficquality.google',
+    'google.com',
     'localhost',
     '127.0.0.1'
 ];
@@ -127,6 +135,9 @@ const TRUSTED_EXTERNAL_HOSTS = [
     'discord.com',
     'youtube.com',
     'youtu.be',
+    'googleadservices.com',
+    'doubleclick.net',
+    'google.com',
 ];
 
 // Allowed external application protocols (e.g. native media players)

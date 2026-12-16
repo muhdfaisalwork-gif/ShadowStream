@@ -206,7 +206,7 @@ export default function CountryDetailScreen({ route, navigation }) {
     const numCols = responsive.gridColumns;
 
     useRouteMeta('CountryDetail', { name: countryInfo?.name, code: countryCode });
-    const [activeTab, setActiveTab] = useState('all');
+    const [activeTab, setActiveTab] = useState('trending');
     const [titles, setTitles] = useState([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
@@ -224,10 +224,11 @@ export default function CountryDetailScreen({ route, navigation }) {
                 flag: mapped.flag || '🏳️'
             });
         }
-        setActiveTab('all');
+        setActiveTab('trending');
     }, [countryCode]);
 
     const tabs = [
+        { id: 'trending', label: '🔥 Trending Now' },
         { id: 'all', label: '📂 All Titles' },
         { id: 'movie', label: '🎬 Movies' },
         { id: 'tv', label: '📺 TV Series' },
@@ -240,9 +241,24 @@ export default function CountryDetailScreen({ route, navigation }) {
         else setLoadingMore(true);
 
         try {
+            if (tab === 'trending' && pageNum === 1) {
+                const trRes = await fetch(`${getApiBase()}/trending?country=${encodeURIComponent(countryCode)}&limit=36`);
+                if (trRes.ok) {
+                    const trData = await trRes.json();
+                    const trItems = Array.isArray(trData.items) ? trData.items : [];
+                    if (trItems.length > 0) {
+                        setTitles(trItems);
+                        setTotal(trItems.length);
+                        return;
+                    }
+                }
+            }
+
             let url = `${getApiBase()}/titles?country=${encodeURIComponent(countryCode)}&page=${pageNum}&page_size=24`;
 
-            if (tab === 'movie' || tab === 'tv') {
+            if (tab === 'trending') {
+                url += `&sort=trending`;
+            } else if (tab === 'movie' || tab === 'tv') {
                 url += `&type=${tab}`;
             } else if (tab === 'popular') {
                 url += `&sort=popularity`;

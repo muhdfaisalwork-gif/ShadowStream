@@ -69,18 +69,20 @@ export default function AppHeader({ navigation, activeRoute, title }) {
                     </TouchableOpacity>
                 )}
 
-                <TouchableOpacity
-                    style={styles.brandContainer}
-                    onPress={() => navigation.navigate('Home')}
-                    activeOpacity={0.8}
-                    accessibilityLabel="ShadowStream Home"
-                >
-                    <Image
-                        source={require('../../assets/shadowstream-banner.png')}
-                        style={isDesktop ? styles.brandBannerDesktop : (isMobileLandscape ? styles.brandBannerLandscape : styles.brandBannerMobile)}
-                        resizeMode="contain"
-                    />
-                </TouchableOpacity>
+                {!isDesktop && (
+                    <TouchableOpacity
+                        style={styles.brandContainer}
+                        onPress={() => navigation.navigate('Home')}
+                        activeOpacity={0.8}
+                        accessibilityLabel="ShadowStream Home"
+                    >
+                        <Image
+                            source={require('../../assets/shadowstream-banner.png')}
+                            style={isMobileLandscape ? styles.brandBannerLandscape : styles.brandBannerMobile}
+                            resizeMode="contain"
+                        />
+                    </TouchableOpacity>
+                )}
 
                 {title && width >= 420 && (
                     <View style={styles.screenTag}>

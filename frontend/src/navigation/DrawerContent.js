@@ -212,12 +212,12 @@ const styles = StyleSheet.create({
     },
     header: {
         paddingHorizontal: 16,
-        paddingVertical: 18,
+        paddingVertical: 16,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.border,
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center'
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: 8
     },
     logoRow: {
         flexDirection: 'row',
