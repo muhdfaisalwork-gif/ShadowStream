@@ -897,21 +897,21 @@ export default function ShadowStreamPlayer({
             if (isDirect && availableAudioTracks.length > 0) {
                 selectAudioTrack(0);
             }
-            // Prefer the first clean non-dub mirror (VidNest / VidSrc Multi / VidFast) over vidstuck.cc
-            const cleanPreferred = ['vidnest', 'vidsrc_wtf', 'vidfast', 'vidlink'];
+            // Prefer the first clean non-dub mirror (VidSrc Multi / VidFast / Vidlink) over backup/ad servers
+            const cleanPreferred = ['vidsrc_wtf', 'vidfast', 'vidlink'];
             let cleanIdx = (mirrorList || []).findIndex(m => cleanPreferred.includes(String(m.provider || '').toLowerCase()));
             if (cleanIdx === -1) {
-                cleanIdx = (mirrorList || []).findIndex(m => !m.isDub && !String(m.provider || '').toLowerCase().includes('vidstuck') && !String(m.url || '').includes('dubLang='));
+                cleanIdx = (mirrorList || []).findIndex(m => !m.isDub && !String(m.provider || '').toLowerCase().match(/vidstuck|vidnest|2embed/) && !String(m.url || '').includes('dubLang='));
             }
             if (cleanIdx !== -1 && onSelectMirror) {
                 onSelectMirror(mirrorList[cleanIdx], cleanIdx);
             } else if (effectiveId && onSelectMirror) {
                 const masterUrl = isTvTitle
-                    ? `https://vidnest.fun/tv/${effectiveId}/${season || 1}/${episode || 1}`
-                    : `https://vidnest.fun/movie/${effectiveId}`;
+                    ? `https://vidsrc.wtf/api/1/tv/?id=${effectiveId}&s=${season || 1}&e=${episode || 1}`
+                    : `https://vidsrc.wtf/api/1/movie/?id=${effectiveId}`;
                 const masterMirror = {
-                    label: 'VidNest Clean HD (Ad-Free)',
-                    provider: 'vidnest',
+                    label: 'VidSrc Multi HD (Clean)',
+                    provider: 'vidsrc_wtf',
                     url: masterUrl,
                     format: 'embed',
                     quality: '1080p',
@@ -2651,8 +2651,8 @@ export default function ShadowStreamPlayer({
                         <Text style={styles.adShieldHelperText}>
                             {!noAdsEnabled
                                 ? "⚠️ AdShield OFF — Third-party links and popups allowed."
-                                : (/vidstuck\.cc|2embed\.cc/i.test(streamUrl || '')
-                                    ? "⚠️ Backup/Dub Server — may show external popups; switch to VidNest/VidSrc Multi/VidFast for 0-popup playback."
+                                : (/vidstuck\.cc|2embed\.cc|vidnest\.fun/i.test(streamUrl || '')
+                                    ? "⚠️ Backup/Dub Server — may show external popups; switch to VidSrc Multi/VidFast/Vidlink for 0-popup playback."
                                     : "🛡️ AdShield Active — Clean server selected; popups & ad redirects guarded.")}
                         </Text>
                     </View>

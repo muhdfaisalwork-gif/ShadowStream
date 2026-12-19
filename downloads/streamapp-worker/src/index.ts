@@ -2873,22 +2873,25 @@ async function getFullTitleData(idOrSlug: string, env: Env): Promise<any | null>
             index.find((e) => e.slug === idOrSlug) ||
             index.find((e) => e.slug === clean) ||
             index.find((e) => e.slug.replace(/-+$/, "") === clean) ||
-            (isYearSuffix && deshadow !== clean ? index.find((e) => e.slug === deshadow) : undefined);
+            (isYearSuffix && deshadow !== clean
+                ? index.find((e) => e.slug === deshadow && Number((e as any).year) === Number(slugNumMatch![2]))
+                : undefined);
 
         if (exact && !isEpisodic(exact)) {
             const episodicSame = sameName.filter(isEpisodic);
             entry = episodicSame.length === 1 ? episodicSame[0] : exact;
         } else if (exact) {
             entry = exact;
-        } else if (isYearSuffix) {
-            entry = pick(sameName, true) || sameName[0];
-        } else if (!slugNumMatch) {
-            entry = pick(sameName, true) || sameName[0];
-        } else {
-            // Check if a local entry explicitly matches prefix AND exact year
+        } else if (slugNumMatch) {
+            // Only match a local entry if it is a real year suffix AND the entry's year actually matches
+            // (so TMDB IDs like zodiac-1949 never collide with a different local "zodiac" entry).
             const prefix = slugNumMatch[1];
             const numVal = Number(slugNumMatch[2]);
-            entry = index.find((e) => yearless(e.slug) === prefix && Number((e as any).year) === numVal);
+            entry = isYearSuffix
+                ? index.find((e) => yearless(e.slug) === prefix && Number((e as any).year) === numVal)
+                : undefined;
+        } else {
+            entry = pick(sameName, true) || sameName[0];
         }
 
     }
@@ -3254,18 +3257,7 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
         const tvVidSrc = isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`;
         const tv2Embed = isTv ? `tv?id=${tmdbId}&s=${s}&e=${e}` : `movie?id=${tmdbId}`;
 
-        // 1. VidNest Clean HD (0-popup verified default)
-        list.push({
-            source: "vidnest",
-            sourceName: "VidNest Clean HD (Ad-Free)",
-            sourceIsLegal: false,
-            kind: "embed",
-            status: "available",
-            url: isTv ? `https://vidnest.fun/tv/${tmdbId}/${s}/${e}` : `https://vidnest.fun/movie/${tmdbId}`,
-            playbackUrl: isTv ? `https://vidnest.fun/tv/${tmdbId}/${s}/${e}` : `https://vidnest.fun/movie/${tmdbId}`,
-        });
-
-        // 2. VidSrc Multi HD (0-popup verified backup)
+        // 1. VidSrc Multi HD (0-popup verified default under live referer)
         list.push({
             source: "vidsrc_wtf",
             sourceName: "VidSrc Multi HD (Clean)",
@@ -3276,7 +3268,7 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
             playbackUrl: isTv ? `https://vidsrc.wtf/api/1/tv/?id=${tmdbId}&s=${s}&e=${e}` : `https://vidsrc.wtf/api/1/movie/?id=${tmdbId}`,
         });
 
-        // 3. VidFast Ultra HD (0-popup verified backup)
+        // 2. VidFast Ultra HD (0-popup verified backup)
         list.push({
             source: "vidfast",
             sourceName: "VidFast Ultra HD (Clean)",
@@ -3288,7 +3280,7 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
         });
 
         if (isAnime) {
-            // 4. Anime Mode: Separate Japanese SUB and English DUB servers
+            // 3. Anime Mode: Separate Japanese SUB and English DUB servers
             list.push({
                 source: "vidlink_sub",
                 sourceName: "Vidlink (Japanese SUB)",
@@ -3308,7 +3300,7 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
                 playbackUrl: `https://vidlink.pro/${tvVidLink}?fallback=true`,
             });
         } else {
-            // 4. Vidlink HD
+            // 3. Vidlink HD (0-popup verified under live referer)
             list.push({
                 source: "vidlink",
                 sourceName: "Vidlink HD",
@@ -3319,6 +3311,17 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
                 playbackUrl: `https://vidlink.pro/${tvVidLink}`,
             });
         }
+
+        // 4. VidNest (Backup — demoted after live popup check)
+        list.push({
+            source: "vidnest",
+            sourceName: "VidNest (Backup — may show ads)",
+            sourceIsLegal: false,
+            kind: "embed",
+            status: "available",
+            url: isTv ? `https://vidnest.fun/tv/${tmdbId}/${s}/${e}` : `https://vidnest.fun/movie/${tmdbId}`,
+            playbackUrl: isTv ? `https://vidnest.fun/tv/${tmdbId}/${s}/${e}` : `https://vidnest.fun/movie/${tmdbId}`,
+        });
 
         // 5. VidStuck (Dub / Backup — demoted because it rejects sandbox & pops ads)
         list.push({
@@ -3858,7 +3861,7 @@ async function getTitleAvailability(idOrSlug: string, env: Env, params?: URLSear
     const combined = [...fallbacks, ...existingPlayback];
     const seen = new Set<string>();
     const deduplicated: AvailabilityEntry[] = [];
-    const PROVIDER_RANK = ['archive_org', 'direct', 'vidnest', 'vidsrc_wtf', 'vidfast', 'vidlink_sub', 'vidlink_dub', 'vidlink', 'vidstuck', '2embed', 'vidsrc_imdb', 'vidstuck_imdb'];
+    const PROVIDER_RANK = ['archive_org', 'direct', 'vidsrc_wtf', 'vidfast', 'vidlink_sub', 'vidlink_dub', 'vidlink', 'vidnest', 'vidstuck', '2embed', 'vidsrc_imdb', 'vidstuck_imdb'];
 
     // Hosts and sources that must never be served, whatever the catalog says.
     const BLOCKED_SOURCES = ['autoembed', 'vidsrc_buzz', 'embedsu', 'multiembed', 'videasy', 'smashystream', 'vidy', 'vidy_imdb', 'nontongo', 'vidsrc_rip'];
@@ -4254,8 +4257,10 @@ async function searchTitles(q: string, env: Env, limit = 30, params?: URLSearchP
         } else if (tLower.includes(needle) || sLower.includes(needle)) {
             base = 30;
         }
-        const popTie = Math.min(35, (popularity || 0) / 8);
-        const rateTie = Math.min(20, (rating || 0) * 2);
+        const pop = Number(popularity || 0);
+        const popTie = Math.min(40, Math.log10(pop + 1) * 22);
+        const rateWeight = pop >= 2 ? 1.5 : 0.4;
+        const rateTie = Math.min(15, (rating || 0) * rateWeight);
         return base + popTie + rateTie;
     };
 
@@ -5442,7 +5447,7 @@ export default {
 
                 if (!obj && (lowerName === "latest.yml" || lowerName === "latest-win.yml")) {
 
-                    const latestYml = `version: ${CURRENT_APP_RELEASE.version}\nfiles:\n  - url: ShadowStream-Setup-x64.exe\n    sha512: wjZmsUaYJ2FkMqrm0qV5V9aFlR2EJMmp+X3pwPDm2gGoRze64v1XYK/xuSsnZB2slt/orZNodrBmEiBQtVZmCQ==\n    size: 82097819\npath: ShadowStream-Setup-x64.exe\nsha512: wjZmsUaYJ2FkMqrm0qV5V9aFlR2EJMmp+X3pwPDm2gGoRze64v1XYK/xuSsnZB2slt/orZNodrBmEiBQtVZmCQ==\nreleaseDate: '2026-12-19T15:39:43.405Z'\n`;
+                    const latestYml = `version: ${CURRENT_APP_RELEASE.version}\nfiles:\n  - url: ShadowStream-Setup-x64.exe\n    sha512: F/hv2wiSiBtrExDFg+YhLFx2MxbWWpe0B+P4KGxZWDL0ISJlDllQ38U0vFKV6owrd3XPvY7qWRNhVMe7E8J4ug==\n    size: 82097900\npath: ShadowStream-Setup-x64.exe\nsha512: F/hv2wiSiBtrExDFg+YhLFx2MxbWWpe0B+P4KGxZWDL0ISJlDllQ38U0vFKV6owrd3XPvY7qWRNhVMe7E8J4ug==\nreleaseDate: '2026-12-19T15:56:12.402Z'\n`;
 
                     return new Response(latestYml, {
 
@@ -6466,18 +6471,7 @@ export default {
                     const islamicStreams = getIslamicStreams(curatedIslamicObj, parsedS, parsedE);
                     streams.push(...islamicStreams);
                 } else if (tmdbId && tmdbId !== "null") {
-                    // 1. VidNest Clean HD (0-popup verified default)
-                    streams.push({
-                        label: "⚡ VidNest Clean HD (Ad-Free)",
-                        provider: "vidnest",
-                        url: isTv ? `https://vidnest.fun/tv/${tmdbId}/${season}/${episode}` : `https://vidnest.fun/movie/${tmdbId}`,
-                        format: "embed",
-                        quality: "1080p",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    // 2. VidSrc Multi HD (0-popup verified backup)
+                    // 1. VidSrc Multi HD (0-popup verified default under live referer)
                     streams.push({
                         label: "⚡ VidSrc Multi HD (Clean)",
                         provider: "vidsrc_wtf",
@@ -6488,7 +6482,7 @@ export default {
                         languageName: "English"
                     });
 
-                    // 3. VidFast Ultra HD (0-popup verified backup)
+                    // 2. VidFast Ultra HD (0-popup verified backup)
                     streams.push({
                         label: "⚡ VidFast Ultra HD (Clean)",
                         provider: "vidfast",
@@ -6499,7 +6493,7 @@ export default {
                         languageName: "English"
                     });
 
-                    // 4. Anime Sub/Dub or standard Vidlink HD
+                    // 3. Anime Sub/Dub or standard Vidlink HD
                     if (isAnime) {
                         streams.push({
                             label: "🇯🇵 Vidlink (Japanese Original Sub)",
@@ -6536,6 +6530,17 @@ export default {
                             languageName: "English"
                         });
                     }
+
+                    // 4. VidNest (Backup — demoted after live popup check)
+                    streams.push({
+                        label: "⚠️ VidNest (Backup — may show ads)",
+                        provider: "vidnest",
+                        url: isTv ? `https://vidnest.fun/tv/${tmdbId}/${season}/${episode}` : `https://vidnest.fun/movie/${tmdbId}`,
+                        format: "embed",
+                        quality: "1080p",
+                        language: "en",
+                        languageName: "English"
+                    });
 
                     // 5. Requested non-English dub via VidStuck multi-audio
                     const reqDubLang = (langParam || "").toLowerCase().trim();

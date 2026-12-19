@@ -71,11 +71,11 @@ export const DEFAULT_PROVIDERS: Record<string, ProviderEntry> = {
 
     vidnest: {
         slug: 'vidnest',
-        displayName: 'VidNest Clean HD (Ad-Free)',
+        displayName: 'VidNest (Backup — may show ads)',
         resolveMode: 'iframe_only',
         buildUrl: (id, type, s, e) =>
             isTv(type, s) ? `https://vidnest.fun/tv/${id}/${cleanS(s)}/${cleanE(e)}` : `https://vidnest.fun/movie/${id}`,
-        note: 'Clean zero-popup HTML5 player verified across movies, TV series, and anime.',
+        note: 'Backup player; observed spawning popups under production referer.',
     },
 
     vidsrc_wtf: {
@@ -244,7 +244,7 @@ export const DEFAULT_PROVIDERS: Record<string, ProviderEntry> = {
  * resolves in DNS (NXDOMAIN), so it could only ever hand the player a dead
  * host.
  */
-export const DEFAULT_MIRROR_ORDER = ['vidnest', 'vidsrc_wtf', 'vidfast', 'vidlink', 'vidstuck', '2embed'];
+export const DEFAULT_MIRROR_ORDER = ['vidsrc_wtf', 'vidfast', 'vidlink', 'vidnest', 'vidstuck', '2embed'];
 
 /** Merge an R2-published override over the compiled defaults. */
 export function mergeProviders(override: any): Record<string, ProviderEntry> {

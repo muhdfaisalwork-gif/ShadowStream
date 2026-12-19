@@ -57,7 +57,7 @@ const AD_DOMAINS = [
     'umami.is', 'soycdn.lol', 'adplox.com', 'crwdcntrl.net', 'lotame.com',
     'turgitedioxan.shop', 'mangatrafficpro.pics', 'playstake.io',
     'vinnyvower.cfd', 'profnaivelyepulo.cfd', 'backhoemoya.cfd',
-    'dogfootpalmo.cfd', 'livejasmin.com',
+    'dogfootpalmo.cfd', 'livejasmin.com', 'hai8g.com',
     'histats.com', 'counter.yadro.ru', 'top100.rambler.ru'
 ];
 

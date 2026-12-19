@@ -59,7 +59,7 @@ async function fetchJson(url) {
                 url: `${baseUrl}/api/v1/stream/resolve?tmdbId=210577&type=movie&title=Gone%20Girl&lang=hi`,
                 verify: (d) => {
                     assert.ok(Array.isArray(d.streams) && d.streams.length > 0, 'No streams');
-                    assert.strictEqual(d.streams[0].provider, 'vidnest', `Expected vidnest first, got ${d.streams[0].provider}`);
+                    assert.strictEqual(d.streams[0].provider, 'vidsrc_wtf', `Expected vidsrc_wtf first, got ${d.streams[0].provider}`);
                     const seen = new Set();
                     for (const s of d.streams) {
                         assert.ok(!seen.has(s.provider), `Duplicate provider: ${s.provider}`);
@@ -72,9 +72,9 @@ async function fetchJson(url) {
                 name: 'TV English clean (Dark)',
                 url: `${baseUrl}/api/v1/stream/resolve?tmdbId=70523&type=tv&season=1&episode=1&title=Dark&lang=en`,
                 verify: (d) => {
-                    assert.strictEqual(d.streams[0].provider, 'vidnest', `Expected vidnest first, got ${d.streams[0].provider}`);
-                    assert.ok(d.streams.some(s => s.provider === 'vidsrc_wtf'), 'Missing vidsrc_wtf');
+                    assert.strictEqual(d.streams[0].provider, 'vidsrc_wtf', `Expected vidsrc_wtf first, got ${d.streams[0].provider}`);
                     assert.ok(d.streams.some(s => s.provider === 'vidfast'), 'Missing vidfast');
+                    assert.ok(d.streams.some(s => s.provider === 'vidlink'), 'Missing vidlink');
                 },
             },
             {
@@ -83,7 +83,7 @@ async function fetchJson(url) {
                 verify: (d) => {
                     assert.ok(d.streams.some(s => s.provider === 'vidlink_sub'), 'Missing vidlink_sub');
                     assert.ok(d.streams.some(s => s.provider === 'vidlink_dub' && s.isDub), 'Missing vidlink_dub');
-                    assert.ok(d.streams.some(s => s.provider === 'vidnest'), 'Missing vidnest');
+                    assert.ok(d.streams.some(s => s.provider === 'vidsrc_wtf'), 'Missing vidsrc_wtf');
                 },
             },
             {
@@ -141,8 +141,8 @@ async function fetchJson(url) {
                         status: 200, contentType: 'application/json',
                         body: JSON.stringify({
                             availability: [
-                                { source: 'vidnest', sourceName: 'VidNest Clean HD', kind: 'embed', url: 'https://vidnest.fun/movie/210577' },
                                 { source: 'vidsrc_wtf', sourceName: 'VidSrc Multi HD', kind: 'embed', url: 'https://vidsrc.wtf/api/1/movie/?id=210577' },
+                                { source: 'vidfast', sourceName: 'VidFast Ultra HD', kind: 'embed', url: 'https://vidfast.pro/movie/210577' },
                             ],
                         }),
                     });
@@ -154,8 +154,8 @@ async function fetchJson(url) {
                         body: JSON.stringify({
                             status: 'success',
                             streams: [
-                                { label: '⚡ VidNest Clean HD', provider: 'vidnest', url: 'https://vidnest.fun/movie/210577', format: 'embed', quality: '1080p', language: 'en' },
                                 { label: '⚡ VidSrc Multi HD', provider: 'vidsrc_wtf', url: 'https://vidsrc.wtf/api/1/movie/?id=210577', format: 'embed', quality: '1080p', language: 'en' },
+                                { label: '⚡ VidFast Ultra HD', provider: 'vidfast', url: 'https://vidfast.pro/movie/210577', format: 'embed', quality: '1080p', language: 'en' },
                             ],
                             availableLanguages: [{ code: 'en', name: 'English', dub: true, sub: true }, { code: 'hi', name: 'Hindi', dub: true, sub: true }],
                         }),
@@ -171,7 +171,7 @@ async function fetchJson(url) {
         await page.waitForTimeout(2000);
 
         const initialSrc = await page.evaluate(() => document.querySelector('iframe[title="ShadowStream Built-in Player"]')?.src || '');
-        assert.ok(/vidnest\.fun|vidsrc\.wtf|vidfast\.pro/i.test(initialSrc), `Expected clean initial src, got ${initialSrc}`);
+        assert.ok(/vidsrc\.wtf|vidfast\.pro|vidlink\.pro/i.test(initialSrc), `Expected clean initial src, got ${initialSrc}`);
 
         // Open Dubs menu (player pill button, NOT the hidden drawer "Languages & Dubs" nav link) and switch to Hindi
         const dubBtn = page.getByText(/🎙️\s*Dubs/i).first();
@@ -185,16 +185,16 @@ async function fetchJson(url) {
         assert.ok(dubSrc.includes('dubLang=hi') || dubSrc.includes('abyssplayer.com'), `Expected Hindi dub src, got ${dubSrc}`);
         console.log(`  [PASS] UI switched to Hindi dub: ${dubSrc}`);
 
-        // Switch back to clean VidNest mirror via Source menu
+        // Switch back to clean VidSrc Multi mirror via Source menu
         const srcBtn = page.getByText(/Source \(/i).first();
         await srcBtn.click({ timeout: 10000 });
         await page.waitForTimeout(500);
-        const cleanBtn = page.getByText(/VidNest/i).first();
+        const cleanBtn = page.getByText(/VidSrc Multi/i).first();
         await cleanBtn.click({ timeout: 10000 });
         await page.waitForTimeout(1000);
 
         const backSrc = await page.evaluate(() => document.querySelector('iframe[title="ShadowStream Built-in Player"]')?.src || '');
-        assert.ok(/vidnest\.fun|vidsrc\.wtf|vidfast\.pro/i.test(backSrc), `Expected clean mirror after switching back, got ${backSrc}`);
+        assert.ok(/vidsrc\.wtf|vidfast\.pro|vidlink\.pro/i.test(backSrc), `Expected clean mirror after switching back, got ${backSrc}`);
         console.log(`  [PASS] UI switched back to clean mirror: ${backSrc}`);
 
         await ctx.close();

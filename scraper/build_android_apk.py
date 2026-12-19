@@ -223,7 +223,7 @@ public class MainActivity extends Activity {{
         // v2.4.50: rotating ad/redirect hosts observed live on vidstuck.cc.
         "turgitedioxan.shop", "mangatrafficpro.pics", "playstake.io",
         "vinnyvower.cfd", "profnaivelyepulo.cfd", "backhoemoya.cfd",
-        "dogfootpalmo.cfd", "livejasmin.com"
+        "dogfootpalmo.cfd", "livejasmin.com", "hai8g.com"
     }};
 
     private static final String[] AD_PATTERNS = new String[] {{

@@ -167,7 +167,7 @@ const AD_KEYWORDS = [
     'intelligenceadx', 'rtmark.net', 'luugy.com', 'umami',
     // Observed live on vidstuck.cc / rotating ad redirects (v2.4.50):
     'turgitedioxan', 'mangatrafficpro', 'playstake', 'vinnyvower',
-    'profnaivelyepulo', 'backhoemoya', 'dogfootpalmo', 'livejasmin',
+    'profnaivelyepulo', 'backhoemoya', 'dogfootpalmo', 'livejasmin', 'hai8g',
     // Provider-side ad injectors, identified by path.
     '/vidstuck.js', '/__ads/', '/cdn-cgi/rum', '/scripts/vidy.js', '/lt/shared/',
     '/api/script.js'

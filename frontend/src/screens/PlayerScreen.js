@@ -567,14 +567,13 @@ export default function PlayerScreen({ route, navigation }) {
                 const dyn = [];
                 if (finalTmdb) {
                     if (isMovie) {
-                        dyn.push({ source: 'vidnest', sourceName: 'VidNest Clean HD (Ad-Free)', kind: 'embed', playbackUrl: `https://vidnest.fun/movie/${finalTmdb}` });
                         dyn.push({ source: 'vidsrc_wtf', sourceName: 'VidSrc Multi HD (Clean)', kind: 'embed', playbackUrl: `https://vidsrc.wtf/api/1/movie/?id=${finalTmdb}` });
                         dyn.push({ source: 'vidfast', sourceName: 'VidFast Ultra HD (Clean)', kind: 'embed', playbackUrl: `https://vidfast.pro/movie/${finalTmdb}` });
                         dyn.push({ source: 'vidlink', sourceName: 'Vidlink HD', kind: 'embed', playbackUrl: `https://vidlink.pro/movie/${finalTmdb}` });
+                        dyn.push({ source: 'vidnest', sourceName: 'VidNest (Backup — may show ads)', kind: 'embed', playbackUrl: `https://vidnest.fun/movie/${finalTmdb}` });
                         dyn.push({ source: 'vidstuck', sourceName: 'VidStuck (Dub / Backup — may show ads)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/movie/${finalTmdb}?loading=2&color=FFA500` });
                         dyn.push({ source: '2embed', sourceName: '2Embed Multi-Server (may show ads)', kind: 'embed', playbackUrl: `https://www.2embed.cc/embed/tmdb/movie?id=${finalTmdb}` });
                     } else {
-                        dyn.push({ source: 'vidnest', sourceName: 'VidNest Clean HD (Ad-Free)', kind: 'embed', playbackUrl: `https://vidnest.fun/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
                         dyn.push({ source: 'vidsrc_wtf', sourceName: 'VidSrc Multi HD (Clean)', kind: 'embed', playbackUrl: `https://vidsrc.wtf/api/1/tv/?id=${finalTmdb}&s=${activeS || 1}&e=${activeE || 1}` });
                         dyn.push({ source: 'vidfast', sourceName: 'VidFast Ultra HD (Clean)', kind: 'embed', playbackUrl: `https://vidfast.pro/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
                         if (isAnime) {
@@ -583,6 +582,7 @@ export default function PlayerScreen({ route, navigation }) {
                         } else {
                             dyn.push({ source: 'vidlink', sourceName: 'Vidlink HD', kind: 'embed', playbackUrl: `https://vidlink.pro/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
                         }
+                        dyn.push({ source: 'vidnest', sourceName: 'VidNest (Backup — may show ads)', kind: 'embed', playbackUrl: `https://vidnest.fun/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
                         dyn.push({ source: 'vidstuck', sourceName: 'VidStuck (Dub / Backup — may show ads)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}?loading=2&color=FFA500` });
                         dyn.push({ source: '2embed', sourceName: '2Embed Multi-Server (may show ads)', kind: 'embed', playbackUrl: `https://www.2embed.cc/embed/tmdb/tv?id=${finalTmdb}&s=${activeS || 1}&e=${activeE || 1}` });
                     }
@@ -612,12 +612,12 @@ export default function PlayerScreen({ route, navigation }) {
                 const PROVIDER_RANK = [
                     'archive_org',
                     'direct',
-                    'vidnest',
                     'vidsrc_wtf',
                     'vidfast',
                     'vidlink_sub',
                     'vidlink_dub',
                     'vidlink',
+                    'vidnest',
                     'vidstuck',
                     '2embed',
                     'vidsrc_imdb',

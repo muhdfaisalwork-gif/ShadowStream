@@ -39,7 +39,7 @@ function startStaticServer() {
     });
 }
 
-const CLEAN_HOST_RE = /vidnest\.fun|vidsrc\.wtf|vidfast\.pro/i;
+const CLEAN_HOST_RE = /vidsrc\.wtf|vidfast\.pro|vidlink\.pro/i;
 const TEST_TITLES = [
     { label: 'Movie (Gone Girl)', path: '/play/gone-girl-2014' },
     { label: 'TV (Dark)', path: '/play/dark-70523?season=1&episode=1' },
@@ -114,8 +114,8 @@ const TEST_TITLES = [
                             body: JSON.stringify({
                                 availability: [
                                     { source: 'vidstuck', sourceName: 'VidStuck', kind: 'embed', url: `https://vidstuck.cc/embed/${isTv ? `tv/${tmdbId}/1/1` : `movie/${tmdbId}`}` },
-                                    { source: 'vidnest', sourceName: 'VidNest Clean HD', kind: 'embed', url: `https://vidnest.fun/${isTv ? `tv/${tmdbId}/1/1` : `movie/${tmdbId}`}` },
                                     { source: 'vidsrc_wtf', sourceName: 'VidSrc Multi HD', kind: 'embed', url: `https://vidsrc.wtf/api/1/${isTv ? `tv/?id=${tmdbId}&s=1&e=1` : `movie/?id=${tmdbId}`}` },
+                                    { source: 'vidfast', sourceName: 'VidFast Ultra HD', kind: 'embed', url: `https://vidfast.pro/${isTv ? `tv/${tmdbId}/1/1` : `movie/${tmdbId}`}` },
                                 ],
                             }),
                         });
@@ -130,8 +130,8 @@ const TEST_TITLES = [
                             body: JSON.stringify({
                                 status: 'success',
                                 streams: [
-                                    { label: '⚡ VidNest Clean HD', provider: 'vidnest', url: `https://vidnest.fun/${isTv ? `tv/${tmdbId}/1/1` : `movie/${tmdbId}`}`, format: 'embed', quality: '1080p', language: 'en' },
                                     { label: '⚡ VidSrc Multi HD', provider: 'vidsrc_wtf', url: `https://vidsrc.wtf/api/1/${isTv ? `tv/?id=${tmdbId}&s=1&e=1` : `movie/?id=${tmdbId}`}`, format: 'embed', quality: '1080p', language: 'en' },
+                                    { label: '⚡ VidFast Ultra HD', provider: 'vidfast', url: `https://vidfast.pro/${isTv ? `tv/${tmdbId}/1/1` : `movie/${tmdbId}`}`, format: 'embed', quality: '1080p', language: 'en' },
                                 ],
                                 availableLanguages: [{ code: 'en', name: 'English', dub: true, sub: true }],
                             }),
@@ -153,7 +153,7 @@ const TEST_TITLES = [
 
             assert.ok(info && info.src, `${tc.label}: iframe src missing`);
             assert.ok(CLEAN_HOST_RE.test(info.src), `${tc.label}: expected clean default provider, got ${info.src}`);
-            assert.ok(!/vidstuck\.cc/i.test(info.src), `${tc.label}: default provider must NOT be vidstuck.cc`);
+            assert.ok(!/(vidstuck\.cc|vidnest\.fun)/i.test(info.src), `${tc.label}: default provider must NOT be vidstuck.cc or vidnest.fun`);
 
             if (!isLocal && info.rect && info.rect.width > 100) {
                 const cx = info.rect.x + info.rect.width / 2;
