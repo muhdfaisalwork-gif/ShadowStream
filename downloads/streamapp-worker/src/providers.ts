@@ -62,11 +62,40 @@ export const DEFAULT_PROVIDERS: Record<string, ProviderEntry> = {
 
     vidstuck: {
         slug: 'vidstuck',
-        displayName: 'VidStuck Ultra Fast',
+        displayName: 'VidStuck (Dub / Backup — may show ads)',
         resolveMode: 'iframe_only',
         buildUrl: (id, type, s, e) =>
             isTv(type, s) ? `https://vidstuck.cc/embed/tv/${id}/${cleanS(s)}/${cleanE(e)}?loading=2` : `https://vidstuck.cc/embed/movie/${id}?loading=2`,
-        note: 'Sub-300ms ultra-low-latency provider with smooth HTML5 streaming.',
+        note: 'Backup / multi-audio dub provider; may trigger external popups.',
+    },
+
+    vidnest: {
+        slug: 'vidnest',
+        displayName: 'VidNest Clean HD (Ad-Free)',
+        resolveMode: 'iframe_only',
+        buildUrl: (id, type, s, e) =>
+            isTv(type, s) ? `https://vidnest.fun/tv/${id}/${cleanS(s)}/${cleanE(e)}` : `https://vidnest.fun/movie/${id}`,
+        note: 'Clean zero-popup HTML5 player verified across movies, TV series, and anime.',
+    },
+
+    vidsrc_wtf: {
+        slug: 'vidsrc_wtf',
+        displayName: 'VidSrc Multi HD (Clean)',
+        resolveMode: 'iframe_only',
+        buildUrl: (id, type, s, e) =>
+            isTv(type, s)
+                ? `https://vidsrc.wtf/api/1/tv/?id=${id}&s=${cleanS(s)}&e=${cleanE(e)}`
+                : `https://vidsrc.wtf/api/1/movie/?id=${id}`,
+        note: 'Clean multi-source HTML5 player verified with zero popups.',
+    },
+
+    vidfast: {
+        slug: 'vidfast',
+        displayName: 'VidFast Ultra HD (Clean)',
+        resolveMode: 'iframe_only',
+        buildUrl: (id, type, s, e) =>
+            isTv(type, s) ? `https://vidfast.pro/tv/${id}/${cleanS(s)}/${cleanE(e)}` : `https://vidfast.pro/movie/${id}`,
+        note: 'Clean fast HTML5 player verified across movies, TV series, and anime.',
     },
 
     multiembed: {
@@ -94,12 +123,12 @@ export const DEFAULT_PROVIDERS: Record<string, ProviderEntry> = {
     nontongo: {
         slug: 'nontongo',
         displayName: 'NontonGo HD',
-        resolveMode: 'iframe_only',
+        resolveMode: 'disabled',
         buildUrl: (id, type, s, e) =>
             isTv(type, s)
                 ? `https://www.NontonGo.win/embed/tv/${id}/${cleanS(s)}/${cleanE(e)}`
                 : `https://www.NontonGo.win/embed/movie/${id}`,
-        note: 'Explicitly permits iframe embedding (X-Frame-Options: ALLOWALL, frame-ancestors *).',
+        note: 'Disabled (v2.4.50): www.NontonGo.win refuses connections.',
     },
 
     autoembed: {
@@ -116,10 +145,10 @@ export const DEFAULT_PROVIDERS: Record<string, ProviderEntry> = {
     vidsrc_rip: {
         slug: 'vidsrc_rip',
         displayName: 'VidSrc RIP (Fast)',
-        resolveMode: 'iframe_only',
+        resolveMode: 'disabled',
         buildUrl: (id, type, s, e) =>
             isTv(type, s) ? `https://vidsrc.rip/embed/tv/${id}/${cleanS(s)}/${cleanE(e)}` : `https://vidsrc.rip/embed/movie/${id}`,
-        note: 'Fast VidSrc alternate with responsive HTML5 player.',
+        note: 'Disabled (v2.4.50): unresponsive blank frame.',
     },
 
     vidlink: {
@@ -152,10 +181,10 @@ export const DEFAULT_PROVIDERS: Record<string, ProviderEntry> = {
     vidsrc: {
         slug: 'vidsrc',
         displayName: 'VidSrc HD',
-        resolveMode: 'iframe_only',
+        resolveMode: 'disabled',
         buildUrl: (id, type, s, e) =>
             isTv(type, s) ? `https://vidsrc.to/embed/tv/${id}/${cleanS(s)}/${cleanE(e)}` : `https://vidsrc.to/embed/movie/${id}`,
-        note: 'Serves a nested iframe; reliable backup.',
+        note: 'Disabled (v2.4.50): vidsrc.to DNS NXDOMAIN.',
     },
 
     '2embed': {
@@ -215,7 +244,7 @@ export const DEFAULT_PROVIDERS: Record<string, ProviderEntry> = {
  * resolves in DNS (NXDOMAIN), so it could only ever hand the player a dead
  * host.
  */
-export const DEFAULT_MIRROR_ORDER = ['vidstuck', 'nontongo', 'vidsrc', '2embed', 'vidlink'];
+export const DEFAULT_MIRROR_ORDER = ['vidnest', 'vidsrc_wtf', 'vidfast', 'vidlink', 'vidstuck', '2embed'];
 
 /** Merge an R2-published override over the compiled defaults. */
 export function mergeProviders(override: any): Record<string, ProviderEntry> {

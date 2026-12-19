@@ -54,6 +54,11 @@ const FIRST_PARTY = [
 
 /** Player embed hosts allowed ONLY inside player iframes (never as popup/link targets when AdShield is ON). */
 const EMBED_HOSTS = [
+    'vidnest.fun',
+    'vidsrc.wtf',
+    'vidfast.pro',
+    'player.abyssplayer.com',
+    'abyssplayer.com',
     'vidstuck.cc',
     'vidy.st',
     'donkey.to',
@@ -160,12 +165,15 @@ const AD_KEYWORDS = [
     'googletagmanager', 'google-analytics', 'cloudflareinsights',
     'soycdn.lol', 'adplox', 'crwdcntrl', 'lotame',
     'intelligenceadx', 'rtmark.net', 'luugy.com', 'umami',
+    // Observed live on vidstuck.cc / rotating ad redirects (v2.4.50):
+    'turgitedioxan', 'mangatrafficpro', 'playstake', 'vinnyvower',
+    'profnaivelyepulo', 'backhoemoya', 'dogfootpalmo', 'livejasmin',
     // Provider-side ad injectors, identified by path.
     '/vidstuck.js', '/__ads/', '/cdn-cgi/rum', '/scripts/vidy.js', '/lt/shared/',
     '/api/script.js'
 ];
 
-const BLOCKED_TLDS = ['.cfd', '.qpon', '.cyou'];
+const BLOCKED_TLDS = ['.cfd', '.qpon', '.cyou', '.shop', '.pics'];
 const SHIELD_STYLE_ID = 'shadowstream-adshield-css';
 
 let noAdsActive = readStoredPreference();

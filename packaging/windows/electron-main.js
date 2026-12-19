@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 const APP_URL = 'https://ssmoviestvs.site';
-const APP_VERSION_CODE = 289;
+const APP_VERSION_CODE = 290;
 const FALLBACK_INSTALLER_URL = 'https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe';
 
 let autoUpdater = null;
@@ -55,6 +55,9 @@ const AD_DOMAINS = [
     'intelligenceadx.com', 'rtmark.net', 'luugy.com', 'googletagmanager.com',
     'google-analytics.com', 'static.cloudflareinsights.com', 'cloud.umami.is',
     'umami.is', 'soycdn.lol', 'adplox.com', 'crwdcntrl.net', 'lotame.com',
+    'turgitedioxan.shop', 'mangatrafficpro.pics', 'playstake.io',
+    'vinnyvower.cfd', 'profnaivelyepulo.cfd', 'backhoemoya.cfd',
+    'dogfootpalmo.cfd', 'livejasmin.com',
     'histats.com', 'counter.yadro.ru', 'top100.rambler.ru'
 ];
 
@@ -71,12 +74,17 @@ const AD_PATTERNS = [
 // Throwaway rotating ad TLDs
 const THROWAWAY_TLDS = [
     '.cfd', '.qpon', '.lol', '.top', '.click', '.buzz', '.cam',
-    '.monster', '.sbs', '.cyou', '.icu', '.trade', '.bid', '.life'
+    '.monster', '.sbs', '.cyou', '.icu', '.trade', '.bid', '.life', '.shop', '.pics'
 ];
 
 // Allowlist of verified streaming hosts, CDNs, and media services
 const ALLOWED_STREAM_HOSTS = [
     'ssmoviestvs.site',
+    'vidnest.fun',
+    'vidsrc.wtf',
+    'vidfast.pro',
+    'player.abyssplayer.com',
+    'abyssplayer.com',
     'vidstuck.cc',
     'nontongo.win',
     'vidsrc.to',

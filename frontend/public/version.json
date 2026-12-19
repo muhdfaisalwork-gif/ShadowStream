@@ -1,11 +1,11 @@
 {
-  "version": "2.4.49",
-  "versionCode": 289,
+  "version": "2.4.50",
+  "versionCode": 290,
   "minVersion": "1.0.0",
   "name": "ShadowStream",
-  "releaseDate": "2026-12-16",
+  "releaseDate": "2026-12-19",
   "apkUrl": "https://ssmoviestvs.site/downloads/ShadowStream.apk",
   "desktopUrl": "https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe",
   "iosUrl": "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
-  "releaseNotes": "v2.4.49: Bundled electron-updater in Windows Desktop, fixed Android 14+ APK in-app installer & MIME handling, wired PWA install prompt, hardened cross-platform AdShield, and unified iOS CI build pipeline."
+  "releaseNotes": "v2.4.50: Clean zero-popup default players (VidNest, VidSrc Multi, VidFast), fixed search ranking & director filmographies, added Plot Twist Masterpieces collection, fixed movie/TV/anime dubbing switching, and synced native AdShield rules."
 }

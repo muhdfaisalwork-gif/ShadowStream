@@ -567,30 +567,33 @@ export default function PlayerScreen({ route, navigation }) {
                 const dyn = [];
                 if (finalTmdb) {
                     if (isMovie) {
-                        // 2. VidStuck - Sub-200ms Ultra Fast Universal HTML5 Streaming (Primary donkey.to backup)
-                        dyn.push({ source: 'vidstuck', sourceName: 'VidStuck Ultra Fast (HD)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/movie/${finalTmdb}?loading=2&color=FFA500` });
-                        dyn.push({ source: 'vidsrc', sourceName: 'VidSrc HD', kind: 'embed', playbackUrl: `https://vidsrc.to/embed/movie/${finalTmdb}` });
-                        dyn.push({ source: '2embed', sourceName: '2Embed Multi-Server', kind: 'embed', playbackUrl: `https://www.2embed.cc/embed/tmdb/movie?id=${finalTmdb}` });
-                        dyn.push({ source: 'nontongo', sourceName: 'NontonGo HD', kind: 'embed', playbackUrl: `https://www.NontonGo.win/embed/movie/${finalTmdb}` });
-                        dyn.push({ source: 'vidlink', sourceName: 'Vidlink (Ad-Free HD)', kind: 'embed', playbackUrl: `https://vidlink.pro/movie/${finalTmdb}` });
+                        dyn.push({ source: 'vidnest', sourceName: 'VidNest Clean HD (Ad-Free)', kind: 'embed', playbackUrl: `https://vidnest.fun/movie/${finalTmdb}` });
+                        dyn.push({ source: 'vidsrc_wtf', sourceName: 'VidSrc Multi HD (Clean)', kind: 'embed', playbackUrl: `https://vidsrc.wtf/api/1/movie/?id=${finalTmdb}` });
+                        dyn.push({ source: 'vidfast', sourceName: 'VidFast Ultra HD (Clean)', kind: 'embed', playbackUrl: `https://vidfast.pro/movie/${finalTmdb}` });
+                        dyn.push({ source: 'vidlink', sourceName: 'Vidlink HD', kind: 'embed', playbackUrl: `https://vidlink.pro/movie/${finalTmdb}` });
+                        dyn.push({ source: 'vidstuck', sourceName: 'VidStuck (Dub / Backup — may show ads)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/movie/${finalTmdb}?loading=2&color=FFA500` });
+                        dyn.push({ source: '2embed', sourceName: '2Embed Multi-Server (may show ads)', kind: 'embed', playbackUrl: `https://www.2embed.cc/embed/tmdb/movie?id=${finalTmdb}` });
                     } else {
-                        // 2. VidStuck - Sub-200ms Ultra Fast Universal HTML5 TV Streaming (Primary donkey.to backup)
-                        dyn.push({ source: 'vidstuck', sourceName: 'VidStuck Ultra Fast (HD)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}?loading=2&color=FFA500` });
-                        dyn.push({ source: 'vidsrc', sourceName: 'VidSrc HD', kind: 'embed', playbackUrl: `https://vidsrc.to/embed/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
-                        dyn.push({ source: '2embed', sourceName: '2Embed Multi-Server', kind: 'embed', playbackUrl: `https://www.2embed.cc/embed/tmdb/tv?id=${finalTmdb}&s=${activeS || 1}&e=${activeE || 1}` });
-                        dyn.push({ source: 'nontongo', sourceName: 'NontonGo HD', kind: 'embed', playbackUrl: `https://www.NontonGo.win/embed/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
-                        dyn.push({ source: 'vidlink', sourceName: 'Vidlink (Ad-Free HD)', kind: 'embed', playbackUrl: `https://vidlink.pro/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
+                        dyn.push({ source: 'vidnest', sourceName: 'VidNest Clean HD (Ad-Free)', kind: 'embed', playbackUrl: `https://vidnest.fun/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
+                        dyn.push({ source: 'vidsrc_wtf', sourceName: 'VidSrc Multi HD (Clean)', kind: 'embed', playbackUrl: `https://vidsrc.wtf/api/1/tv/?id=${finalTmdb}&s=${activeS || 1}&e=${activeE || 1}` });
+                        dyn.push({ source: 'vidfast', sourceName: 'VidFast Ultra HD (Clean)', kind: 'embed', playbackUrl: `https://vidfast.pro/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
+                        if (isAnime) {
+                            dyn.push({ source: 'vidlink_sub', sourceName: 'Vidlink (Japanese SUB)', kind: 'embed', playbackUrl: `https://vidlink.pro/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}`, language: 'ja', languageName: 'Japanese', isSub: true, isDub: false });
+                            dyn.push({ source: 'vidlink_dub', sourceName: 'Vidlink (English DUB)', kind: 'embed', playbackUrl: `https://vidlink.pro/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}?fallback=true`, language: 'en', languageName: 'English', isDub: true, isSub: false });
+                        } else {
+                            dyn.push({ source: 'vidlink', sourceName: 'Vidlink HD', kind: 'embed', playbackUrl: `https://vidlink.pro/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
+                        }
+                        dyn.push({ source: 'vidstuck', sourceName: 'VidStuck (Dub / Backup — may show ads)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}?loading=2&color=FFA500` });
+                        dyn.push({ source: '2embed', sourceName: '2Embed Multi-Server (may show ads)', kind: 'embed', playbackUrl: `https://www.2embed.cc/embed/tmdb/tv?id=${finalTmdb}&s=${activeS || 1}&e=${activeE || 1}` });
                     }
                 }
                 if (effectiveImdb) {
                     if (isMovie) {
-                        dyn.push({ source: 'vidstuck_imdb', sourceName: 'VidStuck (IMDb Server)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/movie/${effectiveImdb}?loading=2` });
-                        // vidy_imdb removed
                         dyn.push({ source: 'vidsrc_imdb', sourceName: 'VidSrc (IMDb)', kind: 'embed', playbackUrl: `https://vidsrc.me/embed/movie?imdb=${effectiveImdb}` });
+                        dyn.push({ source: 'vidstuck_imdb', sourceName: 'VidStuck (IMDb Dub / Backup)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/movie/${effectiveImdb}?loading=2` });
                     } else {
-                        dyn.push({ source: 'vidstuck_imdb', sourceName: 'VidStuck (IMDb Server)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/tv/${effectiveImdb}/${activeS || 1}/${activeE || 1}?loading=2` });
-                        // vidy_imdb removed
                         dyn.push({ source: 'vidsrc_imdb', sourceName: 'VidSrc (IMDb)', kind: 'embed', playbackUrl: `https://vidsrc.me/embed/tv?imdb=${effectiveImdb}&season=${activeS || 1}&episode=${activeE || 1}` });
+                        dyn.push({ source: 'vidstuck_imdb', sourceName: 'VidStuck (IMDb Dub / Backup)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/tv/${effectiveImdb}/${activeS || 1}/${activeE || 1}?loading=2` });
                     }
                 }
                 sourcesToUse = dyn;
@@ -599,7 +602,9 @@ export default function PlayerScreen({ route, navigation }) {
                 sourcesToUse = sourcesToUse.filter(s => {
                     const src = String(s.source || '').toLowerCase();
                     const url = String(s.playbackUrl || s.url || '').toLowerCase();
-                    return !src.includes('vidy') && !url.includes('vidy.st');
+                    return !src.includes('vidy') && !url.includes('vidy.st') &&
+                        !src.includes('nontongo') && !url.includes('nontongo.win') &&
+                        !url.includes('vidsrc.to/') && !src.includes('vidsrc_rip') && !url.includes('vidsrc.rip/');
                 });
             }
 
@@ -607,21 +612,18 @@ export default function PlayerScreen({ route, navigation }) {
                 const PROVIDER_RANK = [
                     'archive_org',
                     'direct',
-                    'vidstuck',
-                    'nontongo',
-                    'vidsrc',
-                    '2embed',
-                                        'vidsrc',
-                    '2embed',
-                    'nontongo',
-                    'vidstuck_imdb',
-                                        'vidsrc_imdb',
-                    'vidlink_dub',
+                    'vidnest',
+                    'vidsrc_wtf',
+                    'vidfast',
                     'vidlink_sub',
+                    'vidlink_dub',
                     'vidlink',
-                    'vidsrc_rip'
+                    'vidstuck',
+                    '2embed',
+                    'vidsrc_imdb',
+                    'vidstuck_imdb',
                 ];
-                const MAX_MIRRORS = 10;
+                const MAX_MIRRORS = 14;
 
                 const byProvider = new Map();
                 for (const a of sourcesToUse) {
@@ -633,7 +635,15 @@ export default function PlayerScreen({ route, navigation }) {
                     const rb = PROVIDER_RANK.indexOf(String(b.source || '').toLowerCase());
                     return (ra === -1 ? 99 : ra) - (rb === -1 ? 99 : rb);
                 });
-                const kept = ranked.slice(0, MAX_MIRRORS);
+                const isDedicatedDub = (m) => Boolean(m.isDub || String(m.source || '').toLowerCase().startsWith('animesalt_'));
+                const nonDubKept = ranked.filter(m => !isDedicatedDub(m)).slice(0, MAX_MIRRORS);
+                const dubKept = ranked.filter(isDedicatedDub);
+                // Keep clean servers ranked first while never dropping dedicated dub mirrors
+                const kept = [...nonDubKept, ...dubKept].sort((a, b) => {
+                    const ra = PROVIDER_RANK.indexOf(String(a.source || '').toLowerCase());
+                    const rb = PROVIDER_RANK.indexOf(String(b.source || '').toLowerCase());
+                    return (ra === -1 ? 99 : ra) - (rb === -1 ? 99 : rb);
+                });
 
                 const mirrors = kept.map(a => ({
                     label: a.sourceName || a.source || 'Mirror',
@@ -661,20 +671,40 @@ export default function PlayerScreen({ route, navigation }) {
                 const wantedLang = effectiveTargetLang || (preferredLang !== 'auto' ? preferredLang : null);
                 let chosenMirror = playable;
                 let chosenIdx = Math.max(0, resolved.indexOf(playable));
-                if (wantedLang) {
-                    // Match a mirror if it actually provides a dub for wantedLang (e.g. anime dub or regional server)
-                    const matchIdx = resolved.findIndex(m => 
-                        (m.isDub && m.language === wantedLang) ||
-                        (m.language === wantedLang && m.provider && m.provider.includes('animesalt')) ||
-                        // VidStuck serves dubbed audio natively (it carries ?dubLang=<code>&dubType=1
-                        // on the embed URL), so it is the dub-capable provider now that
-                        // player.videasy.to is out of rotation.
-                        (wantedLang === 'hi' && m.provider === 'vidstuck') ||
-                        (['es', 'fr', 'de', 'it', 'pt', 'ru'].includes(wantedLang) && m.provider === 'vidstuck')
+                if (wantedLang && wantedLang !== 'auto') {
+                    const wl = String(wantedLang).toLowerCase().trim();
+                    const SUPPORTED_DUB_LANGS = ['hi', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'ar', 'ja', 'ko', 'tr', 'ta', 'te', 'ml'];
+                    const matchIdx = resolved.findIndex(m =>
+                        (m.isDub && m.language === wl) ||
+                        (m.language === wl && m.provider && m.provider.includes('animesalt')) ||
+                        (isAnime && wl === 'en' && m.provider === 'vidlink_dub') ||
+                        (isAnime && wl === 'ja' && m.provider === 'vidlink_sub')
                     );
                     if (matchIdx !== -1) {
                         chosenMirror = resolved[matchIdx];
                         chosenIdx = matchIdx;
+                    } else if (SUPPORTED_DUB_LANGS.includes(wl) && finalTmdb) {
+                        const isMovie = item.type === 'movie' || (!isTv && !isAnime);
+                        const dubUrl = isMovie
+                            ? `https://vidstuck.cc/embed/movie/${finalTmdb}?loading=2&color=FFA500&dubLang=${wl}&dubType=1`
+                            : `https://vidstuck.cc/embed/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}?loading=2&color=FFA500&dubLang=${wl}&dubType=1`;
+                        const dubMirror = {
+                            label: `🎙️ ${wl.toUpperCase()} Dub (Multi-Audio)`,
+                            provider: `vidstuck_${wl}`,
+                            url: dubUrl,
+                            mirror: dubUrl,
+                            format: 'embed',
+                            quality: '1080p',
+                            language: wl,
+                            languageName: `${wl.toUpperCase()} Dub`,
+                            isDub: true,
+                            direct: null,
+                            resolveMode: 'iframe_only',
+                        };
+                        const updatedMirrors = [dubMirror, ...resolved];
+                        setMirrorList(updatedMirrors);
+                        chosenMirror = dubMirror;
+                        chosenIdx = 0;
                     }
                 }
                 applyMirror(chosenMirror, chosenIdx);

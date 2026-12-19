@@ -129,15 +129,15 @@ export const KNOWN_TITLE_MAP: Record<string, { tmdbId?: number | string; imdbId?
 
 const CURRENT_APP_RELEASE = {
 
-    version: "2.4.49",
+    version: "2.4.50",
 
-    versionCode: 289,
+    versionCode: 290,
 
     minVersion: "1.0.0",
 
     name: "ShadowStream",
 
-    releaseDate: "2026-12-16",
+    releaseDate: "2026-12-19",
 
     apkUrl: "https://ssmoviestvs.site/downloads/ShadowStream.apk",
 
@@ -145,7 +145,7 @@ const CURRENT_APP_RELEASE = {
 
     iosUrl: "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
 
-    releaseNotes: "v2.4.49: Bundled electron-updater in Windows Desktop, fixed Android 14+ APK in-app installer & MIME handling, wired PWA install prompt, hardened cross-platform AdShield, and unified iOS CI build pipeline.",
+    releaseNotes: "v2.4.50: Clean zero-popup default players (VidNest, VidSrc Multi, VidFast), fixed search ranking & director filmographies, added Plot Twist Masterpieces collection, fixed movie/TV/anime dubbing switching, and synced native AdShield rules.",
 
 };
 
@@ -783,7 +783,7 @@ async function fetchTmdbWithRotation(endpoint: string, params: Record<string, st
 
 
 
-async function resolveAnimeSalt(title: string, season = 1, episode = 1): Promise<Array<{ language: string; link: string }> | null> {
+async function resolveAnimeSalt(title: string, season = 1, episode = 1, isMovie = false): Promise<Array<{ language: string; link: string }> | null> {
 
     if (!title) return null;
 
@@ -793,7 +793,9 @@ async function resolveAnimeSalt(title: string, season = 1, episode = 1): Promise
 
 
 
-    let epUrl = `https://animesalt.cx/episode/${slug}-${season}x${episode}/`;
+    let epUrl = isMovie
+        ? `https://animesalt.cx/movies/${slug}/`
+        : `https://animesalt.cx/episode/${slug}-${season}x${episode}/`;
 
     try {
 
@@ -816,6 +818,17 @@ async function resolveAnimeSalt(title: string, season = 1, episode = 1): Promise
             signal: timeoutCtrl.signal
 
         });
+
+        if (isMovie && res.status === 404) {
+            epUrl = `https://animesalt.cx/episode/${slug}-1x1/`;
+            res = await fetch(epUrl, {
+                headers: {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+                },
+                signal: timeoutCtrl.signal
+            });
+        }
 
 
 
@@ -869,7 +882,9 @@ async function resolveAnimeSalt(title: string, season = 1, episode = 1): Promise
 
                         if (candSlug === slug) continue;
 
-                        const altUrl = `https://animesalt.cx/episode/${candSlug}-${season}x${episode}/`;
+                        const altUrl = isMovie
+                            ? `https://animesalt.cx/movies/${candSlug}/`
+                            : `https://animesalt.cx/episode/${candSlug}-${season}x${episode}/`;
 
                         const altRes = await fetch(altUrl, {
 
@@ -1760,8 +1775,55 @@ export const VISIONARY_DIRECTORS: Record<string, { id: number; name: string; des
     "director-alfred-hitchcock": { id: 2636, name: "Alfred Hitchcock", description: "The definitive Master of Suspense, pioneering cinematic voyeurism, psychological tension, and twist endings.", avatar: "https://image.tmdb.org/t/p/w500/7a9Mv3A3z0d9z9Z6M6z8k5K2k0.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/sAtoMqDVhNDQBc4QJL3wFlkJL0D.jpg" },
     "alfred-hitchcock": { id: 2636, name: "Alfred Hitchcock", description: "The definitive Master of Suspense, pioneering cinematic voyeurism, psychological tension, and twist endings.", avatar: "https://image.tmdb.org/t/p/w500/7a9Mv3A3z0d9z9Z6M6z8k5K2k0.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/sAtoMqDVhNDQBc4QJL3wFlkJL0D.jpg" },
     "director-coen-brothers": { id: 1223, name: "Joel & Ethan Coen", description: "Uncompromising storytellers blending dark comedy, neo-noir realism, and philosophical irony.", avatar: "https://image.tmdb.org/t/p/w500/7a9Mv3A3z0d9z9Z6M6z8k5K2k0.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/sAtoMqDVhNDQBc4QJL3wFlkJL0D.jpg" },
-    "coen-brothers": { id: 1223, name: "Joel & Ethan Coen", description: "Uncompromising storytellers blending dark comedy, neo-noir realism, and philosophical irony.", avatar: "https://image.tmdb.org/t/p/w500/7a9Mv3A3z0d9z9Z6M6z8k5K2k0.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/sAtoMqDVhNDQBc4QJL3wFlkJL0D.jpg" }
+    "coen-brothers": { id: 1223, name: "Joel & Ethan Coen", description: "Uncompromising storytellers blending dark comedy, neo-noir realism, and philosophical irony.", avatar: "https://image.tmdb.org/t/p/w500/7a9Mv3A3z0d9z9Z6M6z8k5K2k0.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/sAtoMqDVhNDQBc4QJL3wFlkJL0D.jpg" },
+    "director-park-chan-wook": { id: 10099, name: "Park Chan-wook", description: "Acclaimed Korean auteur celebrated for operatic vengeance thrillers, intricate plotting, and unforgettable twists.", avatar: "https://image.tmdb.org/t/p/w500/jsSFCVB7MhuVbSLwTgESiXEiNjt.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/rwf5SUTiEsmfkXAgy15R0UtJUtv.jpg" },
+    "park-chan-wook": { id: 10099, name: "Park Chan-wook", description: "Acclaimed Korean auteur celebrated for operatic vengeance thrillers, intricate plotting, and unforgettable twists.", avatar: "https://image.tmdb.org/t/p/w500/jsSFCVB7MhuVbSLwTgESiXEiNjt.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/rwf5SUTiEsmfkXAgy15R0UtJUtv.jpg" },
+    "director-m-night-shyamalan": { id: 11614, name: "M. Night Shyamalan", description: "Master of eerie suspense, psychological mystery, and iconic third-act plot twists.", avatar: "https://image.tmdb.org/t/p/w500/tOhFWjauKvJgjCVLJFnhbBCZuxZ.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/6TjllWT3cGrPFyqDXurVZ3L8bBi.jpg" },
+    "m-night-shyamalan": { id: 11614, name: "M. Night Shyamalan", description: "Master of eerie suspense, psychological mystery, and iconic third-act plot twists.", avatar: "https://image.tmdb.org/t/p/w500/tOhFWjauKvJgjCVLJFnhbBCZuxZ.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/6TjllWT3cGrPFyqDXurVZ3L8bBi.jpg" },
+    "director-darren-aronofsky": { id: 6431, name: "Darren Aronofsky", description: "Intense psychological filmmaker exploring obsession, identity, and surreal human transformation.", avatar: "https://image.tmdb.org/t/p/w500/tOjz8mVI2HeQBvU6KNjIExMBsXL.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/eDLp4uFdqP1gpy9oMrutwH6Q64I.jpg" },
+    "darren-aronofsky": { id: 6431, name: "Darren Aronofsky", description: "Intense psychological filmmaker exploring obsession, identity, and surreal human transformation.", avatar: "https://image.tmdb.org/t/p/w500/tOjz8mVI2HeQBvU6KNjIExMBsXL.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/eDLp4uFdqP1gpy9oMrutwH6Q64I.jpg" },
+    "director-david-lynch": { id: 5602, name: "David Lynch", description: "Surrealist visionary behind haunting noir mysteries, dream logic, and cult television landmarks.", avatar: "https://image.tmdb.org/t/p/w500/wwBzRDoIW6Ld64h6OkQ6ImCZKsR.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/kxgrGGbifN60x5BopH4wk7T4Twe.jpg" },
+    "david-lynch": { id: 5602, name: "David Lynch", description: "Surrealist visionary behind haunting noir mysteries, dream logic, and cult television landmarks.", avatar: "https://image.tmdb.org/t/p/w500/wwBzRDoIW6Ld64h6OkQ6ImCZKsR.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/kxgrGGbifN60x5BopH4wk7T4Twe.jpg" },
+    "director-vince-gilligan": { id: 66633, name: "Vince Gilligan", description: "Creator of prestige television masterpieces renowned for razor-sharp pacing, moral decay, and payoffs.", avatar: "https://image.tmdb.org/t/p/w500/wJIxATESjzsjSgvRhVavOmdamXc.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg" },
+    "vince-gilligan": { id: 66633, name: "Vince Gilligan", description: "Creator of prestige television masterpieces renowned for razor-sharp pacing, moral decay, and payoffs.", avatar: "https://image.tmdb.org/t/p/w500/wJIxATESjzsjSgvRhVavOmdamXc.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg" },
+    "director-makoto-shinkai": { id: 74091, name: "Makoto Shinkai", description: "Japanese animation director celebrated for luminous visuals, longing, and time-bending romance.", avatar: "https://image.tmdb.org/t/p/w500/z8TN4Nkmhem6XqcnH2jMn5Ayf97.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/mMtUybQ6hL24FXo0F3Z4j2KG7kZ.jpg" },
+    "makoto-shinkai": { id: 74091, name: "Makoto Shinkai", description: "Japanese animation director celebrated for luminous visuals, longing, and time-bending romance.", avatar: "https://image.tmdb.org/t/p/w500/z8TN4Nkmhem6XqcnH2jMn5Ayf97.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/mMtUybQ6hL24FXo0F3Z4j2KG7kZ.jpg" }
 };
+
+export const PLOT_TWIST_MASTERPIECES: Array<Record<string, any>> = [
+    { id: "550", tmdbId: 550, tmdb_id: 550, catalogId: "550", slug: "fight-club-550", title: "Fight Club", type: "movie", year: 1999, rating: 8.4, poster: "https://image.tmdb.org/t/p/w500/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/c6OLXfKAk5BKeR6broC8pYiCquX.jpg", overview: "An insomniac office worker and a devil-may-care soap maker form an underground fight club that spirals into chaos.", has_playback: true },
+    { id: "210577", tmdbId: 210577, tmdb_id: 210577, catalogId: "210577", slug: "gone-girl-210577", title: "Gone Girl", type: "movie", year: 2014, rating: 7.9, poster: "https://image.tmdb.org/t/p/w500/ts996lKsxvjkO2yiYG0ht4qAicO.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/iWak7wT0j6ycCc8lKr4NBz9c7n5.jpg", overview: "With his wife's disappearance the focus of an intense media circus, a man sees the spotlight turned on him.", has_playback: true },
+    { id: "807", tmdbId: 807, tmdb_id: 807, catalogId: "807", slug: "se7en-807", title: "Se7en", type: "movie", year: 1995, rating: 8.4, poster: "https://image.tmdb.org/t/p/w500/191nKfP0ehp3uIvWOPPbFmI4lv9.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/jwBs4djVIe9Kz3Vu9rsI9aEEKWU.jpg", overview: "Two detectives hunt a serial killer who uses the seven deadly sins as his motives.", has_playback: true },
+    { id: "1124", tmdbId: 1124, tmdb_id: 1124, catalogId: "1124", slug: "the-prestige-1124", title: "The Prestige", type: "movie", year: 2006, rating: 8.2, poster: "https://image.tmdb.org/t/p/w500/Ag2B2KHKQPukjH7WutmgnnSNurZ.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/qc9zR02j2apoEwMdptMYBoAFYUC.jpg", overview: "Two rival stage magicians engage in a bitter battle to create the ultimate illusion.", has_playback: true },
+    { id: "11324", tmdbId: 11324, tmdb_id: 11324, catalogId: "11324", slug: "shutter-island-11324", title: "Shutter Island", type: "movie", year: 2010, rating: 8.2, poster: "https://image.tmdb.org/t/p/w500/nrmXQ0zcZUL8jFLrakWc90IR8z9.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/rbZvGN1A1QyZuoKzhCw8QPmf2q0.jpg", overview: "A U.S. Marshal investigates the disappearance of a murderer who escaped from a hospital for the criminally insane.", has_playback: true },
+    { id: "27205", tmdbId: 27205, tmdb_id: 27205, catalogId: "27205", slug: "inception-27205", title: "Inception", type: "movie", year: 2010, rating: 8.4, poster: "https://image.tmdb.org/t/p/w500/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg", overview: "A thief who steals corporate secrets through dream-sharing technology is tasked with planting an idea.", has_playback: true },
+    { id: "77", tmdbId: 77, tmdb_id: 77, catalogId: "77", slug: "memento-77", title: "Memento", type: "movie", year: 2000, rating: 8.2, poster: "https://image.tmdb.org/t/p/w500/nzlv62aC0octS5AklAiWpXLX9Z0.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/7Wev9JMo6R5XAfz2KDvXb7oPMmy.jpg", overview: "A man with short-term memory loss attempts to track down his wife's murderer.", has_playback: true },
+    { id: "745", tmdbId: 745, tmdb_id: 745, catalogId: "745", slug: "the-sixth-sense-745", title: "The Sixth Sense", type: "movie", year: 1999, rating: 8.1, poster: "https://image.tmdb.org/t/p/w500/vOyfUXNFSnaTk7Vk5AjpsKTUWsu.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/6TjllWT3cGrPFyqDXurVZ3L8bBi.jpg", overview: "A boy who communicates with spirits seeks the help of a disheartened child psychologist.", has_playback: true },
+    { id: "629", tmdbId: 629, tmdb_id: 629, catalogId: "629", slug: "the-usual-suspects-629", title: "The Usual Suspects", type: "movie", year: 1995, rating: 8.2, poster: "https://image.tmdb.org/t/p/w500/99X2SgyFunJFXGAYnDv3sb9pnUD.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/hy0Hx9fMPk2fmw26Li60z1S2giU.jpg", overview: "A sole survivor tells of the twisty events leading up to a horrific gun battle on a boat.", has_playback: true },
+    { id: "670", tmdbId: 670, tmdb_id: 670, catalogId: "670", slug: "oldboy-670", title: "Oldboy", type: "movie", year: 2003, rating: 8.3, poster: "https://image.tmdb.org/t/p/w500/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/rwf5SUTiEsmfkXAgy15R0UtJUtv.jpg", overview: "After being kidnapped and imprisoned for fifteen years, Oh Dae-Su is released and given five days to find his captor.", has_playback: true },
+    { id: "496243", tmdbId: 496243, tmdb_id: 496243, catalogId: "496243", slug: "parasite-496243", title: "Parasite", type: "movie", year: 2019, rating: 8.5, poster: "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/hiKmpZMGZsrkA3cdce8a7Dpos1j.jpg", overview: "Greed and class discrimination threaten the newly formed symbiotic relationship between a wealthy family and a destitute clan.", has_playback: true },
+    { id: "146233", tmdbId: 146233, tmdb_id: 146233, catalogId: "146233", slug: "prisoners-146233", title: "Prisoners", type: "movie", year: 2013, rating: 8.1, poster: "https://image.tmdb.org/t/p/w500/uhviyknTT5cEQXbn6vWIqfM4vGm.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/3RFmTz5h2UuFWEV4oH00XICBR9y.jpg", overview: "When his daughter and her friend go missing, a desperate father takes matters into his own hands.", has_playback: true },
+    { id: "1949", tmdbId: 1949, tmdb_id: 1949, catalogId: "1949", slug: "zodiac-1949", title: "Zodiac", type: "movie", year: 2007, rating: 7.5, poster: "https://image.tmdb.org/t/p/w500/6YmeO4pB7XTh8P8F960O1uA14JO.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/3zCPI4JFc54xvLaJ71oI2KoP3az.jpg", overview: "A cartoonist becomes an amateur detective obsessed with tracking down the elusive Zodiac Killer.", has_playback: true },
+    { id: "329865", tmdbId: 329865, tmdb_id: 329865, catalogId: "329865", slug: "arrival-329865", title: "Arrival", type: "movie", year: 2016, rating: 7.6, poster: "https://image.tmdb.org/t/p/w500/pEzNVQfdzYDzVK0XqxERIw2x2se.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/8MUZz7oPXQftFTslZpRP3CVMOoq.jpg", overview: "A linguist works with the military to communicate with alien lifeforms after twelve mysterious spacecraft appear.", has_playback: true },
+    { id: "46738", tmdbId: 46738, tmdb_id: 46738, catalogId: "46738", slug: "incendies-46738", title: "Incendies", type: "movie", year: 2010, rating: 8.1, poster: "https://image.tmdb.org/t/p/w500/yH6DAQVgbyj72S66gN4WWVoTjuf.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/f3ATwil5vmUeTsogBaMEKbBYBth.jpg", overview: "Twins journey to the Middle East to discover their family history and fulfill their mother's last wishes.", has_playback: true },
+    { id: "206487", tmdbId: 206487, tmdb_id: 206487, catalogId: "206487", slug: "predestination-206487", title: "Predestination", type: "movie", year: 2014, rating: 7.4, poster: "https://image.tmdb.org/t/p/w500/38Xr1JnV1ZcLQ55zmdSp6n475cZ.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/cvq9cRMDJIGzNpHaPVGFftqPcLj.jpg", overview: "For his final assignment, a top temporal agent must pursue the one criminal that has eluded him throughout time.", has_playback: true },
+    { id: "1933", tmdbId: 1933, tmdb_id: 1933, catalogId: "1933", slug: "the-others-1933", title: "The Others", type: "movie", year: 2001, rating: 7.6, poster: "https://image.tmdb.org/t/p/w500/p8g1vlTvpM6nr2hMMiZ1fUlKF0D.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/FY0NvzWMeCZeF3xdHIu0GtFHj7.jpg", overview: "A woman living in a darkened old house with her two photosensitive children becomes convinced it is haunted.", has_playback: true },
+    { id: "1018", tmdbId: 1018, tmdb_id: 1018, catalogId: "1018", slug: "mulholland-drive-1018", title: "Mulholland Drive", type: "movie", year: 2001, rating: 7.8, poster: "https://image.tmdb.org/t/p/w500/x7A59t6ySylr1L7aubOQEA480vM.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/kxgrGGbifN60x5BopH4wk7T4Twe.jpg", overview: "After a car wreck on Mulholland Drive renders a woman amnesiac, she and an aspiring actress search for clues.", has_playback: true },
+    { id: "44214", tmdbId: 44214, tmdb_id: 44214, catalogId: "44214", slug: "black-swan-44214", title: "Black Swan", type: "movie", year: 2010, rating: 7.7, poster: "https://image.tmdb.org/t/p/w500/viWheBd44bouiLCHgNMvahLThqx.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/eDLp4uFdqP1gpy9oMrutwH6Q64I.jpg", overview: "A committed dancer struggles to maintain her sanity after winning the lead role in Swan Lake.", has_playback: true },
+    { id: "546554", tmdbId: 546554, tmdb_id: 546554, catalogId: "546554", slug: "knives-out-546554", title: "Knives Out", type: "movie", year: 2019, rating: 7.8, poster: "https://image.tmdb.org/t/p/w500/pThyQovXQrw2m0s9x82twj48Jq4.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/4HWAQu28e2yaWrtupFPGFkdNU7V.jpg", overview: "A detective investigates the death of a patriarch of an eccentric, combative family.", has_playback: true },
+    { id: "157336", tmdbId: 157336, tmdb_id: 157336, catalogId: "157336", slug: "interstellar-157336", title: "Interstellar", type: "movie", year: 2014, rating: 8.4, poster: "https://image.tmdb.org/t/p/w500/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/8sNiAPPYU14PUepFNeSNGUTiHW.jpg", overview: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.", has_playback: true },
+    { id: "2649", tmdbId: 2649, tmdb_id: 2649, catalogId: "2649", slug: "the-game-2649", title: "The Game", type: "movie", year: 1997, rating: 7.6, poster: "https://image.tmdb.org/t/p/w500/4UOa079915QjiTA2u5hT2yKVgUu.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/k7GM13qRYSour3lk90Dq1EwdpoW.jpg", overview: "After receiving a mysterious gift from his brother, a wealthy banker gets caught in a terrifying game.", has_playback: true },
+    { id: "70523", tmdbId: 70523, tmdb_id: 70523, catalogId: "70523", slug: "dark-70523", title: "Dark", type: "tv", year: 2017, rating: 8.4, poster: "https://image.tmdb.org/t/p/w500/wiiyc3m6HKaQhFBYeuM7ySCNQsG.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/3jDXL4Xvj3AzDOF6UH1xeyHW8MH.jpg", overview: "A missing child sets four families on a frantic hunt for answers spanning three generations.", has_playback: true },
+    { id: "95396", tmdbId: 95396, tmdb_id: 95396, catalogId: "95396", slug: "severance-95396", title: "Severance", type: "tv", year: 2022, rating: 8.4, poster: "https://image.tmdb.org/t/p/w500/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/ixgFmf1X59PUZam2qbAfskx2gQr.jpg", overview: "Mark leads a team of office workers whose memories have been surgically divided between work and personal lives.", has_playback: true },
+    { id: "63247", tmdbId: 63247, tmdb_id: 63247, catalogId: "63247", slug: "westworld-63247", title: "Westworld", type: "tv", year: 2016, rating: 8.0, poster: "https://image.tmdb.org/t/p/w500/8MfgyFHf7XEboZJPZXCIDqqiz6e.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/rX5hvSRB2k4YoIvRg6Zky52rWk0.jpg", overview: "A dark odyssey about the dawn of artificial consciousness and the evolution of sin.", has_playback: true },
+    { id: "62560", tmdbId: 62560, tmdb_id: 62560, catalogId: "62560", slug: "mr-robot-62560", title: "Mr. Robot", type: "tv", year: 2015, rating: 8.2, poster: "https://image.tmdb.org/t/p/w500/kv1nRqgebSsREnd7vdC2pSGjpLo.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/uJUe985oIuRiD3hmHQYskIMc2WU.jpg", overview: "A brilliant cybersecurity engineer and vigilante hacker is recruited by an enigmatic anarchist.", has_playback: true },
+    { id: "67744", tmdbId: 67744, tmdb_id: 67744, catalogId: "67744", slug: "mindhunter-67744", title: "MINDHUNTER", type: "tv", year: 2017, rating: 8.2, poster: "https://image.tmdb.org/t/p/w500/fbKE87mojpIETWepSbD5Qt741fp.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/lpDVJuIro21gtMj9iXMFKHuroZN.jpg", overview: "FBI agents expand criminal science by delving into the psychology of murder.", has_playback: true },
+    { id: "46648", tmdbId: 46648, tmdb_id: 46648, catalogId: "46648", slug: "true-detective-46648", title: "True Detective", type: "tv", year: 2014, rating: 8.3, poster: "https://image.tmdb.org/t/p/w500/cuV2O5ZyDLHSOWzg3nLVljp1ubw.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/v8YFr8BbU9qsO8PYIulzTeM6Qk.jpg", overview: "An anthology series in which police investigations unearth the personal and professional secrets of those involved.", has_playback: true },
+    { id: "1396", tmdbId: 1396, tmdb_id: 1396, catalogId: "1396", slug: "breaking-bad-1396", title: "Breaking Bad", type: "tv", year: 2008, rating: 8.9, poster: "https://image.tmdb.org/t/p/w500/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg", overview: "A chemistry teacher diagnosed with cancer turns to manufacturing methamphetamine to secure his family's future.", has_playback: true },
+    { id: "1429", tmdbId: 1429, tmdb_id: 1429, catalogId: "1429", slug: "attack-on-titan-1429", title: "Attack on Titan", type: "anime", year: 2013, rating: 8.7, poster: "https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/rqbCbjB19amtOtFQbb3K2lgm2zv.jpg", overview: "Humanity lives inside cities surrounded by enormous walls to protect against gigantic man-eating Titans.", has_playback: true },
+    { id: "13916", tmdbId: 13916, tmdb_id: 13916, catalogId: "13916", slug: "death-note-13916", title: "Death Note", type: "anime", year: 2006, rating: 8.6, poster: "https://image.tmdb.org/t/p/w500/tCZFfYTIwrR7n94J6G14Y4hAFU6.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/z8IPicmEKXUO4I2UDdMEqw7RqOE.jpg", overview: "A high school student discovers a supernatural notebook that grants him the power to kill anyone whose name he writes.", has_playback: true },
+    { id: "42509", tmdbId: 42509, tmdb_id: 42509, catalogId: "42509", slug: "steins-gate-42509", title: "Steins;Gate", type: "anime", year: 2011, rating: 8.7, poster: "https://image.tmdb.org/t/p/w500/96R4bV7dB8ramaWceNKsxvJgCUd.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/36Ech63X2KU8JUXIBAo167kIC2k.jpg", overview: "A self-proclaimed mad scientist discovers a way to send messages to the past, altering the present.", has_playback: true }
+];
 
 async function browseTitles(params: URLSearchParams, env: Env): Promise<Response> {
 
@@ -1783,6 +1845,26 @@ async function browseTitles(params: URLSearchParams, env: Env): Promise<Response
 
             });
 
+        }
+
+        if (rawCol === "plot-twist-masterpieces" || rawCol === "mind-bending" || rawCol === "plot-twists") {
+            return jsonResponse({
+                items: PLOT_TWIST_MASTERPIECES,
+                total: PLOT_TWIST_MASTERPIECES.length,
+                page: 1,
+                pageSize: PLOT_TWIST_MASTERPIECES.length,
+                pageCount: 1,
+                has_more: false,
+                collection: {
+                    slug: "plot-twist-masterpieces",
+                    name: "Plot Twist & Mind-Bending Masterpieces",
+                    title: "Plot Twist & Mind-Bending Masterpieces",
+                    description: "Iconic psychological thrillers, mind-bending films, twist-heavy series, and anime landmarks.",
+                    cover_image: "https://image.tmdb.org/t/p/w1280/c6OLXfKAk5BKeR6broC8pYiCquX.jpg",
+                    badge: "MIND-BENDING",
+                    kind: "curated"
+                }
+            });
         }
 
                 let col = rawCol
@@ -1809,7 +1891,7 @@ async function browseTitles(params: URLSearchParams, env: Env): Promise<Response
             if (activeColObj) {
                 try {
                     const colData = (await activeColObj.json()) as { items?: any[]; collection?: any };
-                    if (Array.isArray(colData.items) && colData.items.length > 0) {
+                    if (Array.isArray(colData.items) && colData.items.length >= 8) {
                         const enriched = await enrichListItems(colData.items, env);
                         const pageSize = Math.min(60, Math.max(20, parseInt(params.get("page_size") || "40", 10)));
                         const start = (pageNum - 1) * pageSize;
@@ -1831,7 +1913,11 @@ async function browseTitles(params: URLSearchParams, env: Env): Promise<Response
             try {
                 const credits = await fetchTmdbWithRotation(`person/${dirInfo.id}/combined_credits`);
                 if (credits && Array.isArray(credits.crew)) {
-                    const directed = credits.crew.filter((c: any) => c.department === "Directing" || c.job === "Director");
+                    const directed = credits.crew.filter((c: any) =>
+                        (c.department === "Directing" || c.job === "Director") &&
+                        c.poster_path &&
+                        ((c.vote_count || 0) >= 15 || (c.popularity || 0) >= 8)
+                    );
                     const seen = new Set<string>();
                     const items: any[] = [];
                     for (const c of directed) {
@@ -2773,48 +2859,36 @@ async function getFullTitleData(idOrSlug: string, env: Env): Promise<any | null>
 
 
         const yearless = (s: string) => s.replace(/-(19|20)\d{2}$/, "");
+        const slugNumMatch = clean.match(/^(.+)-(\d{1,9})$/);
+        const isYearSuffix = slugNumMatch ? /^(19\d\d|20\d\d)$/.test(slugNumMatch[2]) : false;
 
-        // Same name, ignoring a trailing release year.
+        // Same name, ignoring a trailing release year (never strip non-year TMDB IDs like -1949 or -550).
+        const sameName = isYearSuffix
+            ? index.filter((e) => yearless(e.slug) === yearless(clean))
+            : index.filter((e) => yearless(e.slug) === clean);
 
-        const sameName = index.filter((e) => yearless(e.slug) === yearless(clean));
-
-
-
-        const deshadow = clean.replace(/-\d+$/, "");
+        const deshadow = isYearSuffix ? clean.replace(/-\d+$/, "") : clean;
 
         const exact =
-
             index.find((e) => e.slug === idOrSlug) ||
-
             index.find((e) => e.slug === clean) ||
-
             index.find((e) => e.slug.replace(/-+$/, "") === clean) ||
-
-            (deshadow !== clean ? index.find((e) => e.slug === deshadow) : undefined);
-
-
+            (isYearSuffix && deshadow !== clean ? index.find((e) => e.slug === deshadow) : undefined);
 
         if (exact && !isEpisodic(exact)) {
-
-            // Only swap exact if an episodic show truly exists with the same name
-
             const episodicSame = sameName.filter(isEpisodic);
-
             entry = episodicSame.length === 1 ? episodicSame[0] : exact;
-
         } else if (exact) {
-
             entry = exact;
-
+        } else if (isYearSuffix) {
+            entry = pick(sameName, true) || sameName[0];
+        } else if (!slugNumMatch) {
+            entry = pick(sameName, true) || sameName[0];
         } else {
-
-            // P1-3: Make startsWith prefix fallbacks opt-in to avoid picking wrong titles with shared prefixes
-            entry =
-
-                pick(sameName, true) ||
-
-                sameName[0];
-
+            // Check if a local entry explicitly matches prefix AND exact year
+            const prefix = slugNumMatch[1];
+            const numVal = Number(slugNumMatch[2]);
+            entry = index.find((e) => yearless(e.slug) === prefix && Number((e as any).year) === numVal);
         }
 
     }
@@ -2854,33 +2928,100 @@ async function getFullTitleData(idOrSlug: string, env: Env): Promise<any | null>
             }
         }
 
-        // Live TMDB fallback for any numeric ID or slug ending with TMDB ID (e.g. the-queens-gambit-87739)
-        const tmdbIdMatch = clean.match(/-?(\d{4,9})$/) || clean.match(/^(\d+)$/);
+        // Live TMDB fallback for any numeric ID or slug ending with TMDB ID (1-9 digits, e.g. fight-club-550, zodiac-1949, mindhunter-67744)
+        const slugWithId = clean.match(/^(.+)-(\d{1,9})$/);
+        const bareId = clean.match(/^(\d{1,9})$/);
+        const tmdbIdMatch = slugWithId || bareId;
         if (tmdbIdMatch) {
-            const tmdbId = tmdbIdMatch[1];
+            const prefixSlug = slugWithId ? slugWithId[1] : "";
+            const tmdbId = slugWithId ? slugWithId[2] : bareId![1];
             try {
-                let liveData = await fetchTmdbWithRotation(`tv/${tmdbId}`, { append_to_response: "external_ids" });
-                let isTv = true;
-                if (!liveData || liveData.status_code === 34 || !liveData.name) {
-                    liveData = await fetchTmdbWithRotation(`movie/${tmdbId}`, { append_to_response: "external_ids" });
+                const [tvData, movieData] = await Promise.all([
+                    fetchTmdbWithRotation(`tv/${tmdbId}`, { append_to_response: "external_ids" }),
+                    fetchTmdbWithRotation(`movie/${tmdbId}`, { append_to_response: "external_ids" }),
+                ]);
+                const validTv = tvData && tvData.status_code !== 34 && tvData.name ? tvData : null;
+                const validMovie = movieData && movieData.status_code !== 34 && movieData.title ? movieData : null;
+
+                const scoreSlugMatch = (prefix: string, candidateTitles: Array<string | undefined | null>) => {
+                    if (!prefix) return 0;
+                    const pNorm = prefix.replace(/-/g, " ").trim();
+                    const pTokens = pNorm.split(/\s+/).filter(Boolean);
+                    let best = 0;
+                    for (const t of candidateTitles) {
+                        if (!t) continue;
+                        const s = slugifyTitle(t);
+                        if (s === prefix) return 100;
+                        const sTokens = s.replace(/-/g, " ").split(/\s+/).filter(Boolean);
+                        const overlap = pTokens.filter((tok) => sTokens.includes(tok)).length;
+                        if (overlap > 0 && pTokens.length > 0) {
+                            best = Math.max(best, Math.round((overlap / Math.max(pTokens.length, sTokens.length)) * 80));
+                        }
+                    }
+                    return best;
+                };
+
+                let liveData: any = null;
+                let isTv = false;
+                if (validTv && validMovie) {
+                    if (prefixSlug) {
+                        const tvMatchScore = scoreSlugMatch(prefixSlug, [validTv.name, validTv.original_name]);
+                        const mvMatchScore = scoreSlugMatch(prefixSlug, [validMovie.title, validMovie.original_title]);
+                        if (mvMatchScore > tvMatchScore) {
+                            liveData = validMovie;
+                            isTv = false;
+                        } else if (tvMatchScore > mvMatchScore) {
+                            liveData = validTv;
+                            isTv = true;
+                        } else {
+                            isTv = (validTv.vote_count || 0) > (validMovie.vote_count || 0);
+                            liveData = isTv ? validTv : validMovie;
+                        }
+                    } else {
+                        isTv = (validTv.vote_count || 0) > (validMovie.vote_count || 0);
+                        liveData = isTv ? validTv : validMovie;
+                    }
+                } else if (validMovie) {
+                    liveData = validMovie;
                     isTv = false;
+                } else if (validTv) {
+                    liveData = validTv;
+                    isTv = true;
                 }
+
                 if (liveData && (liveData.title || liveData.name)) {
                     const titleName = liveData.name || liveData.title;
                     const year = parseInt((liveData.first_air_date || liveData.release_date || "").slice(0, 4), 10) || null;
                     const imdbId = liveData.external_ids?.imdb_id || liveData.imdb_id || null;
+                    const genres = Array.isArray(liveData.genres)
+                        ? liveData.genres.map((g: any) => ({ slug: slugifyTitle(g.name || ""), name: g.name || "" }))
+                        : [];
+                    const isAnime = Array.isArray(liveData.genres) &&
+                        liveData.genres.some((g: any) => Number(g.id) === 16) &&
+                        liveData.original_language === "ja";
+                    const audioLanguages = Array.from(new Set([
+                        liveData.original_language,
+                        ...(Array.isArray(liveData.spoken_languages) ? liveData.spoken_languages.map((sl: any) => sl.iso_639_1) : []),
+                    ].filter(Boolean)));
                     const fullItem: any = {
                         id: String(tmdbId),
                         tmdbId: Number(tmdbId),
+                        tmdb_id: Number(tmdbId),
                         imdbId: imdbId,
                         title: titleName,
+                        originalTitle: liveData.original_name || liveData.original_title || titleName,
                         slug: slugifyTitle(titleName) + `-${tmdbId}`,
-                        type: isTv ? "tv" : "movie",
+                        type: isAnime ? "anime" : (isTv ? "tv" : "movie"),
+                        isAnime,
                         year: year,
-                        rating: liveData.vote_average || 0,
+                        rating: Math.round((liveData.vote_average || 0) * 10) / 10,
+                        ratingCount: liveData.vote_count || 0,
+                        popularity: liveData.popularity || 0,
                         poster: liveData.poster_path ? `https://image.tmdb.org/t/p/w500${liveData.poster_path}` : null,
                         backdrop: liveData.backdrop_path ? `https://image.tmdb.org/t/p/w1280${liveData.backdrop_path}` : null,
                         overview: liveData.overview || `Watch ${titleName} on ShadowStream.`,
+                        genres,
+                        audioLanguages,
                         runtime: liveData.runtime || (Array.isArray(liveData.episode_run_time) ? liveData.episode_run_time[0] : null) || null,
                         seasonCount: isTv ? (Array.isArray(liveData.seasons) ? liveData.seasons.filter((s: any) => s.season_number > 0).length : 1) : null,
                         has_playback: true
@@ -3113,83 +3254,44 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
         const tvVidSrc = isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`;
         const tv2Embed = isTv ? `tv?id=${tmdbId}&s=${s}&e=${e}` : `movie?id=${tmdbId}`;
 
-        // 2. VidStuck - Sub-200ms Ultra Fast Universal HTML5 Streaming (Primary donkey.to backup)
+        // 1. VidNest Clean HD (0-popup verified default)
         list.push({
-            source: "vidstuck",
-            sourceName: "VidStuck Ultra Fast",
+            source: "vidnest",
+            sourceName: "VidNest Clean HD (Ad-Free)",
             sourceIsLegal: false,
             kind: "embed",
             status: "available",
-            url: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${s}/${e}?loading=2&color=FFA500` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
-            playbackUrl: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${s}/${e}?loading=2&color=FFA500` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
+            url: isTv ? `https://vidnest.fun/tv/${tmdbId}/${s}/${e}` : `https://vidnest.fun/movie/${tmdbId}`,
+            playbackUrl: isTv ? `https://vidnest.fun/tv/${tmdbId}/${s}/${e}` : `https://vidnest.fun/movie/${tmdbId}`,
         });
 
-// vidy removed (banned)
-
-        // 3. NontonGo HD (Explicit ALLOWALL / frame-ancestors * Multi-Server)
+        // 2. VidSrc Multi HD (0-popup verified backup)
         list.push({
-            source: "nontongo",
-            sourceName: "NontonGo HD",
+            source: "vidsrc_wtf",
+            sourceName: "VidSrc Multi HD (Clean)",
             sourceIsLegal: false,
             kind: "embed",
             status: "available",
-            url: isTv ? `https://www.NontonGo.win/embed/tv/${tmdbId}/${s}/${e}` : `https://www.NontonGo.win/embed/movie/${tmdbId}`,
-            playbackUrl: isTv ? `https://www.NontonGo.win/embed/tv/${tmdbId}/${s}/${e}` : `https://www.NontonGo.win/embed/movie/${tmdbId}`,
+            url: isTv ? `https://vidsrc.wtf/api/1/tv/?id=${tmdbId}&s=${s}&e=${e}` : `https://vidsrc.wtf/api/1/movie/?id=${tmdbId}`,
+            playbackUrl: isTv ? `https://vidsrc.wtf/api/1/tv/?id=${tmdbId}&s=${s}&e=${e}` : `https://vidsrc.wtf/api/1/movie/?id=${tmdbId}`,
         });
 
-        // 2. VidSrc HD
+        // 3. VidFast Ultra HD (0-popup verified backup)
         list.push({
-            source: "vidsrc",
-            sourceName: "VidSrc HD",
+            source: "vidfast",
+            sourceName: "VidFast Ultra HD (Clean)",
             sourceIsLegal: false,
             kind: "embed",
             status: "available",
-            url: `https://vidsrc.to/embed/${tvVidSrc}`,
-            playbackUrl: `https://vidsrc.to/embed/${tvVidSrc}`,
-        });
-
-        
-
-        // 4. 2Embed Multi-Server
-        list.push({
-            source: "2embed",
-            sourceName: "2Embed Multi-Server",
-            sourceIsLegal: false,
-            kind: "embed",
-            status: "available",
-            url: `https://www.2embed.cc/embed/tmdb/${tv2Embed}`,
-            playbackUrl: `https://www.2embed.cc/embed/tmdb/${tv2Embed}`,
-        });
-
-        
-
-        // 5. VidSrc RIP Fast
-        list.push({
-            source: "vidsrc_rip",
-            sourceName: "VidSrc RIP (Fast)",
-            sourceIsLegal: false,
-            kind: "embed",
-            status: "available",
-            url: `https://vidsrc.rip/embed/${tvVidSrcRip}`,
-            playbackUrl: `https://vidsrc.rip/embed/${tvVidSrcRip}`,
-        });
-
-        // 6. VidSrc HD Server
-        list.push({
-            source: "vidsrc",
-            sourceName: "VidSrc HD",
-            sourceIsLegal: false,
-            kind: "embed",
-            status: "available",
-            url: `https://vidsrc.to/embed/${tvVidSrc}`,
-            playbackUrl: `https://vidsrc.to/embed/${tvVidSrc}`,
+            url: isTv ? `https://vidfast.pro/tv/${tmdbId}/${s}/${e}` : `https://vidfast.pro/movie/${tmdbId}`,
+            playbackUrl: isTv ? `https://vidfast.pro/tv/${tmdbId}/${s}/${e}` : `https://vidfast.pro/movie/${tmdbId}`,
         });
 
         if (isAnime) {
-            // Anime Mode: Separate Japanese SUB and English DUB servers
+            // 4. Anime Mode: Separate Japanese SUB and English DUB servers
             list.push({
                 source: "vidlink_sub",
-                sourceName: "Vidlink (🇯🇵 Japanese SUB)",
+                sourceName: "Vidlink (Japanese SUB)",
                 sourceIsLegal: false,
                 kind: "embed",
                 status: "available",
@@ -3198,7 +3300,7 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
             });
             list.push({
                 source: "vidlink_dub",
-                sourceName: "Vidlink (🎙️ English DUB)",
+                sourceName: "Vidlink (English DUB)",
                 sourceIsLegal: false,
                 kind: "embed",
                 status: "available",
@@ -3206,10 +3308,10 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
                 playbackUrl: `https://vidlink.pro/${tvVidLink}?fallback=true`,
             });
         } else {
-            // 7. Vidlink Pro (Ad-Free HD Server)
+            // 4. Vidlink HD
             list.push({
                 source: "vidlink",
-                sourceName: "Vidlink (Ad-Free HD)",
+                sourceName: "Vidlink HD",
                 sourceIsLegal: false,
                 kind: "embed",
                 status: "available",
@@ -3218,10 +3320,21 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
             });
         }
 
-        // 9. 2Embed Multi-Server
+        // 5. VidStuck (Dub / Backup — demoted because it rejects sandbox & pops ads)
+        list.push({
+            source: "vidstuck",
+            sourceName: "VidStuck (Dub / Backup — may show ads)",
+            sourceIsLegal: false,
+            kind: "embed",
+            status: "available",
+            url: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${s}/${e}?loading=2&color=FFA500` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
+            playbackUrl: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${s}/${e}?loading=2&color=FFA500` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
+        });
+
+        // 6. 2Embed Multi-Server (Backup)
         list.push({
             source: "2embed",
-            sourceName: "2Embed Multi-Server",
+            sourceName: "2Embed Multi-Server (may show ads)",
             sourceIsLegal: false,
             kind: "embed",
             status: "available",
@@ -3745,21 +3858,11 @@ async function getTitleAvailability(idOrSlug: string, env: Env, params?: URLSear
     const combined = [...fallbacks, ...existingPlayback];
     const seen = new Set<string>();
     const deduplicated: AvailabilityEntry[] = [];
-    const PROVIDER_RANK = ['archive_org', 'direct', 'vidlink_sub', 'vidlink_dub', 'vidlink', 'nontongo', 'vidsrc', 'vidstuck', '2embed'];
+    const PROVIDER_RANK = ['archive_org', 'direct', 'vidnest', 'vidsrc_wtf', 'vidfast', 'vidlink_sub', 'vidlink_dub', 'vidlink', 'vidstuck', '2embed', 'vidsrc_imdb', 'vidstuck_imdb'];
 
     // Hosts and sources that must never be served, whatever the catalog says.
-    //
-    // The catalog rows are stale: they still carry videasy / smashystream
-    // entries from earlier releases, and those rows outrank the healthy
-    // providers when they are not filtered out here.
-    //
-    //   player.videasy.to - refuses sandboxed embeds, answers HTTP 200 with
-    //                       its own "We couldn't find that" page for titles it
-    //                       does not host, and fires popunder + hostile
-    //                       redirect trackers that embed our own domain.
-    //   smashystream      - embed.smashystream.com no longer resolves (NXDOMAIN).
-    const BLOCKED_SOURCES = ['autoembed', 'vidsrc_buzz', 'embedsu', 'multiembed', 'videasy', 'smashystream', 'vidy', 'vidy_imdb'];
-    const BLOCKED_HOSTS = ['autoembed', 'vidsrc.buzz', 'multiembed', 'streamingnow', 'videasy.to', 'smashystream.com', 'vidy.st', 'www.vidy.st'];
+    const BLOCKED_SOURCES = ['autoembed', 'vidsrc_buzz', 'embedsu', 'multiembed', 'videasy', 'smashystream', 'vidy', 'vidy_imdb', 'nontongo', 'vidsrc_rip'];
+    const BLOCKED_HOSTS = ['autoembed', 'vidsrc.buzz', 'multiembed', 'streamingnow', 'videasy.to', 'smashystream.com', 'vidy.st', 'www.vidy.st', 'nontongo.win', 'vidsrc.to', 'vidsrc.rip'];
 
     for (const item of combined) {
         const src = String(item.source || (item as any).provider || '').toLowerCase();
@@ -4123,19 +4226,67 @@ async function searchTitles(q: string, env: Env, limit = 30, params?: URLSearchP
         }
     }
 
+    // Unified relevance scoring helper for both R2 shard hits and TMDB hits.
+    const normText = (s: string) => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const computeTitleScore = (
+        title: string,
+        slug: string,
+        rating: number | null | undefined,
+        popularity: number | null | undefined
+    ): number => {
+        const tLower = (title || "").toLowerCase();
+        const sLower = (slug || "").toLowerCase();
+        const tNorm = normText(title || "");
+        let base = 0;
+        if (tNorm === needleNorm || tLower === needle) {
+            base = 220;
+        } else if (tNorm.startsWith(needleNorm + " ") || tLower.startsWith(needle + ":")) {
+            base = 130;
+        } else if (tNorm.startsWith(needleNorm)) {
+            base = 100;
+        } else if (needleTokens.length > 0) {
+            const titleWords = tNorm.split(/\s+/);
+            if (needleTokens.every((tok: string) => titleWords.includes(tok))) {
+                base = 65;
+            } else if (tLower.includes(needle) || sLower.includes(needle)) {
+                base = 30;
+            }
+        } else if (tLower.includes(needle) || sLower.includes(needle)) {
+            base = 30;
+        }
+        const popTie = Math.min(35, (popularity || 0) / 8);
+        const rateTie = Math.min(20, (rating || 0) * 2);
+        return base + popTie + rateTie;
+    };
+
     for (const r of all) {
         // Avoid duplicating items already matched from curated list
         if (hits.some((h) => h.id === r.id || h.slug === r.slug)) continue;
 
-        const inTitle = r._t.includes(needle);
+        const inTitle = r._t.includes(needle) || normText(r.title).includes(needleNorm);
         const inSlug = r._s.includes(needle);
         if (!inTitle && !inSlug) continue;
 
-        const score = (inTitle ? 2 : 0) + (inSlug ? 1 : 0) + (r.rating ?? 0) / 5;
-        hits.push({ ...r, _score: score });
+        const score = computeTitleScore(r.title, r.slug, r.rating, (r as any).popularity || 0);
+        hits.push({ ...r, _score: score, has_playback: true } as any);
     }
 
-    // TMDB LIVE MULTI-SEARCH FALLBACK (Ensures complete streaming platform catalogs & famous titles)
+    // Check if query matches a Visionary Director by name so director searches show real filmographies
+    const matchedDirectorIds = new Set<number>();
+    let matchedDirectorInfo: { id: number; name: string } | null = null;
+    if (needleNorm.length >= 4) {
+        for (const key of Object.keys(VISIONARY_DIRECTORS)) {
+            const d = VISIONARY_DIRECTORS[key];
+            const dNorm = normText(d.name);
+            if (dNorm === needleNorm || (needleNorm.length >= 6 && dNorm.includes(needleNorm))) {
+                matchedDirectorInfo = d;
+                matchedDirectorIds.add(d.id);
+                break;
+            }
+        }
+    }
+
+    // TMDB LIVE MULTI-SEARCH FALLBACK (Ensures complete streaming platform catalogs, exact match boosts & directors)
     if (needle.length >= 2) {
         try {
             const tmdbRes = await fetchTmdbWithRotation("search/multi", {
@@ -4144,38 +4295,129 @@ async function searchTitles(q: string, env: Env, limit = 30, params?: URLSearchP
             });
             if (tmdbRes && Array.isArray(tmdbRes.results)) {
                 for (const t of tmdbRes.results) {
-                    if (t.media_type !== "movie" && t.media_type !== "tv") continue;
-                    const tmdbIdNum = t.id;
-                    if (hits.some((h) => Number((h as any).tmdbId || h.id) === tmdbIdNum || h._t === (t.title || t.name || "").toLowerCase())) {
+                    if (t.media_type === "person") {
+                        const pNorm = normText(t.name || "");
+                        if (
+                            !matchedDirectorInfo &&
+                            (t.known_for_department === "Directing" || pNorm === needleNorm) &&
+                            (pNorm === needleNorm || pNorm.includes(needleNorm))
+                        ) {
+                            matchedDirectorInfo = { id: t.id, name: t.name };
+                            matchedDirectorIds.add(t.id);
+                        }
                         continue;
                     }
+                    if (t.media_type !== "movie" && t.media_type !== "tv") continue;
+                    const tmdbIdNum = t.id;
                     const titleStr = t.title || t.name;
                     if (!titleStr) continue;
                     const isTv = t.media_type === "tv";
+                    const tLower = titleStr.toLowerCase();
+                    const tNorm = normText(titleStr);
                     const yearNum = parseInt((t.release_date || t.first_air_date || "").slice(0, 4), 10) || null;
                     const slugStr = slugifyTitle(titleStr) + `-${tmdbIdNum}`;
-                    const popScore = (t.popularity ? Math.min(25, t.popularity / 10) : 0);
-                    const voteScore = (t.vote_average || 0);
-                    const isExact = titleStr.toLowerCase() === needle;
-                    const isPrefix = titleStr.toLowerCase().startsWith(needle);
-                    const baseScore = isExact ? 120 : (isPrefix ? 70 : 40);
+                    const voteScore = t.vote_average || 0;
+                    const tmdbScore = computeTitleScore(titleStr, slugStr, voteScore, t.popularity || 0);
+
+                    // Match existing hit by TMDB ID, or same normalized title + compatible year
+                    const existing = hits.find((h) => {
+                        const hTmdb = Number((h as any).tmdbId || h.id);
+                        if (hTmdb && hTmdb === tmdbIdNum) return true;
+                        const hNorm = normText(h.title || h._t || "");
+                        if (hNorm === tNorm) {
+                            if (!yearNum || !h.year) return true;
+                            return Math.abs(Number(h.year) - yearNum) <= 1;
+                        }
+                        return false;
+                    });
+
+                    if (existing) {
+                        // Upgrade local hit instead of leaving it buried at a stale shard score
+                        existing._score = Math.max(existing._score, tmdbScore);
+                        (existing as any).tmdbId = (existing as any).tmdbId || tmdbIdNum;
+                        (existing as any).tmdb_id = (existing as any).tmdb_id || tmdbIdNum;
+                        (existing as any).poster = (existing as any).poster || (t.poster_path ? `https://image.tmdb.org/t/p/w500${t.poster_path}` : null);
+                        (existing as any).backdrop = (existing as any).backdrop || (t.backdrop_path ? `https://image.tmdb.org/t/p/w1280${t.backdrop_path}` : null);
+                        (existing as any).overview = (existing as any).overview || t.overview || "";
+                        (existing as any).popularity = Math.max((existing as any).popularity || 0, t.popularity || 0);
+                        (existing as any).has_playback = true;
+                        continue;
+                    }
 
                     hits.push({
                         id: String(tmdbIdNum),
                         tmdbId: tmdbIdNum,
+                        tmdb_id: tmdbIdNum,
+                        catalogId: String(tmdbIdNum),
                         title: titleStr,
                         slug: slugStr,
                         type: isTv ? "tv" : "movie",
                         year: yearNum,
-                        rating: voteScore,
+                        rating: Math.round(voteScore * 10) / 10,
+                        popularity: t.popularity || 0,
                         poster: t.poster_path ? `https://image.tmdb.org/t/p/w500${t.poster_path}` : null,
                         backdrop: t.backdrop_path ? `https://image.tmdb.org/t/p/w1280${t.backdrop_path}` : null,
                         overview: t.overview || "",
-                        _t: titleStr.toLowerCase(),
+                        _t: tLower,
                         _s: slugStr,
-                        _score: baseScore + popScore + voteScore,
+                        _score: tmdbScore,
                         has_playback: true
                     } as any);
+                }
+            }
+
+            // Merge directed filmography when searching a director name (e.g. "david fincher", "christopher nolan")
+            if (matchedDirectorInfo) {
+                const credits = await fetchTmdbWithRotation(`person/${matchedDirectorInfo.id}/combined_credits`);
+                if (credits && Array.isArray(credits.crew)) {
+                    const directed = credits.crew
+                        .filter((c: any) =>
+                            (c.department === "Directing" || c.job === "Director") &&
+                            c.poster_path &&
+                            ((c.vote_count || 0) >= 15 || (c.popularity || 0) >= 5)
+                        )
+                        .sort((a: any, b: any) => (b.popularity || 0) - (a.popularity || 0));
+
+                    const seenDirIds = new Set<number>();
+                    let added = 0;
+                    for (const c of directed) {
+                        if (added >= 15) break;
+                        if (seenDirIds.has(c.id)) continue;
+                        seenDirIds.add(c.id);
+                        const titleStr = c.title || c.name;
+                        if (!titleStr) continue;
+                        const isTv = c.media_type === "tv";
+                        const yearNum = parseInt((c.release_date || c.first_air_date || "").slice(0, 4), 10) || null;
+                        const slugStr = slugifyTitle(titleStr) + `-${c.id}`;
+                        const dirScore = 140 + Math.min(35, (c.popularity || 0) / 8) + Math.min(20, (c.vote_average || 0) * 2);
+
+                        const existing = hits.find((h) => Number((h as any).tmdbId || h.id) === c.id);
+                        if (existing) {
+                            existing._score = Math.max(existing._score, dirScore);
+                            (existing as any).has_playback = true;
+                        } else {
+                            hits.push({
+                                id: String(c.id),
+                                tmdbId: c.id,
+                                tmdb_id: c.id,
+                                catalogId: String(c.id),
+                                title: titleStr,
+                                slug: slugStr,
+                                type: isTv ? "tv" : "movie",
+                                year: yearNum,
+                                rating: Math.round((c.vote_average || 0) * 10) / 10,
+                                popularity: c.popularity || 0,
+                                poster: `https://image.tmdb.org/t/p/w500${c.poster_path}`,
+                                backdrop: c.backdrop_path ? `https://image.tmdb.org/t/p/w1280${c.backdrop_path}` : null,
+                                overview: c.overview || "",
+                                _t: titleStr.toLowerCase(),
+                                _s: slugStr,
+                                _score: dirScore,
+                                has_playback: true
+                            } as any);
+                        }
+                        added++;
+                    }
                 }
             }
         } catch (_) {}
@@ -4245,7 +4487,10 @@ async function searchTitles(q: string, env: Env, limit = 30, params?: URLSearchP
 
 
 
-    const rawItems = finalHits.slice(offset, offset + pageSize).map(({ _t, _s, _score, ...rest }) => rest);
+    const rawItems = finalHits.slice(offset, offset + pageSize).map(({ _t, _s, _score, ...rest }) => ({
+        ...rest,
+        has_playback: true,
+    }));
 
     const items = await enrichListItems(rawItems, env);
 
@@ -4704,9 +4949,55 @@ export default {
 
 
             if (normPath === "/collections" || normPath === "/collections-catalog") {
+                try {
+                    const obj = await env.CATALOG.get(R2_PREFIX + "collections.json");
+                    const parsed = obj ? await obj.json() as any : { items: [] };
+                    const items: any[] = Array.isArray(parsed) ? [...parsed] : (Array.isArray(parsed?.items) ? [...parsed.items] : []);
+                    const existingSlugs = new Set(items.map((c: any) => String(c.slug || "").toLowerCase()));
 
-                return streamWrappedR2("collections.json", env);
+                    if (!existingSlugs.has("plot-twist-masterpieces")) {
+                        items.unshift({
+                            id: "plot-twist-masterpieces",
+                            slug: "plot-twist-masterpieces",
+                            name: "Plot Twist & Mind-Bending Masterpieces",
+                            type: "curated",
+                            kind: "curated",
+                            poster: "https://image.tmdb.org/t/p/w500/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg",
+                            backdrop: "https://image.tmdb.org/t/p/w1280/c6OLXfKAk5BKeR6broC8pYiCquX.jpg",
+                            cover_image: "https://image.tmdb.org/t/p/w1280/c6OLXfKAk5BKeR6broC8pYiCquX.jpg",
+                            overview: "Iconic psychological thrillers, mind-bending films, twist-heavy series, and anime landmarks.",
+                            description: "Iconic psychological thrillers, mind-bending films, twist-heavy series, and anime landmarks.",
+                            title_count: PLOT_TWIST_MASTERPIECES.length,
+                            count: PLOT_TWIST_MASTERPIECES.length,
+                            badge: "MIND-BENDING"
+                        });
+                        existingSlugs.add("plot-twist-masterpieces");
+                    }
 
+                    for (const key of Object.keys(VISIONARY_DIRECTORS)) {
+                        if (!key.startsWith("director-") || existingSlugs.has(key)) continue;
+                        const d = VISIONARY_DIRECTORS[key];
+                        items.push({
+                            id: key,
+                            slug: key,
+                            name: `${d.name} Filmography`,
+                            type: "director",
+                            kind: "director",
+                            poster: d.avatar,
+                            backdrop: d.backdrop,
+                            cover_image: d.backdrop,
+                            overview: d.description,
+                            description: d.description,
+                            title_count: 15,
+                            count: 15,
+                            badge: "DIRECTOR"
+                        });
+                        existingSlugs.add(key);
+                    }
+                    return jsonResponse({ items });
+                } catch (_) {
+                    return streamWrappedR2("collections.json", env);
+                }
             }
 
 
@@ -5151,7 +5442,7 @@ export default {
 
                 if (!obj && (lowerName === "latest.yml" || lowerName === "latest-win.yml")) {
 
-                    const latestYml = `version: ${CURRENT_APP_RELEASE.version}\nfiles:\n  - url: ShadowStream-Setup-x64.exe\n    sha512: 4qp5Qj0dYyIGjoqid9/Cl/QvsnDyYFSex3m4UZHzCzXN4RUIk/PD4fI9/BEjqmD/T4/O2eoBzoTC+9hZ5pw8qQ==\n    size: 82097819\npath: ShadowStream-Setup-x64.exe\nsha512: 4qp5Qj0dYyIGjoqid9/Cl/QvsnDyYFSex3m4UZHzCzXN4RUIk/PD4fI9/BEjqmD/T4/O2eoBzoTC+9hZ5pw8qQ==\nreleaseDate: '2026-12-16T16:58:45.572Z'\n`;
+                    const latestYml = `version: ${CURRENT_APP_RELEASE.version}\nfiles:\n  - url: ShadowStream-Setup-x64.exe\n    sha512: wjZmsUaYJ2FkMqrm0qV5V9aFlR2EJMmp+X3pwPDm2gGoRze64v1XYK/xuSsnZB2slt/orZNodrBmEiBQtVZmCQ==\n    size: 82097819\npath: ShadowStream-Setup-x64.exe\nsha512: wjZmsUaYJ2FkMqrm0qV5V9aFlR2EJMmp+X3pwPDm2gGoRze64v1XYK/xuSsnZB2slt/orZNodrBmEiBQtVZmCQ==\nreleaseDate: '2026-12-19T15:39:43.405Z'\n`;
 
                     return new Response(latestYml, {
 
@@ -6060,7 +6351,7 @@ export default {
 
                     const searchTitle = titleParam || slugParam.replace(/-(\d{4,9})$/, '').replace(/-/g, ' ');
 
-                    const animeDubs = await resolveAnimeSalt(searchTitle, parseInt(season, 10), parseInt(episode, 10));
+                    const animeDubs = await resolveAnimeSalt(searchTitle, parseInt(season, 10), parseInt(episode, 10), !isTv);
 
                     if (Array.isArray(animeDubs) && animeDubs.length > 0) {
 
@@ -6175,90 +6466,112 @@ export default {
                     const islamicStreams = getIslamicStreams(curatedIslamicObj, parsedS, parsedE);
                     streams.push(...islamicStreams);
                 } else if (tmdbId && tmdbId !== "null") {
-                    // 2. VidStuck - Sub-200ms Ultra Fast Universal HTML5 Streaming (Primary donkey.to backup)
+                    // 1. VidNest Clean HD (0-popup verified default)
                     streams.push({
-                        label: "⚡ VidStuck Ultra Fast (HD)",
+                        label: "⚡ VidNest Clean HD (Ad-Free)",
+                        provider: "vidnest",
+                        url: isTv ? `https://vidnest.fun/tv/${tmdbId}/${season}/${episode}` : `https://vidnest.fun/movie/${tmdbId}`,
+                        format: "embed",
+                        quality: "1080p",
+                        language: "en",
+                        languageName: "English"
+                    });
+
+                    // 2. VidSrc Multi HD (0-popup verified backup)
+                    streams.push({
+                        label: "⚡ VidSrc Multi HD (Clean)",
+                        provider: "vidsrc_wtf",
+                        url: isTv ? `https://vidsrc.wtf/api/1/tv/?id=${tmdbId}&s=${season}&e=${episode}` : `https://vidsrc.wtf/api/1/movie/?id=${tmdbId}`,
+                        format: "embed",
+                        quality: "1080p",
+                        language: "en",
+                        languageName: "English"
+                    });
+
+                    // 3. VidFast Ultra HD (0-popup verified backup)
+                    streams.push({
+                        label: "⚡ VidFast Ultra HD (Clean)",
+                        provider: "vidfast",
+                        url: isTv ? `https://vidfast.pro/tv/${tmdbId}/${season}/${episode}` : `https://vidfast.pro/movie/${tmdbId}`,
+                        format: "embed",
+                        quality: "1080p",
+                        language: "en",
+                        languageName: "English"
+                    });
+
+                    // 4. Anime Sub/Dub or standard Vidlink HD
+                    if (isAnime) {
+                        streams.push({
+                            label: "🇯🇵 Vidlink (Japanese Original Sub)",
+                            provider: "vidlink_sub",
+                            url: `https://vidlink.pro/${tvVidLink}`,
+                            format: "embed",
+                            quality: "1080p",
+                            language: "ja",
+                            languageName: "Japanese",
+                            isSub: true,
+                            isDub: false,
+                            flag: "🇯🇵"
+                        });
+                        streams.push({
+                            label: "🇺🇸 Vidlink (English Dub)",
+                            provider: "vidlink_dub",
+                            url: `https://vidlink.pro/${tvVidLink}?fallback=true`,
+                            format: "embed",
+                            quality: "1080p",
+                            language: "en",
+                            languageName: "English",
+                            isDub: true,
+                            isSub: false,
+                            flag: "🇺🇸"
+                        });
+                    } else {
+                        streams.push({
+                            label: "⚡ Vidlink HD",
+                            provider: "vidlink",
+                            url: `https://vidlink.pro/${tvVidLink}`,
+                            format: "embed",
+                            quality: "1080p",
+                            language: "en",
+                            languageName: "English"
+                        });
+                    }
+
+                    // 5. Requested non-English dub via VidStuck multi-audio
+                    const reqDubLang = (langParam || "").toLowerCase().trim();
+                    if (reqDubLang && reqDubLang !== "en" && reqDubLang !== "auto") {
+                        const alreadyHasDub = streams.some(s => s.isDub && s.language === reqDubLang);
+                        if (!alreadyHasDub) {
+                            streams.push({
+                                label: `🎙️ ${reqDubLang.toUpperCase()} Dub (Multi-Audio Server)`,
+                                provider: `vidstuck_${reqDubLang}`,
+                                url: isTv
+                                    ? `https://vidstuck.cc/embed/tv/${tmdbId}/${season}/${episode}?loading=2&color=FFA500&dubLang=${reqDubLang}&dubType=1`
+                                    : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500&dubLang=${reqDubLang}&dubType=1`,
+                                format: "embed",
+                                quality: "1080p",
+                                language: reqDubLang,
+                                languageName: `${reqDubLang.toUpperCase()} Dub`,
+                                isDub: true,
+                                flag: "🎙️"
+                            });
+                        }
+                    }
+
+                    // 6. VidStuck (Dub / Backup — may show ads)
+                    streams.push({
+                        label: "⚠️ VidStuck (Dub / Backup — may show ads)",
                         provider: "vidstuck",
-                        url: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${season}/${episode}?loading=2` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
+                        url: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${season}/${episode}?loading=2&color=FFA500` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
                         format: "embed",
                         quality: "1080p",
                         language: "en",
                         languageName: "English"
                     });
 
-                    // 2. NontonGo HD (Explicit ALLOWALL / frame-ancestors * Multi-Server)
+                    // 7. 2Embed Multi-Server (Backup)
                     streams.push({
-                        label: "⚡ NontonGo HD",
-                        provider: "nontongo",
-                        url: isTv ? `https://www.NontonGo.win/embed/tv/${tmdbId}/${season}/${episode}` : `https://www.NontonGo.win/embed/movie/${tmdbId}`,
-                        format: "embed",
-                        quality: "1080p",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    // 2. VidSrc HD Server
-                    streams.push({
-                        label: "⚡ VidSrc HD",
-                        provider: "vidsrc",
-                        url: isTv ? `https://vidsrc.to/embed/tv/${tmdbId}/${season}/${episode}` : `https://vidsrc.to/embed/movie/${tmdbId}`,
-                        format: "embed",
-                        quality: "1080p",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    
-
-                    // 4. 2Embed Multi-Server
-                    streams.push({
-                        label: "⚡ 2Embed Multi-Server",
-                        provider: "2embed",
-                        url: isTv ? `https://www.2embed.cc/embed/tmdb/tv?id=${tmdbId}&s=${season}&e=${episode}` : `https://www.2embed.cc/embed/tmdb/movie?id=${tmdbId}`,
-                        format: "embed",
-                        quality: "HD",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    
-
-                    // 5. VidSrc RIP Fast
-                    streams.push({
-                        label: "⚡ VidSrc RIP (Fast)",
-                        provider: "vidsrc_rip",
-                        url: isTv ? `https://vidsrc.rip/embed/tv/${tmdbId}/${season}/${episode}` : `https://vidsrc.rip/embed/movie/${tmdbId}`,
-                        format: "embed",
-                        quality: "1080p",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    // 6. VidSrc HD Server
-                    streams.push({
-                        label: "⚡ VidSrc HD",
-                        provider: "vidsrc",
-                        url: `https://vidsrc.to/embed/${tvVidSrc}`,
-                        format: "embed",
-                        quality: "1080p",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    // 8. Vidlink Pro (Ad-Free HD Server)
-                    streams.push({
-                        label: "⚡ Vidlink (Ad-Free 1080p HD)",
-                        provider: "vidlink",
-                        url: `https://vidlink.pro/${tvVidLink}`,
-                        format: "embed",
-                        quality: "1080p",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    // 9. 2Embed Multi-Server
-                    streams.push({
-                        label: "⚡ 2Embed Multi-Server",
+                        label: "⚠️ 2Embed Multi-Server (may show ads)",
                         provider: "2embed",
                         url: `https://www.2embed.cc/embed/tmdb/${tv2Embed}`,
                         format: "embed",
@@ -6271,23 +6584,19 @@ export default {
                 // 3. IMDb-based providers (Working for international titles with IMDb IDs)
                 if (imdbId && imdbId !== "null") {
                     streams.push({
-                        label: "⚡ VidStuck (IMDb Server)",
-                        provider: "vidstuck_imdb",
-                        url: isTv ? `https://vidstuck.cc/embed/tv/${imdbId}/${season}/${episode}?loading=2` : `https://vidstuck.cc/embed/movie/${imdbId}?loading=2`,
+                        label: "⚡ VidSrc (IMDb Server)",
+                        provider: "vidsrc_imdb",
+                        url: isTv ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${season}&episode=${episode}` : `https://vidsrc.me/embed/movie?imdb=${imdbId}`,
                         format: "embed",
                         quality: "1080p",
                         language: "en",
                         languageName: "English"
                     });
 
-                    // vidsrc.buzz was dropped here: it is a hostile host and the catalog
-                    // still carries rows for it.
-// vidy_imdb resolve stream removed (banned)
-
                     streams.push({
-                        label: "⚡ VidSrc (IMDb Server)",
-                        provider: "vidsrc_imdb",
-                        url: isTv ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${season}&episode=${episode}` : `https://vidsrc.me/embed/movie?imdb=${imdbId}`,
+                        label: "⚠️ VidStuck (IMDb Dub / Backup)",
+                        provider: "vidstuck_imdb",
+                        url: isTv ? `https://vidstuck.cc/embed/tv/${imdbId}/${season}/${episode}?loading=2` : `https://vidstuck.cc/embed/movie/${imdbId}?loading=2`,
                         format: "embed",
                         quality: "1080p",
                         language: "en",

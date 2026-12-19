@@ -67,8 +67,8 @@ PACKAGE = "com.streamapp.app"
 APP_NAME = "ShadowStream"
 MIN_SDK = 24
 TARGET_SDK = 34
-VERSION_CODE = 289
-VERSION_NAME = "2.4.49"
+VERSION_CODE = 290
+VERSION_NAME = "2.4.50"
 APP_URL = "https://ssmoviestvs.site"
 ADMOB_APP_ID = "ca-app-pub-6153181915558699~3081162043"
 ADMOB_BANNER_UNIT_ID = "ca-app-pub-6153181915558699/4134243478"
@@ -219,7 +219,11 @@ public class MainActivity extends Activity {{
         "googletagmanager.com", "google-analytics.com", "static.cloudflareinsights.com",
         "cloud.umami.is", "umami.is", "soycdn.lol", "adplox.com",
         // Lotame ad iframe + tracking pixel, loaded by nontongo and vidsrc.
-        "crwdcntrl.net", "lotame.com"
+        "crwdcntrl.net", "lotame.com",
+        // v2.4.50: rotating ad/redirect hosts observed live on vidstuck.cc.
+        "turgitedioxan.shop", "mangatrafficpro.pics", "playstake.io",
+        "vinnyvower.cfd", "profnaivelyepulo.cfd", "backhoemoya.cfd",
+        "dogfootpalmo.cfd", "livejasmin.com"
     }};
 
     private static final String[] AD_PATTERNS = new String[] {{
@@ -261,7 +265,8 @@ public class MainActivity extends Activity {{
         // load: t2f.<random>.cfd / zfz7hwz.<random>.cfd (the ad script),
         // meatusbyway.cfd (popunder beacon), nifty.<random>.qpon (click
         // tracker). A domain list can never keep up, but the TLD does not move.
-        if (host.endsWith(".cfd") || host.endsWith(".qpon")) {{
+        if (host.endsWith(".cfd") || host.endsWith(".qpon") || host.endsWith(".cyou") ||
+            host.endsWith(".shop") || host.endsWith(".pics")) {{
             return true;
         }}
         for (String adDomain : AD_DOMAINS) {{

@@ -337,8 +337,7 @@ export default function ShadowStreamPlayer({
         const isDubMirror = currentMirror && (
             currentMirror.isDub ||
             currentMirror.provider?.includes('animesalt') ||
-            (cleanLang === 'hi' && currentMirror.provider === 'vidstuck') ||
-            (['es', 'fr', 'de', 'it', 'pt', 'ru'].includes(cleanLang) && currentMirror.provider === 'vidstuck')
+            (currentMirror.url && currentMirror.url.includes('dubLang='))
         );
 
         const langLabel = LANGUAGE_NAMES[cleanLang] || cleanLang.toUpperCase();
@@ -833,15 +832,19 @@ export default function ShadowStreamPlayer({
 
     const subMirrorIdx = useMemo(() => {
         return (mirrorList || []).findIndex(m => {
-            const l = (m.label || m.provider || '').toLowerCase();
-            return l.includes('sub') && !l.includes('dub');
+            const p = String(m.provider || '').toLowerCase();
+            const l = String(m.label || '').toLowerCase();
+            if (p.includes('vidstuck') || p.includes('2embed')) return false;
+            return p === 'vidlink_sub' || p === 'animesalt_ja' || (m.isSub && !m.isDub) || (l.includes('japanese') && l.includes('sub'));
         });
     }, [mirrorList]);
 
     const dubMirrorIdx = useMemo(() => {
         return (mirrorList || []).findIndex(m => {
-            const l = (m.label || m.provider || '').toLowerCase();
-            return l.includes('dub');
+            const p = String(m.provider || '').toLowerCase();
+            const l = String(m.label || '').toLowerCase();
+            if (p === 'vidstuck' || p === 'vidstuck_imdb' || p.includes('2embed')) return false;
+            return p === 'vidlink_dub' || p === 'animesalt_en' || (m.isDub && (m.language === 'en' || l.includes('english')));
         });
     }, [mirrorList]);
 
@@ -894,32 +897,32 @@ export default function ShadowStreamPlayer({
             if (isDirect && availableAudioTracks.length > 0) {
                 selectAudioTrack(0);
             }
-            // Switch back to the English master track.
-            //
-            // VidStuck, not Videasy. player.videasy.to is out of rotation: it
-            // refuses sandboxed embeds, it answers HTTP 200 with its own
-            // "We couldn't find that" page for titles it does not host, and it
-            // fires popunder/hostile-redirect trackers that embed our own
-            // domain in the payload. VidStuck plays the title, exposes native
-            // dubbed audio, and ships its own in-player server switcher.
-            const masterUrl = isTvTitle
-                ? `https://vidstuck.cc/embed/tv/${effectiveId}/${season || 1}/${episode || 1}?loading=2&color=FFA500`
-                : `https://vidstuck.cc/embed/movie/${effectiveId}?loading=2&color=FFA500`;
-            const masterMirror = {
-                label: 'VidStuck Ultra Fast (HD)',
-                provider: 'vidstuck',
-                url: masterUrl,
-                format: 'embed',
-                quality: '1080p',
-                language: 'en',
-                languageName: 'English (Original Master)',
-                isDub: false,
-            };
-            if (onSelectMirror) {
+            // Prefer the first clean non-dub mirror (VidNest / VidSrc Multi / VidFast) over vidstuck.cc
+            const cleanPreferred = ['vidnest', 'vidsrc_wtf', 'vidfast', 'vidlink'];
+            let cleanIdx = (mirrorList || []).findIndex(m => cleanPreferred.includes(String(m.provider || '').toLowerCase()));
+            if (cleanIdx === -1) {
+                cleanIdx = (mirrorList || []).findIndex(m => !m.isDub && !String(m.provider || '').toLowerCase().includes('vidstuck') && !String(m.url || '').includes('dubLang='));
+            }
+            if (cleanIdx !== -1 && onSelectMirror) {
+                onSelectMirror(mirrorList[cleanIdx], cleanIdx);
+            } else if (effectiveId && onSelectMirror) {
+                const masterUrl = isTvTitle
+                    ? `https://vidnest.fun/tv/${effectiveId}/${season || 1}/${episode || 1}`
+                    : `https://vidnest.fun/movie/${effectiveId}`;
+                const masterMirror = {
+                    label: 'VidNest Clean HD (Ad-Free)',
+                    provider: 'vidnest',
+                    url: masterUrl,
+                    format: 'embed',
+                    quality: '1080p',
+                    language: 'en',
+                    languageName: 'English (Original Master)',
+                    isDub: false,
+                };
                 onSelectMirror(masterMirror, 0);
             }
             setSelectedSubtitle('off');
-            setDubToast('🎙️ Audio: English (Original Master)');
+            setDubToast('🎙️ Audio: Original (Clean Server)');
             setTimeout(() => setDubToast(null), 3000);
             setShowDubMenu(false);
             return;
@@ -987,22 +990,14 @@ export default function ShadowStreamPlayer({
             }
         }
 
-        // 4. Universal Dub & Subtitle pairing (VidStuck HTML5 + OpenSubtitles sync)
-        //
-        // For embed sources we swap the whole provider URL to the same title on
-        // VidStuck with its native dubbed-audio parameters. VidStuck accepts
-        // `dubLang=<iso>&dubType=1` on the embed URL and plays that dubbed
-        // audio track - confirmed live (it rewrites its own URL to exactly this
-        // shape, e.g. `?loading=2&dubLang=ar&dubType=1`, and the dubbed track
-        // plays). Without this the dub menu only ever set a subtitle flag and
-        // the audio never actually changed.
+        // 4. Universal Dub & Subtitle pairing (VidStuck HTML5 multi-audio + OpenSubtitles sync)
         if (!isDirect && effectiveId && onSelectMirror) {
             const dubUrl = isTvTitle
                 ? `https://vidstuck.cc/embed/tv/${effectiveId}/${season || 1}/${episode || 1}?loading=2&color=FFA500&dubLang=${cleanCode}&dubType=1`
                 : `https://vidstuck.cc/embed/movie/${effectiveId}?loading=2&color=FFA500&dubLang=${cleanCode}&dubType=1`;
             const dubMirror = {
-                label: `🎙️ ${langLabel} Dub`,
-                provider: 'vidstuck',
+                label: `🎙️ ${langLabel} Dub (Multi-Audio Server)`,
+                provider: `vidstuck_${cleanCode}`,
                 url: dubUrl,
                 format: 'embed',
                 quality: '1080p',
@@ -1012,7 +1007,7 @@ export default function ShadowStreamPlayer({
             };
             onSelectMirror(dubMirror, activeMirrorIdx);
             setSelectedSubtitle(cleanCode);
-            setDubToast(`🎙️ Audio: ${langLabel} Dub`);
+            setDubToast(`🎙️ Audio: ${langLabel} Dub (Multi-Audio Server)`);
             setTimeout(() => setDubToast(null), 3500);
             setShowDubMenu(false);
             return;
@@ -1815,11 +1810,11 @@ export default function ShadowStreamPlayer({
                                 referrerPolicy="origin"
                                 // Smart Dynamic Sandbox Matrix:
                                 // Apply strict HTML5 iframe sandbox (omitting allow-popups and allow-top-navigation)
-                                // whenever AdShield is ON and the provider supports sandboxed playback
-                                // (VidLink, VidSrc, NontonGo, Archive.org, EmbedSu, etc.), physically blocking
-                                // 100% of 3rd-party popups and redirects in Web browsers.
-                                // Only vidstuck.cc and 2embed.cc actively check document.domain and reject sandbox.
-                                {...(noAdsEnabled && !/vidstuck\.cc|2embed\.cc/i.test(streamUrl || '')
+                                // whenever AdShield is ON and the provider supports sandboxed playback.
+                                // Providers that actively block sandboxed iframes (vidnest.fun, vidsrc.wtf,
+                                // vidfast.pro, vidlink.pro, vidstuck.cc, 2embed.cc, abyssplayer.com) must
+                                // run unsandboxed to play; default rotation prefers clean 0-popup providers.
+                                {...(noAdsEnabled && !/vidnest\.fun|vidsrc\.wtf|vidfast\.pro|vidlink\.pro|vidstuck\.cc|2embed\.cc|abyssplayer\.com/i.test(streamUrl || '')
                                     ? { sandbox: 'allow-scripts allow-same-origin allow-forms allow-presentation' }
                                     : {})}
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
@@ -2654,9 +2649,11 @@ export default function ShadowStreamPlayer({
                 >
                     <View style={styles.adShieldHelperLeft}>
                         <Text style={styles.adShieldHelperText}>
-                            {noAdsEnabled
-                                ? "🛡️ AdShield Active — Popups, popunders & ad redirects guarded."
-                                : "⚠️ AdShield OFF — Third-party links and popups allowed."}
+                            {!noAdsEnabled
+                                ? "⚠️ AdShield OFF — Third-party links and popups allowed."
+                                : (/vidstuck\.cc|2embed\.cc/i.test(streamUrl || '')
+                                    ? "⚠️ Backup/Dub Server — may show external popups; switch to VidNest/VidSrc Multi/VidFast for 0-popup playback."
+                                    : "🛡️ AdShield Active — Clean server selected; popups & ad redirects guarded.")}
                         </Text>
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
