@@ -129,9 +129,9 @@ export const KNOWN_TITLE_MAP: Record<string, { tmdbId?: number | string; imdbId?
 
 const CURRENT_APP_RELEASE = {
 
-    version: "2.4.51",
+    version: "2.4.52",
 
-    versionCode: 291,
+    versionCode: 292,
 
     minVersion: "1.0.0",
 
@@ -145,7 +145,7 @@ const CURRENT_APP_RELEASE = {
 
     iosUrl: "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
 
-    releaseNotes: "v2.4.51: Restored original video players and provider rotation, while keeping enhanced cross-platform AdShield blocklists, fixed search/director ranking, Plot Twist Masterpieces collection, and anime movie dub lookup.",
+    releaseNotes: "v2.4.52: Fixed incomplete TV series episodes (live multi-season TMDB sync, e.g. Dar-e-Nijaat 43 episodes), fixed Audio & Dubs menu on Android/mobile apps, and allowed AnimeSalt dub player frames on Windows Desktop.",
 
 };
 
@@ -3641,49 +3641,91 @@ async function fetchRawTitleSeasons(found: any, env: Env): Promise<any[]> {
                     : [];
 
                 if (seasons.length > 0) {
-                    const isOngoing = found.status === "ongoing" || found.status === "returning series" || ((found.year || 0) >= 2025 && found.status !== "ended");
-                    if (isOngoing && found.tmdbId) {
+                    const slugYearMatch = typeof found.slug === "string" ? found.slug.match(/-(\d{4})$/) : null;
+                    const inferredYear = found.year || (slugYearMatch ? Number(slugYearMatch[1]) : 0);
+                    if (!found.year && inferredYear) found.year = inferredYear;
+
+                    const rawStatus = String(found.status || "").toLowerCase().trim();
+                    const shouldCheckLiveTmdb = Boolean(found.tmdbId) && rawStatus !== "ended" && rawStatus !== "canceled";
+                    if (shouldCheckLiveTmdb) {
+                        const cacheKey = `tmdb_seasons_merge:${found.tmdbId}`;
+                        const cached = timedSmallCache.get(cacheKey);
+                        if (cached && cached.expiresAt > Date.now() && Array.isArray(cached.value) && cached.value.length > 0) {
+                            return cached.value as any[];
+                        }
                         try {
                             const tvData = await fetchTmdbWithRotation(`tv/${found.tmdbId}`);
-                            if (tvData && Array.isArray(tvData.seasons)) {
-                                const regularLive = tvData.seasons.filter((s: any) => s.season_number > 0);
-                                const latestLive = regularLive[regularLive.length - 1];
-                                if (latestLive) {
-                                    const sn = latestLive.season_number;
-                                    const existingSeasonIdx = seasons.findIndex((s: any) => Number(s.season_number) === Number(sn));
-                                    const existingEpsCount = existingSeasonIdx >= 0 && Array.isArray((seasons[existingSeasonIdx] as any).episodes)
-                                        ? (seasons[existingSeasonIdx] as any).episodes.length
-                                        : 0;
-                                    if (existingSeasonIdx < 0 || (latestLive.episode_count || 0) > existingEpsCount) {
-                                        const sData = await fetchTmdbWithRotation(`tv/${found.tmdbId}/season/${sn}`);
-                                        if (sData && Array.isArray(sData.episodes) && sData.episodes.length > existingEpsCount) {
-                                            const mergedSeason = {
-                                                id: latestLive.id || (Number(found.tmdbId) * 1000 + sn),
-                                                season_number: sn,
-                                                name: latestLive.name || `Season ${sn}`,
-                                                overview: latestLive.overview || "",
-                                                poster: latestLive.poster_path ? `https://image.tmdb.org/t/p/w500${latestLive.poster_path}` : null,
-                                                air_date: latestLive.air_date,
-                                                episode_count: sData.episodes.length,
-                                                episodes: sData.episodes.map((e: any) => ({
-                                                    id: e.id,
-                                                    episode_number: e.episode_number,
-                                                    name: e.name || `Episode ${e.episode_number}`,
-                                                    overview: e.overview || "",
-                                                    thumbnail: e.still_path ? `https://image.tmdb.org/t/p/w500${e.still_path}` : null,
-                                                    air_date: e.air_date,
-                                                    runtime: e.runtime,
-                                                })),
-                                            };
-                                            if (existingSeasonIdx >= 0) {
-                                                seasons[existingSeasonIdx] = mergedSeason;
-                                            } else {
-                                                seasons.push(mergedSeason);
+                            if (tvData) {
+                                if (tvData.status && !found.status) {
+                                    found.status = String(tvData.status).toLowerCase();
+                                }
+                                if (Array.isArray(tvData.seasons)) {
+                                    const regularLive = tvData.seasons.filter((s: any) => s && s.season_number > 0);
+                                    for (const liveSeason of regularLive) {
+                                        const sn = liveSeason.season_number;
+                                        const existingSeasonIdx = seasons.findIndex((s: any) => Number(s.season_number) === Number(sn));
+                                        const existingSeason: any = existingSeasonIdx >= 0 ? seasons[existingSeasonIdx] : null;
+                                        const existingEps: any[] = existingSeason && Array.isArray(existingSeason.episodes) ? existingSeason.episodes : [];
+                                        const existingEpsCount = existingEps.length;
+                                        const needsEnrich =
+                                            existingSeasonIdx < 0 ||
+                                            (liveSeason.episode_count || 0) > existingEpsCount ||
+                                            existingEps.some((ep: any) => !ep.thumbnail && !ep.runtime);
+                                        if (needsEnrich) {
+                                            const sData = await fetchTmdbWithRotation(`tv/${found.tmdbId}/season/${sn}`);
+                                            if (sData && Array.isArray(sData.episodes) && sData.episodes.length >= existingEpsCount && sData.episodes.length > 0) {
+                                                const existingByEpNum = new Map<number, any>();
+                                                for (const ep of existingEps) {
+                                                    if (ep && ep.episode_number != null) {
+                                                        existingByEpNum.set(Number(ep.episode_number), ep);
+                                                    }
+                                                }
+                                                const mergedEps = sData.episodes.map((e: any) => {
+                                                    const prev = existingByEpNum.get(Number(e.episode_number));
+                                                    const tmdbThumb = e.still_path ? `https://image.tmdb.org/t/p/w500${e.still_path}` : null;
+                                                    return {
+                                                        id: e.id || (prev ? prev.id : undefined),
+                                                        episode_number: e.episode_number,
+                                                        name: (prev && prev.name && !/^Episode \d+$/i.test(String(prev.name).trim()) && (!e.name || /^Episode \d+$/i.test(String(e.name).trim())))
+                                                            ? prev.name
+                                                            : (e.name || (prev ? prev.name : `Episode ${e.episode_number}`)),
+                                                        overview: e.overview || (prev ? prev.overview : "") || "",
+                                                        thumbnail: tmdbThumb || (prev ? prev.thumbnail : null) || null,
+                                                        air_date: e.air_date || (prev ? prev.air_date : null) || null,
+                                                        runtime: e.runtime || (prev ? prev.runtime : null) || null,
+                                                    };
+                                                }).sort((a: any, b: any) => Number(a.episode_number) - Number(b.episode_number));
+
+                                                const mergedSeason = {
+                                                    id: (existingSeason && existingSeason.id) || liveSeason.id || (Number(found.tmdbId) * 1000 + sn),
+                                                    season_number: sn,
+                                                    name: liveSeason.name || (existingSeason && existingSeason.name) || `Season ${sn}`,
+                                                    overview: liveSeason.overview || (existingSeason && existingSeason.overview) || "",
+                                                    poster: liveSeason.poster_path
+                                                        ? `https://image.tmdb.org/t/p/w500${liveSeason.poster_path}`
+                                                        : ((existingSeason && existingSeason.poster) || null),
+                                                    air_date: liveSeason.air_date || (existingSeason && existingSeason.air_date) || null,
+                                                    episode_count: mergedEps.length,
+                                                    episodes: mergedEps,
+                                                };
+                                                if (existingSeasonIdx >= 0) {
+                                                    seasons[existingSeasonIdx] = mergedSeason;
+                                                } else {
+                                                    seasons.push(mergedSeason);
+                                                }
                                             }
                                         }
                                     }
+                                    seasons.sort((a: any, b: any) => {
+                                        const sa = Number(a.season_number);
+                                        const sb = Number(b.season_number);
+                                        if (sa === 0 && sb !== 0) return 1;
+                                        if (sb === 0 && sa !== 0) return -1;
+                                        return sa - sb;
+                                    });
                                 }
                             }
+                            timedSmallCache.set(cacheKey, { value: seasons, expiresAt: Date.now() + 2 * 60 * 60 * 1000 });
                         } catch {
                             // keep static shard seasons if live check fails
                         }
@@ -5475,7 +5517,7 @@ export default {
 
                 if (!obj && (lowerName === "latest.yml" || lowerName === "latest-win.yml")) {
 
-                    const latestYml = `version: ${CURRENT_APP_RELEASE.version}\nfiles:\n  - url: ShadowStream-Setup-x64.exe\n    sha512: U2KZn6hpXvGQvU3hjGTgKcfEtkGB3Jas7IAD1QgAg9zOwJK16h8sPoA8kyIT9IKsoeQNtyCMl9OliORvO8CfqA==\n    size: 82097871\npath: ShadowStream-Setup-x64.exe\nsha512: U2KZn6hpXvGQvU3hjGTgKcfEtkGB3Jas7IAD1QgAg9zOwJK16h8sPoA8kyIT9IKsoeQNtyCMl9OliORvO8CfqA==\nreleaseDate: '2026-12-22T08:51:57.743Z'\n`;
+                    const latestYml = `version: ${CURRENT_APP_RELEASE.version}\nfiles:\n  - url: ShadowStream-Setup-x64.exe\n    sha512: 7y4k9MV6Iv5MLfTV+hkZZOuJU+NUEh+WK6kE1t7ujC9cKBPymoKoYvz+1A5Q/p05dtnwGgGqQWXI8M29+O1TvA==\n    size: 82097896\npath: ShadowStream-Setup-x64.exe\nsha512: 7y4k9MV6Iv5MLfTV+hkZZOuJU+NUEh+WK6kE1t7ujC9cKBPymoKoYvz+1A5Q/p05dtnwGgGqQWXI8M29+O1TvA==\nreleaseDate: '2026-12-22T12:26:44.313Z'\n`;
 
                     return new Response(latestYml, {
 

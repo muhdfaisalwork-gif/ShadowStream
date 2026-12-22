@@ -196,6 +196,75 @@ async function fetchJson(url) {
         console.log(`  [PASS] UI switched back to VidStuck Ultra Fast: ${backSrc}`);
 
         await ctx.close();
+
+        // 3. Mobile / Android compact viewport (412x915, isCompactTopBar = true)
+        const mobCtx = await browser.newContext({
+            serviceWorkers: isLocal ? 'block' : 'allow',
+            viewport: { width: 412, height: 915 },
+            userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36',
+        });
+        const mobPage = await mobCtx.newPage();
+        await mobPage.addInitScript(() => {
+            try { localStorage.setItem('no_ads_mode', 'true'); } catch (_) {}
+        });
+        if (isLocal) {
+            await mobPage.route('**/api/v1/**', async route => {
+                const u = route.request().url();
+                if (u.includes('/title/gone-girl-2014') && !u.includes('/availability') && !u.includes('/audio-languages')) {
+                    await route.fulfill({
+                        status: 200, contentType: 'application/json',
+                        body: JSON.stringify({ id: '210577', tmdbId: 210577, slug: 'gone-girl-2014', title: 'Gone Girl', type: 'movie', year: 2014, availability: [] }),
+                    });
+                    return;
+                }
+                if (u.includes('/availability')) {
+                    await route.fulfill({
+                        status: 200, contentType: 'application/json',
+                        body: JSON.stringify({
+                            availability: [
+                                { source: 'vidstuck', sourceName: 'VidStuck Ultra Fast', kind: 'embed', url: 'https://vidstuck.cc/embed/movie/210577?loading=2&color=FFA500' },
+                                { source: 'vidlink', sourceName: 'Vidlink (Ad-Free HD)', kind: 'embed', url: 'https://vidlink.pro/movie/210577' },
+                            ],
+                        }),
+                    });
+                    return;
+                }
+                if (u.includes('/stream/resolve')) {
+                    await route.fulfill({
+                        status: 200, contentType: 'application/json',
+                        body: JSON.stringify({
+                            status: 'success',
+                            streams: [
+                                { label: '⚡ VidStuck Ultra Fast (HD)', provider: 'vidstuck', url: 'https://vidstuck.cc/embed/movie/210577?loading=2&color=FFA500', format: 'embed', quality: '1080p', language: 'en' },
+                                { label: '⚡ Vidlink (Ad-Free 1080p HD)', provider: 'vidlink', url: 'https://vidlink.pro/movie/210577', format: 'embed', quality: '1080p', language: 'en' },
+                            ],
+                            availableLanguages: [{ code: 'en', name: 'English', dub: true, sub: true }, { code: 'hi', name: 'Hindi', dub: true, sub: true }],
+                        }),
+                    });
+                    return;
+                }
+                await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [], languages: [], subtitles: [] }) });
+            });
+        }
+        await mobPage.goto(`${baseUrl}/play/gone-girl-2014`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await mobPage.waitForSelector('iframe[title="ShadowStream Built-in Player"]', { timeout: 20000 });
+        await mobPage.waitForTimeout(1500);
+        // Tap compact "⋯ More" -> "🌐 Audio & Dubs" -> verify dub picker is actually visible!
+        await mobPage.getByText(/⋯\s*More/i).first().click({ timeout: 10000 });
+        await mobPage.waitForTimeout(400);
+        await mobPage.getByText(/🌐\s*Audio & Dubs/i).first().click({ timeout: 10000 });
+        await mobPage.waitForTimeout(400);
+        const dubHeaderVisible = await mobPage.getByText(/Select Audio Dub Language/i).first().isVisible();
+        assert.strictEqual(dubHeaderVisible, true, 'Mobile Audio & Dubs submenu must visibly show "Select Audio Dub Language"');
+        await mobPage.getByText(/🇮🇳\s*Hindi/i).first().click({ timeout: 10000 });
+        await mobPage.waitForTimeout(1000);
+        const mobDubSrc = await mobPage.evaluate(() => document.querySelector('iframe[title="ShadowStream Built-in Player"]')?.src || '');
+        assert.ok(mobDubSrc.includes('dubLang=hi') && mobDubSrc.includes('vidstuck.cc'), `Expected mobile Hindi dub src, got ${mobDubSrc}`);
+        const stillOpen = await mobPage.getByText(/Select Audio Dub Language/i).first().isVisible().catch(() => false);
+        assert.strictEqual(stillOpen, false, 'Mobile More/Dubs menu must close after selecting a dub language');
+        console.log(`  [PASS] Mobile (412x915) More -> Audio & Dubs switched to Hindi & closed menu: ${mobDubSrc}`);
+        await mobCtx.close();
+
         console.log('ALL DUBBING E2E CHECKS PASSED!');
     } finally {
         await browser.close();

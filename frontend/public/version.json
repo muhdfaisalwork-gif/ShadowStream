@@ -1,11 +1,11 @@
 {
-  "version": "2.4.51",
-  "versionCode": 291,
+  "version": "2.4.52",
+  "versionCode": 292,
   "minVersion": "1.0.0",
   "name": "ShadowStream",
   "releaseDate": "2026-12-22",
   "apkUrl": "https://ssmoviestvs.site/downloads/ShadowStream.apk",
   "desktopUrl": "https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe",
   "iosUrl": "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
-  "releaseNotes": "v2.4.51: Restored original video players and provider rotation, while keeping enhanced cross-platform AdShield blocklists, fixed search/director ranking, Plot Twist Masterpieces collection, and anime movie dub lookup."
+  "releaseNotes": "v2.4.52: Fixed incomplete TV series episodes (live multi-season TMDB sync, e.g. Dar-e-Nijaat 43 episodes), fixed Audio & Dubs menu on Android/mobile apps, and allowed AnimeSalt dub player frames on Windows Desktop."
 }

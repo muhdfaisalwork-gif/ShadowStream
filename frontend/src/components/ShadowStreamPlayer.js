@@ -922,6 +922,8 @@ export default function ShadowStreamPlayer({
             setDubToast('🎙️ Audio: English (Original Master)');
             setTimeout(() => setDubToast(null), 3000);
             setShowDubMenu(false);
+            setShowMoreMenu(false);
+            setMoreSubmenu(null);
             return;
         }
 
@@ -941,6 +943,8 @@ export default function ShadowStreamPlayer({
                 setDubToast(`🎙️ Audio: ${match.label}`);
                 setTimeout(() => setDubToast(null), 3500);
                 setShowDubMenu(false);
+                setShowMoreMenu(false);
+                setMoreSubmenu(null);
                 return;
             }
         }
@@ -962,6 +966,8 @@ export default function ShadowStreamPlayer({
             setDubToast(`🎙️ Audio: ${mirrorList[mirrorMatchIdx].label || langLabel + ' Dub'}`);
             setTimeout(() => setDubToast(null), 3500);
             setShowDubMenu(false);
+            setShowMoreMenu(false);
+            setMoreSubmenu(null);
             return;
         }
 
@@ -974,6 +980,8 @@ export default function ShadowStreamPlayer({
                     setDubToast('🇯🇵 Audio: Japanese (Original SUB)');
                     setTimeout(() => setDubToast(null), 3500);
                     setShowDubMenu(false);
+                    setShowMoreMenu(false);
+                    setMoreSubmenu(null);
                     return;
                 }
             } else if (cleanCode === 'en') {
@@ -982,6 +990,8 @@ export default function ShadowStreamPlayer({
                     setDubToast('🎙️ Audio: English DUB');
                     setTimeout(() => setDubToast(null), 3500);
                     setShowDubMenu(false);
+                    setShowMoreMenu(false);
+                    setMoreSubmenu(null);
                     return;
                 }
             }
@@ -1015,6 +1025,8 @@ export default function ShadowStreamPlayer({
             setDubToast(`🎙️ Audio: ${langLabel} Dub`);
             setTimeout(() => setDubToast(null), 3500);
             setShowDubMenu(false);
+            setShowMoreMenu(false);
+            setMoreSubmenu(null);
             return;
         }
 
@@ -1022,6 +1034,8 @@ export default function ShadowStreamPlayer({
         setDubToast(`🎙️ Audio: ${langLabel} Track (Subtitles Paired)`);
         setTimeout(() => setDubToast(null), 3500);
         setShowDubMenu(false);
+        setShowMoreMenu(false);
+        setMoreSubmenu(null);
     }, [isDirect, availableAudioTracks, selectAudioTrack, hasSubAndDubMirrors, onSelectMirror, subMirrorIdx, dubMirrorIdx, mirrorList, subtitles, activeMirrorIdx, tmdbId, mediaId, streamUrl, season, episode, mediaType]);
 
     const setAudioTrackList = useCallback((tracks) => {
@@ -2095,7 +2109,7 @@ export default function ShadowStreamPlayer({
                                 <Text style={styles.pillButtonText}>⋯ More</Text>
                             </TouchableOpacity>
                             {showMoreMenu && (
-                                <View style={[styles.popupMenu, { width: 250, right: 0, maxHeight: 400 }]}>
+                                <View style={[styles.popupMenu, { width: moreSubmenu === 'dub' ? 280 : 250, maxWidth: '92vw', right: 0, maxHeight: 420 }]}>
                                     {moreSubmenu === null ? (
                                         <>
                                             <Text style={styles.popupMenuHeader}>Playback Options</Text>
@@ -2107,10 +2121,7 @@ export default function ShadowStreamPlayer({
                                             </TouchableOpacity>
                                             <TouchableOpacity
                                                 style={styles.popupMenuItem}
-                                                onPress={() => {
-                                                    setShowMoreMenu(false);
-                                                    setShowDubMenu(true);
-                                                }}
+                                                onPress={() => setMoreSubmenu('dub')}
                                             >
                                                 <Text style={styles.popupMenuText}>🌐 Audio & Dubs: {activeDubLang !== 'native' ? (LANGUAGE_NAMES[activeDubLang] || activeDubLang).toUpperCase() : (hasSubAndDubMirrors ? (activeMirrorIdx === dubMirrorIdx ? 'DUB' : 'SUB') : 'Original')} ›</Text>
                                             </TouchableOpacity>
@@ -2214,61 +2225,126 @@ export default function ShadowStreamPlayer({
                                                 <Text style={[styles.popupMenuText, { color: '#60A5FA', fontWeight: '700' }]}>‹ Back to Options</Text>
                                             </TouchableOpacity>
                                             <Text style={styles.popupMenuHeader}>Audio & Dubbing</Text>
-                                            {/* Regional & Anime Multi-Language Dubs (AnimeSalt / Regional) */}
-                                            {availableLanguageMirrors.length > 0 && availableLanguageMirrors.map((m) => (
-                                                <TouchableOpacity
-                                                    key={m.originalIdx}
-                                                    style={[styles.popupMenuItem, activeMirrorIdx === m.originalIdx && styles.popupMenuItemActive]}
-                                                    onPress={() => selectLanguageMirror(m, m.originalIdx)}
-                                                >
-                                                    <Text style={[styles.popupMenuText, activeMirrorIdx === m.originalIdx && styles.popupMenuTextActive]}>
-                                                        {activeMirrorIdx === m.originalIdx ? '▶ ' : ''}{m.flag ? `${m.flag} ` : ''}{m.label || m.languageName}
+                                            <ScrollView style={{ maxHeight: 330 }}>
+                                                {/* Active Audio State Box */}
+                                                <View style={styles.audioActiveBox}>
+                                                    <Text style={styles.audioActiveLabel}>CURRENT AUDIO</Text>
+                                                    <Text style={styles.audioActiveValue}>
+                                                        {hasSubAndDubMirrors
+                                                            ? (activeMirrorIdx === dubMirrorIdx ? '🎙️ English Dubbed Audio' : '🇯🇵 Original Japanese (Subtitled)')
+                                                            : (isDirect && availableAudioTracks.length > 1
+                                                                ? (availableAudioTracks[activeAudioIdx]?.label || 'Original Audio')
+                                                                : (activeDubLang && activeDubLang !== 'native' && activeDubLang !== 'en'
+                                                                    ? `🎙️ ${(LANGUAGE_NAMES[activeDubLang] || activeDubLang).toUpperCase()} Voice Dub`
+                                                                    : '🎙️ English (Original Master)'))}
                                                     </Text>
-                                                </TouchableOpacity>
-                                            ))}
-                                            {availableLanguageMirrors.length === 0 && hasSubAndDubMirrors && (
-                                                <>
-                                                    <TouchableOpacity
-                                                        style={[styles.popupMenuItem, activeMirrorIdx === subMirrorIdx && styles.popupMenuItemActive]}
-                                                        onPress={() => {
-                                                            setShowMoreMenu(false);
-                                                            setMoreSubmenu(null);
-                                                            if (onSelectMirror) onSelectMirror(mirrorList[subMirrorIdx], subMirrorIdx);
-                                                        }}
-                                                    >
-                                                        <Text style={[styles.popupMenuText, activeMirrorIdx === subMirrorIdx && styles.popupMenuItemActive]}>
-                                                            {activeMirrorIdx === subMirrorIdx ? '▶ ' : ''}Original / Subtitles
-                                                        </Text>
-                                                    </TouchableOpacity>
-                                                    <TouchableOpacity
-                                                        style={[styles.popupMenuItem, activeMirrorIdx === dubMirrorIdx && styles.popupMenuItemActive]}
-                                                        onPress={() => {
-                                                            setShowMoreMenu(false);
-                                                            setMoreSubmenu(null);
-                                                            if (onSelectMirror) onSelectMirror(mirrorList[dubMirrorIdx], dubMirrorIdx);
-                                                        }}
-                                                    >
-                                                        <Text style={[styles.popupMenuText, activeMirrorIdx === dubMirrorIdx && styles.popupMenuItemActive]}>
-                                                            {activeMirrorIdx === dubMirrorIdx ? '▶ ' : ''}Dubbed Audio Stream
-                                                        </Text>
-                                                    </TouchableOpacity>
-                                                </>
-                                            )}
-                                            {isDirect && availableAudioTracks.length > 1 && availableAudioTracks.map((tr, idx) => (
-                                                <TouchableOpacity
-                                                    key={idx}
-                                                    style={[styles.popupMenuItem, activeAudioIdx === idx && styles.popupMenuItemActive]}
-                                                    onPress={() => {
-                                                        selectAudioTrack(idx);
-                                                        setShowMoreMenu(false);
-                                                        setMoreSubmenu(null);
-                                                    }}
-                                                >
-                                                    <Text style={[styles.popupMenuText, activeAudioIdx === idx && styles.popupMenuTextActive]}>
-                                                        {activeAudioIdx === idx ? '▶ ' : ''}{tr.label || tr.language || `Track ${idx + 1}`}
-                                                    </Text>
-                                                </TouchableOpacity>
-                                            ))}
+                                                </View>
+
+                                                {/* Regional & Anime Multi-Language Dubs (AnimeSalt / Regional) */}
+                                                {availableLanguageMirrors.length > 0 && (
+                                                    <>
+                                                        <Text style={styles.popupMenuSubheader}>Regional & Anime Voice Dubs</Text>
+                                                        {availableLanguageMirrors.map((m) => (
+                                                            <TouchableOpacity
+                                                                key={m.originalIdx}
+                                                                style={[styles.popupMenuItem, activeMirrorIdx === m.originalIdx && styles.popupMenuItemActive]}
+                                                                onPress={() => selectLanguageMirror(m, m.originalIdx)}
+                                                            >
+                                                                <Text style={[styles.popupMenuText, activeMirrorIdx === m.originalIdx && styles.popupMenuTextActive]}>
+                                                                    {activeMirrorIdx === m.originalIdx ? '▶ ' : ''}{m.flag ? `${m.flag} ` : ''}{m.label || m.languageName}
+                                                                </Text>
+                                                            </TouchableOpacity>
+                                                        ))}
+                                                        <View style={styles.popupMenuDivider} />
+                                                    </>
+                                                )}
+
+                                                {/* Sub / Dub Quick Switcher (Anime & Series) */}
+                                                {hasSubAndDubMirrors && (
+                                                    <>
+                                                        <Text style={styles.popupMenuSubheader}>Anime Audio Switcher</Text>
+                                                        <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 4, marginVertical: 4 }}>
+                                                            <TouchableOpacity
+                                                                style={[styles.subDubPill, activeMirrorIdx === subMirrorIdx && styles.subDubPillActive]}
+                                                                onPress={() => {
+                                                                    if (onSelectMirror) onSelectMirror(mirrorList[subMirrorIdx], subMirrorIdx);
+                                                                    setDubToast('🇯🇵 Audio: Japanese (Original)');
+                                                                    setTimeout(() => setDubToast(null), 3000);
+                                                                    setShowDubMenu(false);
+                                                                    setShowMoreMenu(false);
+                                                                    setMoreSubmenu(null);
+                                                                }}
+                                                            >
+                                                                <Text style={[styles.subDubPillText, activeMirrorIdx === subMirrorIdx && styles.subDubPillTextActive]}>
+                                                                    🇯🇵 Japanese (Sub)
+                                                                </Text>
+                                                            </TouchableOpacity>
+                                                            <TouchableOpacity
+                                                                style={[styles.subDubPill, activeMirrorIdx === dubMirrorIdx && styles.subDubPillActive]}
+                                                                onPress={() => {
+                                                                    if (onSelectMirror) onSelectMirror(mirrorList[dubMirrorIdx], dubMirrorIdx);
+                                                                    setDubToast('🎙️ Audio: English DUB');
+                                                                    setTimeout(() => setDubToast(null), 3000);
+                                                                    setShowDubMenu(false);
+                                                                    setShowMoreMenu(false);
+                                                                    setMoreSubmenu(null);
+                                                                }}
+                                                            >
+                                                                <Text style={[styles.subDubPillText, activeMirrorIdx === dubMirrorIdx && styles.subDubPillTextActive]}>
+                                                                    🎙️ English Dub
+                                                                </Text>
+                                                            </TouchableOpacity>
+                                                        </View>
+                                                        <View style={styles.popupMenuDivider} />
+                                                    </>
+                                                )}
+
+                                                {/* Native Embedded Audio Tracks in HLS/Direct */}
+                                                {isDirect && availableAudioTracks.length > 1 && (
+                                                    <>
+                                                        <Text style={styles.popupMenuSubheader}>Audio Tracks</Text>
+                                                        {availableAudioTracks.map((tr, idx) => (
+                                                            <TouchableOpacity
+                                                                key={idx}
+                                                                style={[styles.popupMenuItem, activeAudioIdx === idx && styles.popupMenuItemActive]}
+                                                                onPress={() => {
+                                                                    selectAudioTrack(idx);
+                                                                    setShowMoreMenu(false);
+                                                                    setMoreSubmenu(null);
+                                                                }}
+                                                            >
+                                                                <Text style={[styles.popupMenuText, activeAudioIdx === idx && styles.popupMenuTextActive]}>
+                                                                    {activeAudioIdx === idx ? '▶ ' : ''}{tr.label || tr.language || `Track ${idx + 1}`}
+                                                                </Text>
+                                                            </TouchableOpacity>
+                                                        ))}
+                                                        <View style={styles.popupMenuDivider} />
+                                                    </>
+                                                )}
+
+                                                {/* Universal Voice Dub & Language Selector */}
+                                                <Text style={styles.popupMenuSubheader}>🎙️ Select Audio Dub Language</Text>
+                                                <Text style={styles.popupMenuHint}>
+                                                    Instant seamless audio track switching. Subtitles are automatically synchronized with your selected language.
+                                                </Text>
+                                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 6, paddingHorizontal: 4 }}>
+                                                    {GLOBAL_WATCH_LANGUAGES.map((l) => (
+                                                        <TouchableOpacity
+                                                            key={l.code}
+                                                            style={[
+                                                                styles.subDubPill,
+                                                                (activeDubLang === l.code || (!activeDubLang && l.code === 'en')) && styles.subDubPillActive,
+                                                                { marginBottom: 4 }
+                                                            ]}
+                                                            onPress={() => selectDubAudio(l.code)}
+                                                        >
+                                                            <Text style={[styles.subDubPillText, (activeDubLang === l.code || (!activeDubLang && l.code === 'en')) && styles.subDubPillTextActive]}>
+                                                                {l.flag} {l.label}
+                                                            </Text>
+                                                        </TouchableOpacity>
+                                                    ))}
+                                                </View>
+                                            </ScrollView>
                                         </>
                                     ) : moreSubmenu === 'server' ? (
                                         <>

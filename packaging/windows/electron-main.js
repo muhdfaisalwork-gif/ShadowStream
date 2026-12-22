@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 const APP_URL = 'https://ssmoviestvs.site';
-const APP_VERSION_CODE = 291;
+const APP_VERSION_CODE = 292;
 const FALLBACK_INSTALLER_URL = 'https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe';
 
 let autoUpdater = null;
@@ -104,6 +104,8 @@ const ALLOWED_STREAM_HOSTS = [
     'autoembed.co',
     'autoembed.cc',
     'animesalt.cc',
+    'player.abyssplayer.com',
+    'abyssplayer.com',
     'archive.org',
     'stellarconductornexus.com',
     'cloudflarestream.com',

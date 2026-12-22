@@ -1,7 +1,7 @@
 {
   "name": "shadowstream",
   "productName": "ShadowStream",
-  "version": "2.4.51",
+  "version": "2.4.52",
   "description": "ShadowStream Desktop — Cinematic Streaming Aggregator across 42 nations",
   "main": "main.js",
   "author": "ShadowStream"

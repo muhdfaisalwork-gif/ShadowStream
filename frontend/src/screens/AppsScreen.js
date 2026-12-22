@@ -26,7 +26,7 @@ const APPS = [
         platform: 'Android (APK)',
         icon: '📱',
         arch: 'ARM64 & x86_64 (Phones, Tablets & TV)',
-        size: '4.28 MB',
+        size: '3.75 MB',
         fileName: 'ShadowStream.apk',
         url: `${RELEASE_BASE}/ShadowStream.apk`,
         status: 'ready',
