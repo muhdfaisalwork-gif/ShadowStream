@@ -54,11 +54,6 @@ const FIRST_PARTY = [
 
 /** Player embed hosts allowed ONLY inside player iframes (never as popup/link targets when AdShield is ON). */
 const EMBED_HOSTS = [
-    'vidnest.fun',
-    'vidsrc.wtf',
-    'vidfast.pro',
-    'player.abyssplayer.com',
-    'abyssplayer.com',
     'vidstuck.cc',
     'vidy.st',
     'donkey.to',

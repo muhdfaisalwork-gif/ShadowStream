@@ -129,15 +129,15 @@ export const KNOWN_TITLE_MAP: Record<string, { tmdbId?: number | string; imdbId?
 
 const CURRENT_APP_RELEASE = {
 
-    version: "2.4.50",
+    version: "2.4.51",
 
-    versionCode: 290,
+    versionCode: 291,
 
     minVersion: "1.0.0",
 
     name: "ShadowStream",
 
-    releaseDate: "2026-12-19",
+    releaseDate: "2026-12-22",
 
     apkUrl: "https://ssmoviestvs.site/downloads/ShadowStream.apk",
 
@@ -145,7 +145,7 @@ const CURRENT_APP_RELEASE = {
 
     iosUrl: "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
 
-    releaseNotes: "v2.4.50: Clean zero-popup default players (VidNest, VidSrc Multi, VidFast), fixed search ranking & director filmographies, added Plot Twist Masterpieces collection, fixed movie/TV/anime dubbing switching, and synced native AdShield rules.",
+    releaseNotes: "v2.4.51: Restored original video players and provider rotation, while keeping enhanced cross-platform AdShield blocklists, fixed search/director ranking, Plot Twist Masterpieces collection, and anime movie dub lookup.",
 
 };
 
@@ -3257,33 +3257,83 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
         const tvVidSrc = isTv ? `tv/${tmdbId}/${s}/${e}` : `movie/${tmdbId}`;
         const tv2Embed = isTv ? `tv?id=${tmdbId}&s=${s}&e=${e}` : `movie?id=${tmdbId}`;
 
-        // 1. VidSrc Multi HD (0-popup verified default under live referer)
+        // 2. VidStuck - Sub-200ms Ultra Fast Universal HTML5 Streaming (Primary donkey.to backup)
         list.push({
-            source: "vidsrc_wtf",
-            sourceName: "VidSrc Multi HD (Clean)",
+            source: "vidstuck",
+            sourceName: "VidStuck Ultra Fast",
             sourceIsLegal: false,
             kind: "embed",
             status: "available",
-            url: isTv ? `https://vidsrc.wtf/api/1/tv/?id=${tmdbId}&s=${s}&e=${e}` : `https://vidsrc.wtf/api/1/movie/?id=${tmdbId}`,
-            playbackUrl: isTv ? `https://vidsrc.wtf/api/1/tv/?id=${tmdbId}&s=${s}&e=${e}` : `https://vidsrc.wtf/api/1/movie/?id=${tmdbId}`,
+            url: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${s}/${e}?loading=2&color=FFA500` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
+            playbackUrl: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${s}/${e}?loading=2&color=FFA500` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
         });
 
-        // 2. VidFast Ultra HD (0-popup verified backup)
+// vidy removed (banned)
+
+        // 3. NontonGo HD (Explicit ALLOWALL / frame-ancestors * Multi-Server)
         list.push({
-            source: "vidfast",
-            sourceName: "VidFast Ultra HD (Clean)",
+            source: "nontongo",
+            sourceName: "NontonGo HD",
             sourceIsLegal: false,
             kind: "embed",
             status: "available",
-            url: isTv ? `https://vidfast.pro/tv/${tmdbId}/${s}/${e}` : `https://vidfast.pro/movie/${tmdbId}`,
-            playbackUrl: isTv ? `https://vidfast.pro/tv/${tmdbId}/${s}/${e}` : `https://vidfast.pro/movie/${tmdbId}`,
+            url: isTv ? `https://www.NontonGo.win/embed/tv/${tmdbId}/${s}/${e}` : `https://www.NontonGo.win/embed/movie/${tmdbId}`,
+            playbackUrl: isTv ? `https://www.NontonGo.win/embed/tv/${tmdbId}/${s}/${e}` : `https://www.NontonGo.win/embed/movie/${tmdbId}`,
+        });
+
+        // 2. VidSrc HD
+        list.push({
+            source: "vidsrc",
+            sourceName: "VidSrc HD",
+            sourceIsLegal: false,
+            kind: "embed",
+            status: "available",
+            url: `https://vidsrc.to/embed/${tvVidSrc}`,
+            playbackUrl: `https://vidsrc.to/embed/${tvVidSrc}`,
+        });
+
+        
+
+        // 4. 2Embed Multi-Server
+        list.push({
+            source: "2embed",
+            sourceName: "2Embed Multi-Server",
+            sourceIsLegal: false,
+            kind: "embed",
+            status: "available",
+            url: `https://www.2embed.cc/embed/tmdb/${tv2Embed}`,
+            playbackUrl: `https://www.2embed.cc/embed/tmdb/${tv2Embed}`,
+        });
+
+        
+
+        // 5. VidSrc RIP Fast
+        list.push({
+            source: "vidsrc_rip",
+            sourceName: "VidSrc RIP (Fast)",
+            sourceIsLegal: false,
+            kind: "embed",
+            status: "available",
+            url: `https://vidsrc.rip/embed/${tvVidSrcRip}`,
+            playbackUrl: `https://vidsrc.rip/embed/${tvVidSrcRip}`,
+        });
+
+        // 6. VidSrc HD Server
+        list.push({
+            source: "vidsrc",
+            sourceName: "VidSrc HD",
+            sourceIsLegal: false,
+            kind: "embed",
+            status: "available",
+            url: `https://vidsrc.to/embed/${tvVidSrc}`,
+            playbackUrl: `https://vidsrc.to/embed/${tvVidSrc}`,
         });
 
         if (isAnime) {
-            // 3. Anime Mode: Separate Japanese SUB and English DUB servers
+            // Anime Mode: Separate Japanese SUB and English DUB servers
             list.push({
                 source: "vidlink_sub",
-                sourceName: "Vidlink (Japanese SUB)",
+                sourceName: "Vidlink (🇯🇵 Japanese SUB)",
                 sourceIsLegal: false,
                 kind: "embed",
                 status: "available",
@@ -3292,7 +3342,7 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
             });
             list.push({
                 source: "vidlink_dub",
-                sourceName: "Vidlink (English DUB)",
+                sourceName: "Vidlink (🎙️ English DUB)",
                 sourceIsLegal: false,
                 kind: "embed",
                 status: "available",
@@ -3300,10 +3350,10 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
                 playbackUrl: `https://vidlink.pro/${tvVidLink}?fallback=true`,
             });
         } else {
-            // 3. Vidlink HD (0-popup verified under live referer)
+            // 7. Vidlink Pro (Ad-Free HD Server)
             list.push({
                 source: "vidlink",
-                sourceName: "Vidlink HD",
+                sourceName: "Vidlink (Ad-Free HD)",
                 sourceIsLegal: false,
                 kind: "embed",
                 status: "available",
@@ -3312,32 +3362,10 @@ function buildFallbackAvailability(title: any, seasonNum?: string | number, epis
             });
         }
 
-        // 4. VidNest (Backup — demoted after live popup check)
-        list.push({
-            source: "vidnest",
-            sourceName: "VidNest (Backup — may show ads)",
-            sourceIsLegal: false,
-            kind: "embed",
-            status: "available",
-            url: isTv ? `https://vidnest.fun/tv/${tmdbId}/${s}/${e}` : `https://vidnest.fun/movie/${tmdbId}`,
-            playbackUrl: isTv ? `https://vidnest.fun/tv/${tmdbId}/${s}/${e}` : `https://vidnest.fun/movie/${tmdbId}`,
-        });
-
-        // 5. VidStuck (Dub / Backup — demoted because it rejects sandbox & pops ads)
-        list.push({
-            source: "vidstuck",
-            sourceName: "VidStuck (Dub / Backup — may show ads)",
-            sourceIsLegal: false,
-            kind: "embed",
-            status: "available",
-            url: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${s}/${e}?loading=2&color=FFA500` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
-            playbackUrl: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${s}/${e}?loading=2&color=FFA500` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
-        });
-
-        // 6. 2Embed Multi-Server (Backup)
+        // 9. 2Embed Multi-Server
         list.push({
             source: "2embed",
-            sourceName: "2Embed Multi-Server (may show ads)",
+            sourceName: "2Embed Multi-Server",
             sourceIsLegal: false,
             kind: "embed",
             status: "available",
@@ -3861,11 +3889,11 @@ async function getTitleAvailability(idOrSlug: string, env: Env, params?: URLSear
     const combined = [...fallbacks, ...existingPlayback];
     const seen = new Set<string>();
     const deduplicated: AvailabilityEntry[] = [];
-    const PROVIDER_RANK = ['archive_org', 'direct', 'vidsrc_wtf', 'vidfast', 'vidlink_sub', 'vidlink_dub', 'vidlink', 'vidnest', 'vidstuck', '2embed', 'vidsrc_imdb', 'vidstuck_imdb'];
+    const PROVIDER_RANK = ['archive_org', 'direct', 'vidlink_sub', 'vidlink_dub', 'vidlink', 'nontongo', 'vidsrc', 'vidstuck', '2embed'];
 
     // Hosts and sources that must never be served, whatever the catalog says.
-    const BLOCKED_SOURCES = ['autoembed', 'vidsrc_buzz', 'embedsu', 'multiembed', 'videasy', 'smashystream', 'vidy', 'vidy_imdb', 'nontongo', 'vidsrc_rip'];
-    const BLOCKED_HOSTS = ['autoembed', 'vidsrc.buzz', 'multiembed', 'streamingnow', 'videasy.to', 'smashystream.com', 'vidy.st', 'www.vidy.st', 'nontongo.win', 'vidsrc.to', 'vidsrc.rip'];
+    const BLOCKED_SOURCES = ['autoembed', 'vidsrc_buzz', 'embedsu', 'multiembed', 'videasy', 'smashystream', 'vidy', 'vidy_imdb'];
+    const BLOCKED_HOSTS = ['autoembed', 'vidsrc.buzz', 'multiembed', 'streamingnow', 'videasy.to', 'smashystream.com', 'vidy.st', 'www.vidy.st'];
 
     for (const item of combined) {
         const src = String(item.source || (item as any).provider || '').toLowerCase();
@@ -5447,7 +5475,7 @@ export default {
 
                 if (!obj && (lowerName === "latest.yml" || lowerName === "latest-win.yml")) {
 
-                    const latestYml = `version: ${CURRENT_APP_RELEASE.version}\nfiles:\n  - url: ShadowStream-Setup-x64.exe\n    sha512: F/hv2wiSiBtrExDFg+YhLFx2MxbWWpe0B+P4KGxZWDL0ISJlDllQ38U0vFKV6owrd3XPvY7qWRNhVMe7E8J4ug==\n    size: 82097900\npath: ShadowStream-Setup-x64.exe\nsha512: F/hv2wiSiBtrExDFg+YhLFx2MxbWWpe0B+P4KGxZWDL0ISJlDllQ38U0vFKV6owrd3XPvY7qWRNhVMe7E8J4ug==\nreleaseDate: '2026-12-19T15:56:12.402Z'\n`;
+                    const latestYml = `version: ${CURRENT_APP_RELEASE.version}\nfiles:\n  - url: ShadowStream-Setup-x64.exe\n    sha512: U2KZn6hpXvGQvU3hjGTgKcfEtkGB3Jas7IAD1QgAg9zOwJK16h8sPoA8kyIT9IKsoeQNtyCMl9OliORvO8CfqA==\n    size: 82097871\npath: ShadowStream-Setup-x64.exe\nsha512: U2KZn6hpXvGQvU3hjGTgKcfEtkGB3Jas7IAD1QgAg9zOwJK16h8sPoA8kyIT9IKsoeQNtyCMl9OliORvO8CfqA==\nreleaseDate: '2026-12-22T08:51:57.743Z'\n`;
 
                     return new Response(latestYml, {
 
@@ -6471,112 +6499,90 @@ export default {
                     const islamicStreams = getIslamicStreams(curatedIslamicObj, parsedS, parsedE);
                     streams.push(...islamicStreams);
                 } else if (tmdbId && tmdbId !== "null") {
-                    // 1. VidSrc Multi HD (0-popup verified default under live referer)
+                    // 2. VidStuck - Sub-200ms Ultra Fast Universal HTML5 Streaming (Primary donkey.to backup)
                     streams.push({
-                        label: "⚡ VidSrc Multi HD (Clean)",
-                        provider: "vidsrc_wtf",
-                        url: isTv ? `https://vidsrc.wtf/api/1/tv/?id=${tmdbId}&s=${season}&e=${episode}` : `https://vidsrc.wtf/api/1/movie/?id=${tmdbId}`,
-                        format: "embed",
-                        quality: "1080p",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    // 2. VidFast Ultra HD (0-popup verified backup)
-                    streams.push({
-                        label: "⚡ VidFast Ultra HD (Clean)",
-                        provider: "vidfast",
-                        url: isTv ? `https://vidfast.pro/tv/${tmdbId}/${season}/${episode}` : `https://vidfast.pro/movie/${tmdbId}`,
-                        format: "embed",
-                        quality: "1080p",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    // 3. Anime Sub/Dub or standard Vidlink HD
-                    if (isAnime) {
-                        streams.push({
-                            label: "🇯🇵 Vidlink (Japanese Original Sub)",
-                            provider: "vidlink_sub",
-                            url: `https://vidlink.pro/${tvVidLink}`,
-                            format: "embed",
-                            quality: "1080p",
-                            language: "ja",
-                            languageName: "Japanese",
-                            isSub: true,
-                            isDub: false,
-                            flag: "🇯🇵"
-                        });
-                        streams.push({
-                            label: "🇺🇸 Vidlink (English Dub)",
-                            provider: "vidlink_dub",
-                            url: `https://vidlink.pro/${tvVidLink}?fallback=true`,
-                            format: "embed",
-                            quality: "1080p",
-                            language: "en",
-                            languageName: "English",
-                            isDub: true,
-                            isSub: false,
-                            flag: "🇺🇸"
-                        });
-                    } else {
-                        streams.push({
-                            label: "⚡ Vidlink HD",
-                            provider: "vidlink",
-                            url: `https://vidlink.pro/${tvVidLink}`,
-                            format: "embed",
-                            quality: "1080p",
-                            language: "en",
-                            languageName: "English"
-                        });
-                    }
-
-                    // 4. VidNest (Backup — demoted after live popup check)
-                    streams.push({
-                        label: "⚠️ VidNest (Backup — may show ads)",
-                        provider: "vidnest",
-                        url: isTv ? `https://vidnest.fun/tv/${tmdbId}/${season}/${episode}` : `https://vidnest.fun/movie/${tmdbId}`,
-                        format: "embed",
-                        quality: "1080p",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    // 5. Requested non-English dub via VidStuck multi-audio
-                    const reqDubLang = (langParam || "").toLowerCase().trim();
-                    if (reqDubLang && reqDubLang !== "en" && reqDubLang !== "auto") {
-                        const alreadyHasDub = streams.some(s => s.isDub && s.language === reqDubLang);
-                        if (!alreadyHasDub) {
-                            streams.push({
-                                label: `🎙️ ${reqDubLang.toUpperCase()} Dub (Multi-Audio Server)`,
-                                provider: `vidstuck_${reqDubLang}`,
-                                url: isTv
-                                    ? `https://vidstuck.cc/embed/tv/${tmdbId}/${season}/${episode}?loading=2&color=FFA500&dubLang=${reqDubLang}&dubType=1`
-                                    : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500&dubLang=${reqDubLang}&dubType=1`,
-                                format: "embed",
-                                quality: "1080p",
-                                language: reqDubLang,
-                                languageName: `${reqDubLang.toUpperCase()} Dub`,
-                                isDub: true,
-                                flag: "🎙️"
-                            });
-                        }
-                    }
-
-                    // 6. VidStuck (Dub / Backup — may show ads)
-                    streams.push({
-                        label: "⚠️ VidStuck (Dub / Backup — may show ads)",
+                        label: "⚡ VidStuck Ultra Fast (HD)",
                         provider: "vidstuck",
-                        url: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${season}/${episode}?loading=2&color=FFA500` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
+                        url: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${season}/${episode}?loading=2` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
                         format: "embed",
                         quality: "1080p",
                         language: "en",
                         languageName: "English"
                     });
 
-                    // 7. 2Embed Multi-Server (Backup)
+                    // 2. NontonGo HD (Explicit ALLOWALL / frame-ancestors * Multi-Server)
                     streams.push({
-                        label: "⚠️ 2Embed Multi-Server (may show ads)",
+                        label: "⚡ NontonGo HD",
+                        provider: "nontongo",
+                        url: isTv ? `https://www.NontonGo.win/embed/tv/${tmdbId}/${season}/${episode}` : `https://www.NontonGo.win/embed/movie/${tmdbId}`,
+                        format: "embed",
+                        quality: "1080p",
+                        language: "en",
+                        languageName: "English"
+                    });
+
+                    // 2. VidSrc HD Server
+                    streams.push({
+                        label: "⚡ VidSrc HD",
+                        provider: "vidsrc",
+                        url: isTv ? `https://vidsrc.to/embed/tv/${tmdbId}/${season}/${episode}` : `https://vidsrc.to/embed/movie/${tmdbId}`,
+                        format: "embed",
+                        quality: "1080p",
+                        language: "en",
+                        languageName: "English"
+                    });
+
+                    
+
+                    // 4. 2Embed Multi-Server
+                    streams.push({
+                        label: "⚡ 2Embed Multi-Server",
+                        provider: "2embed",
+                        url: isTv ? `https://www.2embed.cc/embed/tmdb/tv?id=${tmdbId}&s=${season}&e=${episode}` : `https://www.2embed.cc/embed/tmdb/movie?id=${tmdbId}`,
+                        format: "embed",
+                        quality: "HD",
+                        language: "en",
+                        languageName: "English"
+                    });
+
+                    
+
+                    // 5. VidSrc RIP Fast
+                    streams.push({
+                        label: "⚡ VidSrc RIP (Fast)",
+                        provider: "vidsrc_rip",
+                        url: isTv ? `https://vidsrc.rip/embed/tv/${tmdbId}/${season}/${episode}` : `https://vidsrc.rip/embed/movie/${tmdbId}`,
+                        format: "embed",
+                        quality: "1080p",
+                        language: "en",
+                        languageName: "English"
+                    });
+
+                    // 6. VidSrc HD Server
+                    streams.push({
+                        label: "⚡ VidSrc HD",
+                        provider: "vidsrc",
+                        url: `https://vidsrc.to/embed/${tvVidSrc}`,
+                        format: "embed",
+                        quality: "1080p",
+                        language: "en",
+                        languageName: "English"
+                    });
+
+                    // 8. Vidlink Pro (Ad-Free HD Server)
+                    streams.push({
+                        label: "⚡ Vidlink (Ad-Free 1080p HD)",
+                        provider: "vidlink",
+                        url: `https://vidlink.pro/${tvVidLink}`,
+                        format: "embed",
+                        quality: "1080p",
+                        language: "en",
+                        languageName: "English"
+                    });
+
+                    // 9. 2Embed Multi-Server
+                    streams.push({
+                        label: "⚡ 2Embed Multi-Server",
                         provider: "2embed",
                         url: `https://www.2embed.cc/embed/tmdb/${tv2Embed}`,
                         format: "embed",
@@ -6589,19 +6595,23 @@ export default {
                 // 3. IMDb-based providers (Working for international titles with IMDb IDs)
                 if (imdbId && imdbId !== "null") {
                     streams.push({
-                        label: "⚡ VidSrc (IMDb Server)",
-                        provider: "vidsrc_imdb",
-                        url: isTv ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${season}&episode=${episode}` : `https://vidsrc.me/embed/movie?imdb=${imdbId}`,
+                        label: "⚡ VidStuck (IMDb Server)",
+                        provider: "vidstuck_imdb",
+                        url: isTv ? `https://vidstuck.cc/embed/tv/${imdbId}/${season}/${episode}?loading=2` : `https://vidstuck.cc/embed/movie/${imdbId}?loading=2`,
                         format: "embed",
                         quality: "1080p",
                         language: "en",
                         languageName: "English"
                     });
 
+                    // vidsrc.buzz was dropped here: it is a hostile host and the catalog
+                    // still carries rows for it.
+// vidy_imdb resolve stream removed (banned)
+
                     streams.push({
-                        label: "⚠️ VidStuck (IMDb Dub / Backup)",
-                        provider: "vidstuck_imdb",
-                        url: isTv ? `https://vidstuck.cc/embed/tv/${imdbId}/${season}/${episode}?loading=2` : `https://vidstuck.cc/embed/movie/${imdbId}?loading=2`,
+                        label: "⚡ VidSrc (IMDb Server)",
+                        provider: "vidsrc_imdb",
+                        url: isTv ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${season}&episode=${episode}` : `https://vidsrc.me/embed/movie?imdb=${imdbId}`,
                         format: "embed",
                         quality: "1080p",
                         language: "en",

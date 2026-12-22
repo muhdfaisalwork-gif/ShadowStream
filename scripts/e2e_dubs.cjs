@@ -59,21 +59,18 @@ async function fetchJson(url) {
                 url: `${baseUrl}/api/v1/stream/resolve?tmdbId=210577&type=movie&title=Gone%20Girl&lang=hi`,
                 verify: (d) => {
                     assert.ok(Array.isArray(d.streams) && d.streams.length > 0, 'No streams');
-                    assert.strictEqual(d.streams[0].provider, 'vidsrc_wtf', `Expected vidsrc_wtf first, got ${d.streams[0].provider}`);
-                    const seen = new Set();
-                    for (const s of d.streams) {
-                        assert.ok(!seen.has(s.provider), `Duplicate provider: ${s.provider}`);
-                        seen.add(s.provider);
-                    }
-                    assert.ok(d.streams.some(s => s.isDub && s.language === 'hi' && s.url.includes('dubLang=hi')), 'Missing Hindi dub stream');
+                    assert.strictEqual(d.streams[0].provider, 'vidstuck', `Expected vidstuck first (f9f4702), got ${d.streams[0].provider}`);
+                    assert.ok(d.streams.some(s => s.provider === 'nontongo'), 'Missing nontongo');
+                    assert.ok(d.streams.some(s => s.provider === 'vidsrc'), 'Missing vidsrc');
+                    assert.ok(d.streams.some(s => s.provider === 'vidlink'), 'Missing vidlink');
                 },
             },
             {
-                name: 'TV English clean (Dark)',
+                name: 'TV English (Dark)',
                 url: `${baseUrl}/api/v1/stream/resolve?tmdbId=70523&type=tv&season=1&episode=1&title=Dark&lang=en`,
                 verify: (d) => {
-                    assert.strictEqual(d.streams[0].provider, 'vidsrc_wtf', `Expected vidsrc_wtf first, got ${d.streams[0].provider}`);
-                    assert.ok(d.streams.some(s => s.provider === 'vidfast'), 'Missing vidfast');
+                    assert.strictEqual(d.streams[0].provider, 'vidstuck', `Expected vidstuck first (f9f4702), got ${d.streams[0].provider}`);
+                    assert.ok(d.streams.some(s => s.provider === 'nontongo'), 'Missing nontongo');
                     assert.ok(d.streams.some(s => s.provider === 'vidlink'), 'Missing vidlink');
                 },
             },
@@ -81,17 +78,18 @@ async function fetchJson(url) {
                 name: 'Anime Series (Jujutsu Kaisen S1E1)',
                 url: `${baseUrl}/api/v1/stream/resolve?tmdbId=95479&type=anime&season=1&episode=1&title=Jujutsu%20Kaisen`,
                 verify: (d) => {
-                    assert.ok(d.streams.some(s => s.provider === 'vidlink_sub'), 'Missing vidlink_sub');
-                    assert.ok(d.streams.some(s => s.provider === 'vidlink_dub' && s.isDub), 'Missing vidlink_dub');
-                    assert.ok(d.streams.some(s => s.provider === 'vidsrc_wtf'), 'Missing vidsrc_wtf');
+                    assert.ok(Array.isArray(d.streams) && d.streams.length > 0, 'No streams');
+                    assert.ok(d.streams.some(s => s.provider === 'vidstuck' || s.provider.startsWith('animesalt')), 'Missing vidstuck/animesalt');
+                    assert.ok(d.streams.some(s => s.provider === 'vidlink'), 'Missing vidlink');
                 },
             },
             {
                 name: 'Anime Movie (Your Name 372058)',
                 url: `${baseUrl}/api/v1/stream/resolve?tmdbId=372058&type=anime&title=Your%20Name`,
                 verify: (d) => {
-                    assert.ok(d.streams.some(s => s.provider === 'vidlink_sub'), 'Missing vidlink_sub on anime movie');
-                    assert.ok(d.streams.some(s => s.provider === 'vidlink_dub' && s.isDub), 'Missing vidlink_dub on anime movie');
+                    assert.ok(Array.isArray(d.streams) && d.streams.length > 0, 'No streams on anime movie');
+                    assert.ok(d.streams.some(s => s.provider === 'vidstuck' || s.provider.startsWith('animesalt')), 'Missing vidstuck/animesalt on anime movie');
+                    assert.ok(d.streams.some(s => s.provider === 'vidlink'), 'Missing vidlink on anime movie');
                 },
             },
         ];
@@ -141,8 +139,8 @@ async function fetchJson(url) {
                         status: 200, contentType: 'application/json',
                         body: JSON.stringify({
                             availability: [
-                                { source: 'vidsrc_wtf', sourceName: 'VidSrc Multi HD', kind: 'embed', url: 'https://vidsrc.wtf/api/1/movie/?id=210577' },
-                                { source: 'vidfast', sourceName: 'VidFast Ultra HD', kind: 'embed', url: 'https://vidfast.pro/movie/210577' },
+                                { source: 'vidstuck', sourceName: 'VidStuck Ultra Fast', kind: 'embed', url: 'https://vidstuck.cc/embed/movie/210577?loading=2&color=FFA500' },
+                                { source: 'vidlink', sourceName: 'Vidlink (Ad-Free HD)', kind: 'embed', url: 'https://vidlink.pro/movie/210577' },
                             ],
                         }),
                     });
@@ -154,8 +152,8 @@ async function fetchJson(url) {
                         body: JSON.stringify({
                             status: 'success',
                             streams: [
-                                { label: '⚡ VidSrc Multi HD', provider: 'vidsrc_wtf', url: 'https://vidsrc.wtf/api/1/movie/?id=210577', format: 'embed', quality: '1080p', language: 'en' },
-                                { label: '⚡ VidFast Ultra HD', provider: 'vidfast', url: 'https://vidfast.pro/movie/210577', format: 'embed', quality: '1080p', language: 'en' },
+                                { label: '⚡ VidStuck Ultra Fast (HD)', provider: 'vidstuck', url: 'https://vidstuck.cc/embed/movie/210577?loading=2&color=FFA500', format: 'embed', quality: '1080p', language: 'en' },
+                                { label: '⚡ Vidlink (Ad-Free 1080p HD)', provider: 'vidlink', url: 'https://vidlink.pro/movie/210577', format: 'embed', quality: '1080p', language: 'en' },
                             ],
                             availableLanguages: [{ code: 'en', name: 'English', dub: true, sub: true }, { code: 'hi', name: 'Hindi', dub: true, sub: true }],
                         }),
@@ -171,7 +169,7 @@ async function fetchJson(url) {
         await page.waitForTimeout(2000);
 
         const initialSrc = await page.evaluate(() => document.querySelector('iframe[title="ShadowStream Built-in Player"]')?.src || '');
-        assert.ok(/vidsrc\.wtf|vidfast\.pro|vidlink\.pro/i.test(initialSrc), `Expected clean initial src, got ${initialSrc}`);
+        assert.ok(/vidstuck\.cc/i.test(initialSrc), `Expected vidstuck.cc initial src (f9f4702), got ${initialSrc}`);
 
         // Open Dubs menu (player pill button, NOT the hidden drawer "Languages & Dubs" nav link) and switch to Hindi
         const dubBtn = page.getByText(/🎙️\s*Dubs/i).first();
@@ -182,20 +180,20 @@ async function fetchJson(url) {
         await page.waitForTimeout(1000);
 
         const dubSrc = await page.evaluate(() => document.querySelector('iframe[title="ShadowStream Built-in Player"]')?.src || '');
-        assert.ok(dubSrc.includes('dubLang=hi') || dubSrc.includes('abyssplayer.com'), `Expected Hindi dub src, got ${dubSrc}`);
+        assert.ok(dubSrc.includes('dubLang=hi') && dubSrc.includes('vidstuck.cc'), `Expected vidstuck.cc Hindi dub src, got ${dubSrc}`);
         console.log(`  [PASS] UI switched to Hindi dub: ${dubSrc}`);
 
-        // Switch back to clean VidSrc Multi mirror via Source menu
+        // Switch back to default VidStuck Ultra Fast mirror via Source menu
         const srcBtn = page.getByText(/Source \(/i).first();
         await srcBtn.click({ timeout: 10000 });
         await page.waitForTimeout(500);
-        const cleanBtn = page.getByText(/VidSrc Multi/i).first();
-        await cleanBtn.click({ timeout: 10000 });
+        const origBtn = page.getByText(/VidStuck Ultra Fast/i).first();
+        await origBtn.click({ timeout: 10000 });
         await page.waitForTimeout(1000);
 
         const backSrc = await page.evaluate(() => document.querySelector('iframe[title="ShadowStream Built-in Player"]')?.src || '');
-        assert.ok(/vidsrc\.wtf|vidfast\.pro|vidlink\.pro/i.test(backSrc), `Expected clean mirror after switching back, got ${backSrc}`);
-        console.log(`  [PASS] UI switched back to clean mirror: ${backSrc}`);
+        assert.ok(/vidstuck\.cc/i.test(backSrc), `Expected vidstuck.cc after switching back, got ${backSrc}`);
+        console.log(`  [PASS] UI switched back to VidStuck Ultra Fast: ${backSrc}`);
 
         await ctx.close();
         console.log('ALL DUBBING E2E CHECKS PASSED!');

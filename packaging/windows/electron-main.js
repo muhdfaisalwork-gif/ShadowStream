@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 const APP_URL = 'https://ssmoviestvs.site';
-const APP_VERSION_CODE = 290;
+const APP_VERSION_CODE = 291;
 const FALLBACK_INSTALLER_URL = 'https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe';
 
 let autoUpdater = null;
@@ -80,11 +80,6 @@ const THROWAWAY_TLDS = [
 // Allowlist of verified streaming hosts, CDNs, and media services
 const ALLOWED_STREAM_HOSTS = [
     'ssmoviestvs.site',
-    'vidnest.fun',
-    'vidsrc.wtf',
-    'vidfast.pro',
-    'player.abyssplayer.com',
-    'abyssplayer.com',
     'vidstuck.cc',
     'nontongo.win',
     'vidsrc.to',

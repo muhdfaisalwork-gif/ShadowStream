@@ -1,11 +1,11 @@
 {
-  "version": "2.4.50",
-  "versionCode": 290,
+  "version": "2.4.51",
+  "versionCode": 291,
   "minVersion": "1.0.0",
   "name": "ShadowStream",
-  "releaseDate": "2026-12-19",
+  "releaseDate": "2026-12-22",
   "apkUrl": "https://ssmoviestvs.site/downloads/ShadowStream.apk",
   "desktopUrl": "https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe",
   "iosUrl": "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
-  "releaseNotes": "v2.4.50: Clean zero-popup default players (VidNest, VidSrc Multi, VidFast), fixed search ranking & director filmographies, added Plot Twist Masterpieces collection, fixed movie/TV/anime dubbing switching, and synced native AdShield rules."
+  "releaseNotes": "v2.4.51: Restored original video players and provider rotation, while keeping enhanced cross-platform AdShield blocklists, fixed search/director ranking, Plot Twist Masterpieces collection, and anime movie dub lookup."
 }
