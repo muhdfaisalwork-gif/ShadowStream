@@ -335,7 +335,7 @@ export default {
           return new Response(null, { status: 204, headers: corsHeaders });
         }
 
-        const FRESH_TTL_MS = 6 * 60 * 60 * 1000;
+        const FRESH_TTL_MS = 1 * 60 * 60 * 1000;
         let cachedStatic = null;
         if (env.ASSETS) {
           try {
@@ -412,7 +412,7 @@ export default {
           return new Response(null, { status: 204, headers: corsHeaders });
         }
 
-        const FRESH_TTL_MS = 6 * 60 * 60 * 1000;
+        const FRESH_TTL_MS = 1 * 60 * 60 * 1000;
         let staticData = null;
         if (env.ASSETS) {
           try {

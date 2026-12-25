@@ -69,11 +69,15 @@ import {
     buildIslamicAvailability
 } from "./islamic_catalog";
 
+import { runHourlyCatalogSync, isAuthorizedSyncRequest } from "./hourlySync";
+
 export interface Env {
 
     CATALOG: R2Bucket;
 
     RELEASES?: R2Bucket;
+
+    SYNC_TOKEN?: string;
 
 }
 
@@ -3725,7 +3729,7 @@ async function fetchRawTitleSeasons(found: any, env: Env): Promise<any[]> {
                                     });
                                 }
                             }
-                            timedSmallCache.set(cacheKey, { value: seasons, expiresAt: Date.now() + 2 * 60 * 60 * 1000 });
+                            timedSmallCache.set(cacheKey, { value: seasons, expiresAt: Date.now() + 1 * 60 * 60 * 1000 });
                         } catch {
                             // keep static shard seasons if live check fails
                         }
@@ -5197,6 +5201,45 @@ export default {
             }
 
 
+
+            if (normPath === "/sync-status") {
+                try {
+                    const obj = await env.CATALOG.get(R2_PREFIX + "hourly-sync-status.json");
+                    if (!obj) {
+                        return jsonResponse({ ok: false, schedule: "0 * * * *", message: "No hourly sync recorded yet" }, 200, { "Cache-Control": "no-store" });
+                    }
+                    return jsonResponse(JSON.parse(await obj.text()), 200, { "Cache-Control": "no-store" });
+                } catch (e: any) {
+                    return jsonResponse({ ok: false, error: e?.message || "Failed to load sync status" }, 500, { "Cache-Control": "no-store" });
+                }
+            }
+
+            if (normPath === "/latest-releases") {
+                try {
+                    const obj = await env.CATALOG.get(R2_PREFIX + "latest-releases.json");
+                    if (!obj) {
+                        return jsonResponse({ updatedAt: null, movies: [], tv: [], airingToday: [], anime: [], animation: [] }, 200, { "Cache-Control": "public, max-age=300" });
+                    }
+                    return jsonResponse(JSON.parse(await obj.text()), 200, { "Cache-Control": "public, max-age=300" });
+                } catch (e: any) {
+                    return jsonResponse({ updatedAt: null, error: e?.message || "Failed to load latest releases", movies: [], tv: [], airingToday: [], anime: [], animation: [] }, 500);
+                }
+            }
+
+            if (normPath === "/internal/hourly-sync" && req.method === "POST") {
+                if (!isAuthorizedSyncRequest(req, env.SYNC_TOKEN)) {
+                    return jsonResponse({ error: "Forbidden" }, 403, { "Cache-Control": "no-store" });
+                }
+                const status = await runHourlyCatalogSync(env, {
+                    fetchTmdb: fetchTmdbWithRotation,
+                    clearCaches: () => {
+                        timedSmallCache.delete("categories.json");
+                        timedSmallCache.delete("trending-countries.json");
+                        timedSmallCache.delete("meta.json");
+                    },
+                });
+                return jsonResponse(status, status.ok ? 200 : 207, { "Cache-Control": "no-store" });
+            }
 
             if (normPath === "/trending" || normPath === "/trending-countries") {
                 const rawCountry = (params.get("country") || "GLOBAL").trim();
@@ -6923,6 +6966,30 @@ export default {
             return errorResponse(msg, 500);
 
         }
+
+    },
+
+    async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+
+        ctx.waitUntil(
+
+            runHourlyCatalogSync(env, {
+
+                fetchTmdb: fetchTmdbWithRotation,
+
+                clearCaches: () => {
+
+                    timedSmallCache.delete("categories.json");
+
+                    timedSmallCache.delete("trending-countries.json");
+
+                    timedSmallCache.delete("meta.json");
+
+                },
+
+            })
+
+        );
 
     },
 

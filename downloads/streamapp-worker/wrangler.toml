@@ -13,3 +13,7 @@ preview_bucket_name = "streamapp-catalog"
 binding = "RELEASES"
 bucket_name = "streamapp-releases"
 preview_bucket_name = "streamapp-releases"
+
+# 24/7 hourly catalog sync cron trigger (Cloudflare Workers Paid plan)
+[triggers]
+crons = ["0 * * * *"]
