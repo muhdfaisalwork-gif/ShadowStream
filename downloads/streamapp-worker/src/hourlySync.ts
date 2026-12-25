@@ -48,7 +48,7 @@ export const PLATFORM_PROVIDER_RAILS: Array<{ id: string; providers: string; wat
     { id: "on-hulu", providers: "15", watchRegion: "US" },
     { id: "on-max", providers: "1899", watchRegion: "US" },
     { id: "on-apple-tv", providers: "350", watchRegion: "US" },
-    { id: "on-paramount-plus", providers: "531", watchRegion: "US" },
+    { id: "on-paramount-plus", providers: "531|2303|582|1853", watchRegion: "US" },
     { id: "on-peacock", providers: "386", watchRegion: "US" },
 ];
 
@@ -342,9 +342,12 @@ export async function runHourlyCatalogSync(
         airingTodayRaw.map((r) => mapTmdbToCatalogItem(r, "tv", { status: "ongoing", today }))
     );
 
+    const recentAiringTodayRaw = airingTodayRaw.filter(
+        (r) => r && typeof r.first_air_date === "string" && r.first_air_date >= recentCutoff
+    );
     const latestTvItems = dedupeItems([
-        ...airingTodayRaw.map((r) => mapTmdbToCatalogItem(r, "tv", { status: "ongoing", today })),
         ...recentTvRaw.map((r) => mapTmdbToCatalogItem(r, "tv", { status: "ongoing", today })),
+        ...recentAiringTodayRaw.map((r) => mapTmdbToCatalogItem(r, "tv", { status: "ongoing", today })),
     ]);
 
     const ongoingTvItems = dedupeItems(

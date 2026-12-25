@@ -54,12 +54,12 @@ PLATFORM_PROVIDERS = {
     "hulu": "15",
     "max": "1899",
     "apple-tv-plus": "350",
-    "paramount-plus": "531",
+    "paramount-plus": "531|2303|582|1853",
     "peacock": "386",
     "crunchyroll": "283",
 }
 
-# Major countries for 4-hourly country-wise trending
+# Major countries for hourly country-wise trending
 TRENDING_COUNTRIES = [
     "US", "GB", "IN", "PK", "KR", "JP", "TR", "EG", "NG", "FR",
     "DE", "ES", "BR", "MX", "CA", "AU", "ID", "TH", "PH", "SA", "AE", "CN",

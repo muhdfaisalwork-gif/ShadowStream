@@ -22,7 +22,7 @@
  * than a visible network error the player can retry.
  */
 
-const VERSION = 'v65';
+const VERSION = 'v66';
 const SHELL_CACHE = `shadowstream-shell-${VERSION}`;
 const STATIC_CACHE = `shadowstream-static-${VERSION}`;
 const CATALOG_CACHE = `shadowstream-catalog-${VERSION}`;
@@ -115,6 +115,7 @@ self.addEventListener('fetch', (event) => {
         url.pathname.startsWith('/api/v1/resolve') ||
         url.pathname.startsWith('/stream/resolve') ||
         url.pathname.startsWith('/health/providers') ||
+        url.pathname.startsWith('/api/v1/sync-status') ||
         url.pathname.startsWith('/version.json') ||
         url.pathname.startsWith('/api/v1/version.json') ||
         url.pathname.startsWith('/app-version') ||
@@ -174,9 +175,19 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Tier 2a: Seasons endpoints — NETWORK-FIRST.
-    // Never serve stale or empty seasons caches to visitors.
-    if (url.pathname.includes('/seasons')) {
+    // Tier 2a: Live hourly feeds & seasons — NETWORK-FIRST.
+    // Never serve stale categories, trending, latest releases, schedules, or seasons
+    // on first load after an hourly Worker cron refresh; cache is offline fallback only.
+    if (
+        url.pathname.includes('/seasons') ||
+        url.pathname === '/api/v1/categories' ||
+        url.pathname === '/api/v1/categories.json' ||
+        url.pathname === '/api/v1/trending' ||
+        url.pathname === '/api/v1/trending-countries' ||
+        url.pathname === '/api/v1/latest-releases' ||
+        url.pathname === '/api/v1/schedule/today' ||
+        url.pathname === '/api/v1/sports/hub'
+    ) {
         event.respondWith(
             fetch(request)
                 .then((res) => {

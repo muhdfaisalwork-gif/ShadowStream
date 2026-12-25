@@ -125,7 +125,12 @@ try {
                 if (endpoint === 'trending/all/day') return { results: makeFakeResults('Trend', 'movie', 15) };
                 if (endpoint === 'movie/now_playing') return { results: makeFakeResults('NowPlay', 'movie', 12) };
                 if (endpoint === 'movie/upcoming') return { results: makeFakeResults('Soon', 'movie', 12).map((x) => ({ ...x, release_date: '2027-01-10' })) };
-                if (endpoint === 'tv/airing_today') return { results: makeFakeResults('Air', 'tv', 12) };
+                if (endpoint === 'tv/airing_today') return {
+                    results: [
+                        { id: 99001, name: 'Legacy Soap 1960', first_air_date: '1960-12-09', media_type: 'tv', vote_average: 5.5, vote_count: 50, popularity: 900, overview: 'Old soap', poster_path: '/soap.jpg', genre_ids: [10766], original_language: 'en' },
+                        ...makeFakeResults('Air', 'tv', 12),
+                    ],
+                };
                 if (endpoint === 'tv/on_the_air') return { results: makeFakeResults('OnAir', 'tv', 12) };
                 if (endpoint === 'discover/tv' && params.with_genres === '16') return { results: makeFakeResults('Anime', 'tv', 12, true) };
                 if (endpoint === 'discover/movie' && params.with_genres === '16') return { results: makeFakeResults('Anim', 'movie', 12, true) };
@@ -149,6 +154,10 @@ try {
     assert.equal(cats.find((c) => c.id === 'universal-pictures').items[0].title, 'Keep Universal');
     assert.equal(cats.find((c) => c.id === 'trending-today').items.length, 15);
     assert.equal(cats.find((c) => c.id === 'anime-picks').items[0].isAnime, true);
+    assert.equal(PLATFORM_PROVIDER_RAILS.find((p) => p.id === 'on-paramount-plus').providers, '531|2303|582|1853');
+    const latestTvIds = cats.find((c) => c.id === 'latest-tv').items.map((x) => x.id);
+    assert.equal(latestTvIds.includes(99001), false, 'Legacy 1960 daily soap must not pollute latest-tv');
+    assert.ok(cats.find((c) => c.id === 'latest-tv').items[0].title.startsWith('NewTv'), 'Recent TV series must lead latest-tv');
 
     // Ensure zero banned hosts anywhere in refreshed availability
     for (const c of cats) {

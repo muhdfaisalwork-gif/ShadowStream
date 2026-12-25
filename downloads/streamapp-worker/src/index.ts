@@ -5388,7 +5388,7 @@ export default {
                             collection: "director-christopher-nolan"
                         });
                     }
-                    return jsonResponse(cats);
+                    return jsonResponse(cats, 200, { "Cache-Control": "public, max-age=300" });
                 } catch (_) {
                     return streamR2("categories.json", env);
                 }

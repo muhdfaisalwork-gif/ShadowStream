@@ -617,7 +617,7 @@ export default function HomeScreen({ navigation }) {
                                 <Text style={styles.sectionMeta}>Explore {selectedTrendingCountry} ❯</Text>
                             </TouchableOpacity>
                         ) : (
-                            <Text style={styles.sectionMeta}>4h Live Sync</Text>
+                            <Text style={styles.sectionMeta}>1h Live Sync</Text>
                         )}
                     </View>
                     <ScrollView

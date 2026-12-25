@@ -577,7 +577,7 @@ def export_titles_by_country(conn: sqlite3.Connection, outdir: str, limit_per_co
 
 def export_trending_countries(conn: sqlite3.Connection, outdir: str, genre_map: dict, country_map: dict,
                               availability_map: dict, watch_provider_map: dict, limit: int = 24) -> None:
-    """Export precomputed global & per-country trending lists (updated every 4h)."""
+    """Export precomputed global & per-country trending lists (updated hourly)."""
     has_tr = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trending_ranks'").fetchone())
     payload: dict[str, list[dict]] = {}
     if has_tr:
