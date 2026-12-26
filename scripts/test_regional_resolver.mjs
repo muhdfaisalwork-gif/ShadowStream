@@ -39,6 +39,8 @@ try {
         parseDurationSeconds,
         scoreVideoCandidate,
         resolveYouTubeFullVideo,
+        resolveYouTubeFullVideos,
+        checkYouTubeEmbeddable,
         resolveDailymotionFullVideo,
         buildPlayImdbMirror,
         titlesMatch,
@@ -174,6 +176,42 @@ try {
     assert.equal(shouldAttachSecondaryRegionalFallback(['US'], 2010), false);
     assert.equal(shouldAttachSecondaryRegionalFallback(['IN'], 2025), false);
     console.log('[PASS] 8-9. Pre-2023 #ep, Turkish bölüm, Special Show rejection, compilation cap & global fallback passed.');
+
+    // 10. Content-ID embed-block detection (skips UNPLAYABLE Hum Network embed, picks playable alt!)
+    const blockedEpr = JSON.stringify({ previewPlayabilityStatus: { status: 'UNPLAYABLE', reason: 'Blocked' } });
+    const okEpr = JSON.stringify({ previewPlayabilityStatus: { status: 'OK', playableInEmbed: true } });
+    const blockedHtml = `"PLAYER_VARS":{"embedded_player_response":${JSON.stringify(blockedEpr)},"foo":1}`;
+    const okHtml = `"PLAYER_VARS":{"embedded_player_response":${JSON.stringify(okEpr)},"foo":1}`;
+
+    assert.equal(await checkYouTubeEmbeddable('ML0CxZzkdJ4', async () => new Response(blockedHtml, { status: 200 })), false);
+    assert.equal(await checkYouTubeEmbeddable('w_N5-AcoPOQ', async () => new Response(okHtml, { status: 200 })), true);
+
+    const shehrYtData = {
+        contents: [
+            { videoRenderer: { videoId: 'ML0CxZzkdJ4', title: { runs: [{ text: 'Shehr e Zaat Episode #01 HUM TV Drama' }] }, ownerText: { runs: [{ text: 'HUM TV' }] }, lengthText: { simpleText: '37:27' } } },
+            { videoRenderer: { videoId: 'w_N5-AcoPOQ', title: { runs: [{ text: 'Shehr e Zaat Episode 01 HUM TV Drama' }] }, ownerText: { runs: [{ text: 'Shehr e Zaat Drama' }] }, lengthText: { simpleText: '35:44' } } },
+        ],
+    };
+    const pickedPlayable = await resolveYouTubeFullVideos({
+        title: 'Shehr-e-Zaat',
+        type: 'tv',
+        episode: 1,
+        network: 'HUM TV',
+        fetchImpl: async (url) => {
+            const u = String(url);
+            if (u.includes('/results?')) return new Response(`<script>var ytInitialData = ${JSON.stringify(shehrYtData)};</script>`, { status: 200 });
+            if (u.includes('ML0CxZzkdJ4')) return new Response(blockedHtml, { status: 200 });
+            if (u.includes('w_N5-AcoPOQ')) return new Response(okHtml, { status: 200 });
+            return new Response('', { status: 404 });
+        },
+    });
+    assert.equal(pickedPlayable.length, 1);
+    assert.ok(pickedPlayable[0].url.includes('w_N5-AcoPOQ'), 'Must skip UNPLAYABLE ML0CxZzkdJ4 and pick playable w_N5-AcoPOQ');
+
+    // Also confirm 15m "Last Scene" clip is rejected
+    const lastSceneClip = { id: 'lpeoq34FBGg', title: 'Love Will Never Die - Last Scene Of Meray Paas Tum Ho', channel: 'ARY Digital HD', durationSeconds: 934, allowEmbed: true };
+    assert.equal(scoreVideoCandidate(lastSceneClip, { title: 'Mere Paas Tum Ho', type: 'tv', episode: 1 }), null);
+    console.log('[PASS] 10. Content-ID embed-block skipping & clip rejection passed.');
 
     console.log('ALL REGIONAL RESOLVER UNIT TESTS PASSED!');
 } finally {

@@ -11,7 +11,7 @@
 
 export interface RegionalStreamMirror {
     label: string;
-    provider: "youtube_official" | "dailymotion_regional" | "playimdb";
+    provider: "youtube_official" | "youtube_alt" | "dailymotion_regional" | "playimdb";
     url: string;
     format: "embed";
     quality: string;
@@ -66,7 +66,7 @@ const CHROME_UA =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
 
 const REJECT_TITLE_REGEX =
-    /\b(promo|teaser|trailer|highlights?|review|reaction|ost|bts|behind the scenes|shorts|recap|explained|making of|special show|talk show|interview|press conference|mega episode|compilation|all episodes|full drama|best scenes|moments|mashup|whatsapp|status|episode preview)\b/i;
+    /\b(promo|teaser|trailer|highlights?|review|reaction|ost|bts|behind the scenes|shorts|recap|explained|making of|special show|talk show|interview|press conference|mega episode|compilation|all episodes|full drama|best scenes?|last scene|scene|viewers? choice|clip|cut|best of|dialogue|monologue|moments|mashup|whatsapp|status|episode preview|song|lyrical|jukebox)\b/i;
 
 export function normalizeTitle(text: string): string {
     return String(text || "")
@@ -215,7 +215,7 @@ function getMinDurationSeconds(mediaType: string): number {
     const t = String(mediaType || "tv").toLowerCase();
     if (t === "movie") return 3000; // 50 min
     if (t === "anime") return 720; // 12 min
-    return 900; // 15 min for TV drama episodes
+    return 1200; // 20 min for TV drama episodes (filters out 15m scenes/clips)
 }
 
 function tokenize(text: string): string[] {
@@ -418,7 +418,57 @@ async function runYouTubeQuery(
         .sort((a, b) => b.score - a.score);
 }
 
-export async function resolveYouTubeFullVideo(opts: {
+/**
+ * Detects BOTH uploader-disabled embeds AND Content-ID domain-level embed blocks
+ * (e.g., "Hum Network, who has blocked it from display on this website or application").
+ * Falls back to oEmbed only when PLAYER_VARS is absent (e.g. unit test mocks).
+ */
+export async function checkYouTubeEmbeddable(
+    videoId: string,
+    fetchImpl: typeof fetch = fetch
+): Promise<boolean> {
+    try {
+        const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0`;
+        const res = await fetchWithTimeout(
+            embedUrl,
+            {
+                headers: {
+                    "User-Agent": CHROME_UA,
+                    Referer: "https://ssmoviestvs.site/",
+                    "Accept-Language": "en-US,en;q=0.9",
+                },
+            },
+            3000,
+            fetchImpl
+        );
+        if (res.ok) {
+            const html = await res.text();
+            const eprMatch = html.match(/"embedded_player_response"\s*:\s*("(?:\\.|[^"\\])*")/);
+            if (eprMatch) {
+                try {
+                    const epr = JSON.parse(JSON.parse(eprMatch[1]));
+                    const pps = epr?.previewPlayabilityStatus;
+                    if (pps && typeof pps.status === "string") {
+                        return pps.status === "OK" && pps.playableInEmbed !== false;
+                    }
+                } catch {
+                    // fall through to oEmbed check below
+                }
+            }
+        }
+    } catch {
+        // fall through to oEmbed check below
+    }
+    try {
+        const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`;
+        const oeRes = await fetchWithTimeout(oembedUrl, { headers: { "User-Agent": CHROME_UA } }, 2500, fetchImpl);
+        return oeRes.ok;
+    } catch {
+        return false;
+    }
+}
+
+export async function resolveYouTubeFullVideos(opts: {
     title: string;
     type?: string;
     season?: number;
@@ -426,16 +476,18 @@ export async function resolveYouTubeFullVideo(opts: {
     totalEpisodes?: number;
     network?: string;
     year?: number | string | null;
+    maxResults?: number;
     fetchImpl?: typeof fetch;
-}): Promise<RegionalStreamMirror | null> {
+}): Promise<RegionalStreamMirror[]> {
     const title = String(opts.title || "").trim();
-    if (!title) return null;
+    if (!title) return [];
     const fetchImpl = opts.fetchImpl || fetch;
     const mediaType = String(opts.type || "tv").toLowerCase();
     const isMovie = mediaType === "movie";
     const ep = Math.max(1, Number(opts.episode || 1) || 1);
     const net = String(opts.network || "").trim();
     const yearStr = opts.year ? String(opts.year).trim() : "";
+    const maxResults = Math.max(1, Math.min(2, Number(opts.maxResults || 2)));
 
     const primaryQuery = isMovie
         ? `"${title}" ${yearStr} full movie`.trim()
@@ -448,8 +500,8 @@ export async function resolveYouTubeFullVideo(opts: {
             fetchImpl
         );
 
-        // Retry with unquoted / alternate spelling query if no strong match (e.g. "Episode #02", "Last Episode", "Meray"/"Sheher")
-        if (scored.length === 0 || scored[0].score < 120) {
+        // Retry with unquoted / alternate spelling query if fewer than 2 strong candidates
+        if (scored.length < 2 || scored[0].score < 120) {
             const altTitle = generateTitleVariants(title).find((v) => v !== title) || title;
             const retryQuery = isMovie
                 ? `${altTitle} full movie`.trim()
@@ -471,33 +523,53 @@ export async function resolveYouTubeFullVideo(opts: {
             scored.sort((a, b) => b.score - a.score);
         }
 
-        // Verify top 3 candidates via YouTube oEmbed to confirm embeddability
-        for (const { cand } of scored.slice(0, 3)) {
-            try {
-                const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${cand.id}`)}&format=json`;
-                const oeRes = await fetchWithTimeout(oembedUrl, { headers: { "User-Agent": CHROME_UA } }, 2500, fetchImpl);
-                if (oeRes.ok) {
-                    return {
-                        label: "▶ Official YouTube (HD)",
-                        provider: "youtube_official",
-                        url: `https://www.youtube-nocookie.com/embed/${cand.id}?autoplay=1&rel=0`,
-                        format: "embed",
-                        quality: "1080p",
-                        language: "en",
-                        languageName: cand.channel || "Official YouTube",
-                        isRegional: true,
-                        channel: cand.channel,
-                        durationSeconds: cand.durationSeconds,
-                    };
-                }
-            } catch {
-                // try next candidate
+        // Verify top 6 candidates in parallel batches of 3 using real embed HTML playability check
+        // so Hum Network / broadcaster Content-ID blocks (status: UNPLAYABLE) are skipped automatically.
+        const verified: RegionalStreamMirror[] = [];
+        const pool = scored.slice(0, 6);
+        for (let i = 0; i < pool.length && verified.length < maxResults; i += 3) {
+            const batch = pool.slice(i, i + 3);
+            const checks = await Promise.all(
+                batch.map(async ({ cand }) => ({
+                    cand,
+                    ok: await checkYouTubeEmbeddable(cand.id, fetchImpl),
+                }))
+            );
+            for (const { cand, ok } of checks) {
+                if (!ok) continue;
+                verified.push({
+                    label: verified.length === 0 ? "▶ Official YouTube (HD)" : "▶ YouTube Alt Mirror (HD)",
+                    provider: verified.length === 0 ? "youtube_official" : "youtube_alt",
+                    url: `https://www.youtube-nocookie.com/embed/${cand.id}?autoplay=1&rel=0`,
+                    format: "embed",
+                    quality: "1080p",
+                    language: "en",
+                    languageName: cand.channel || "YouTube",
+                    isRegional: true,
+                    channel: cand.channel,
+                    durationSeconds: cand.durationSeconds,
+                });
+                if (verified.length >= maxResults) break;
             }
         }
-        return null;
+        return verified;
     } catch {
-        return null;
+        return [];
     }
+}
+
+export async function resolveYouTubeFullVideo(opts: {
+    title: string;
+    type?: string;
+    season?: number;
+    episode?: number;
+    totalEpisodes?: number;
+    network?: string;
+    year?: number | string | null;
+    fetchImpl?: typeof fetch;
+}): Promise<RegionalStreamMirror | null> {
+    const list = await resolveYouTubeFullVideos({ ...opts, maxResults: 1 });
+    return list[0] || null;
 }
 
 export async function resolveDailymotionFullVideo(opts: {
