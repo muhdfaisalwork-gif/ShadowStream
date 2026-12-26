@@ -1,11 +1,12 @@
 /**
  * regionalResolver.ts — Full-length official YouTube & Dailymotion resolver
- * for regional/country-wise dramas, movies, and animations, plus PlayIMDb
+ * for regional/country-wise dramas, movies, and animations, TMDB-ID collision
+ * self-healing (e.g., older pre-2023 PK/TR/IN/KR/global dramas whose static
+ * catalog tmdbId collided with a completely different show), plus PlayIMDb
  * (player.imdb.su) IMDb-backed fallback mirror builder.
  *
  * Non-regional Hollywood/Western/Anime releases keep their existing mirror
- * order untouched; regional-first titles (e.g., PK/BD/TR/EG/TH/PH/ID/NG or
- * official YouTube drama networks) prepend verified full-length embeds.
+ * order untouched.
  */
 
 export interface RegionalStreamMirror {
@@ -25,21 +26,37 @@ export const REGIONAL_YOUTUBE_FIRST_COUNTRIES = new Set<string>([
     "PK", "BD", "NG", "TR", "EG", "SA", "AE", "TH", "PH", "ID", "IR", "LK", "NP", "MY",
 ]);
 
+/** Secondary regional countries: keep VidStuck #1 for modern hits, auto-attach YT/DM for pre-2023 titles. */
+export const SECONDARY_REGIONAL_COUNTRIES = new Set<string>([
+    "IN", "KR", "CN", "TW", "HK", "VN", "JP", "BR", "MX", "ES", "FR", "IT", "DE", "RU",
+    "AR", "CO", "PE", "CL", "PL", "UA", "KZ", "UZ", "DZ", "MA", "TN", "JO", "LB", "KW",
+    "QA", "GH", "KE", "ZA",
+]);
+
 export const YOUTUBE_DRAMA_NETWORKS: string[] = [
     "ary digital",
     "hum tv",
+    "hum classics",
     "har pal geo",
     "geo entertainment",
     "green entertainment",
     "express tv",
+    "a-plus",
+    "urdu 1",
     "trt",
+    "tabii",
+    "kanal d",
     "atv",
+    "show tv",
+    "star tv",
     "gmmtv",
     "abs-cbn",
+    "gma network",
     "mbc",
     "zee tv",
     "colors",
     "sony",
+    "star plus",
     "muse asia",
     "ani-one",
 ];
@@ -49,7 +66,101 @@ const CHROME_UA =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
 
 const REJECT_TITLE_REGEX =
-    /\b(promo|teaser|trailer|highlights?|review|reaction|ost|bts|behind the scenes|shorts|recap|explained|making of)\b/i;
+    /\b(promo|teaser|trailer|highlights?|review|reaction|ost|bts|behind the scenes|shorts|recap|explained|making of|special show|talk show|interview|press conference|mega episode|compilation|all episodes|full drama|best scenes|moments|mashup|whatsapp|status|episode preview)\b/i;
+
+export function normalizeTitle(text: string): string {
+    return String(text || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+}
+
+export function generateTitleVariants(title: string): string[] {
+    const base = String(title || "").trim();
+    if (!base) return [];
+    const set = new Set<string>([base]);
+    const spaced = base.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+    if (spaced) set.add(spaced);
+    // Common Urdu/South-Asian transliteration variants
+    if (/\bmeray\b/i.test(spaced)) set.add(spaced.replace(/\bmeray\b/gi, "Mere"));
+    if (/\bmere\b/i.test(spaced)) set.add(spaced.replace(/\bmere\b/gi, "Meray"));
+    if (/\bshehr\b/i.test(spaced)) set.add(spaced.replace(/\bshehr\b/gi, "Sheher"));
+    if (/\bsheher\b/i.test(spaced)) set.add(spaced.replace(/\bsheher\b/gi, "Shehr"));
+    if (/\bdiyar\b/i.test(spaced)) set.add(spaced.replace(/\bdiyar\b/gi, "Dayar"));
+    if (/\bask\s+i\b/i.test(spaced)) set.add(spaced.replace(/\bask\s+i\b/gi, "Aşk-ı"));
+    return Array.from(set);
+}
+
+export function titlesMatch(expected: string, actual: string): boolean {
+    const normA = normalizeTitle(expected);
+    const normB = normalizeTitle(actual);
+    if (!normA || !normB) return false;
+    if (normA === normB) return true;
+    // Check transliteration-normalized equality (e.g., "meray" vs "mere", "shehr" vs "sheher")
+    const canon = (s: string) =>
+        s.replace(/\bmeray\b/g, "mere").replace(/\bsheher\b/g, "shehr").replace(/\bdiyar\b/g, "dayar");
+    const cA = canon(normA);
+    const cB = canon(normB);
+    if (cA === cB) return true;
+    if (cA.includes(cB) && cB.length >= 5) return true;
+    if (cB.includes(cA) && cA.length >= 5) return true;
+
+    const tokA = cA.split(" ").filter((w) => w.length >= 2);
+    const tokB = new Set(cB.split(" ").filter((w) => w.length >= 2));
+    if (tokA.length === 0 || tokB.size === 0) return false;
+    const overlap = tokA.filter((w) => tokB.has(w)).length / tokA.length;
+    return overlap >= 0.6;
+}
+
+export function pickBestTmdbMatch(
+    results: any[],
+    opts: { title: string; year?: number | null; originCountries?: string[] }
+): any | null {
+    if (!Array.isArray(results) || results.length === 0) return null;
+    const expectedYear = opts.year && Number.isFinite(Number(opts.year)) ? Number(opts.year) : null;
+    const wantCountries = new Set((opts.originCountries || []).map((c) => String(c || "").toUpperCase()));
+
+    let best: any = null;
+    let bestScore = -1;
+
+    for (const r of results) {
+        if (!r || !r.id) continue;
+        const candName = String(r.name || r.title || "");
+        const origName = String(r.original_name || r.original_title || "");
+        const matchedTitle = titlesMatch(opts.title, candName) || titlesMatch(opts.title, origName);
+        if (!matchedTitle) continue;
+
+        let score = 50;
+        const normExp = normalizeTitle(opts.title);
+        if (normalizeTitle(candName) === normExp || normalizeTitle(origName) === normExp) {
+            score += 40;
+        }
+        const candDate = String(r.first_air_date || r.release_date || "");
+        const candYear = candDate.length >= 4 ? Number.parseInt(candDate.slice(0, 4), 10) : null;
+        if (expectedYear && candYear) {
+            const diff = Math.abs(candYear - expectedYear);
+            if (diff === 0) score += 35;
+            else if (diff <= 1) score += 20;
+            else if (diff <= 2) score += 10;
+            else score -= 30;
+        }
+        if (wantCountries.size > 0 && Array.isArray(r.origin_country)) {
+            if (r.origin_country.some((c: string) => wantCountries.has(String(c || "").toUpperCase()))) {
+                score += 30;
+            }
+        }
+        score += Math.min(10, (Number(r.popularity) || 0) / 10);
+
+        if (score > bestScore) {
+            bestScore = score;
+            best = r;
+        }
+    }
+
+    return bestScore >= 60 ? best : null;
+}
 
 export function shouldPrioritizeRegional(
     originCountries: string[] = [],
@@ -69,6 +180,20 @@ export function shouldPrioritizeRegional(
                 return true;
             }
         }
+    }
+    return false;
+}
+
+export function shouldAttachSecondaryRegionalFallback(
+    originCountries: string[] = [],
+    year?: number | string | null
+): boolean {
+    const y = year ? Number.parseInt(String(year).slice(0, 4), 10) : null;
+    if (y && Number.isFinite(y) && y < 2023) {
+        return originCountries.some((c) => {
+            const code = String(c || "").trim().toUpperCase();
+            return REGIONAL_YOUTUBE_FIRST_COUNTRIES.has(code) || SECONDARY_REGIONAL_COUNTRIES.has(code);
+        });
     }
     return false;
 }
@@ -94,7 +219,7 @@ function getMinDurationSeconds(mediaType: string): number {
 }
 
 function tokenize(text: string): string[] {
-    return (String(text || "").toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => w.length >= 2);
+    return (normalizeTitle(text).match(/[a-z0-9]+/g) || []).filter((w) => w.length >= 2);
 }
 
 export interface VideoCandidate {
@@ -105,9 +230,20 @@ export interface VideoCandidate {
     allowEmbed?: boolean;
 }
 
+function matchesWordToken(haystackNorm: string, token: string): boolean {
+    const re = new RegExp(`(?:^|\\s)${token}(?:$|\\s)`);
+    if (re.test(haystackNorm)) return true;
+    // Allow minor transliteration mismatch ("meray" <-> "mere", "sheher" <-> "shehr")
+    if (token === "meray" && /(?:^|\s)mere(?:$|\s)/.test(haystackNorm)) return true;
+    if (token === "mere" && /(?:^|\s)meray(?:$|\s)/.test(haystackNorm)) return true;
+    if (token === "shehr" && /(?:^|\s)sheher(?:$|\s)/.test(haystackNorm)) return true;
+    if (token === "sheher" && /(?:^|\s)shehr(?:$|\s)/.test(haystackNorm)) return true;
+    return false;
+}
+
 export function scoreVideoCandidate(
     cand: VideoCandidate,
-    opts: { title: string; type: string; episode?: number; network?: string }
+    opts: { title: string; type: string; episode?: number; totalEpisodes?: number; network?: string }
 ): number | null {
     if (!cand || !cand.id || !cand.title) return null;
     if (cand.allowEmbed === false) return null;
@@ -119,35 +255,65 @@ export function scoreVideoCandidate(
     }
 
     const tl = cand.title.toLowerCase();
+    const normTitle = normalizeTitle(cand.title);
     if (REJECT_TITLE_REGEX.test(tl)) return null;
+
+    // Prevent 3-hour mega-compilations from beating real 35-60m TV episodes (allow longer for Turkish bölüm)
+    if (mediaType !== "movie") {
+        const isTurkishLong = /b[öo]l[üu]m/i.test(tl);
+        const maxTvSec = isTurkishLong ? 10800 : 6600;
+        if (cand.durationSeconds > maxTvSec) return null;
+    }
 
     const titleTokens = tokenize(opts.title);
     if (titleTokens.length === 0) return null;
-    const matched = titleTokens.filter((w) => tl.includes(w)).length;
+    const matched = titleTokens.filter((w) => matchesWordToken(normTitle, w)).length;
     const overlap = matched / titleTokens.length;
     if (overlap < 0.6) return null;
 
     let score = overlap * 100;
 
+    // Single-token titles like "Humsafar" must NOT accidentally prefer "Mere Humsafar"
+    if (titleTokens.length === 1) {
+        const tok = titleTokens[0];
+        if (new RegExp(`\\bmere\\s+${tok}\\b|\\bmeray\\s+${tok}\\b|\\bmy\\s+${tok}\\b`, "i").test(normTitle)) {
+            score -= 60;
+        }
+    }
+
     if (mediaType === "movie") {
-        if (cand.durationSeconds >= 5100) score += 30; // >= 85 min feature length
+        if (cand.durationSeconds >= 5100) score += 30;
         if (/\bfull\s*movie\b/i.test(tl)) score += 15;
     } else {
         const ep = Number(opts.episode || 1);
-        const exactEpRe = new RegExp(`\\b(?:ep|episode)\\s*0*${ep}\\b`, "i");
+        const isFinal = Boolean(opts.totalEpisodes && ep >= opts.totalEpisodes);
+        // Handles "Episode #01", "EP 1", "Ep. 02", "Ep-02", "Ep:02", "Qist 1", "1. Bölüm", "S01E02"
+        const exactEpRe = new RegExp(
+            `(?:\\b(?:ep|episode|qist|kist|b[öo]l[üu]m)\\s*[#:\\-._]?\\s*0*${ep}\\b|\\b0*${ep}\\s*\\.?\\s*b[öo]l[üu]m\\b|\\bs0*\\d+\\s*e0*${ep}\\b)`,
+            "i"
+        );
+        const anyEpRe = /\b(?:ep|episode|qist|kist|b[öo]l[üu]m)\s*[#:\-._]?\s*\d+\b|\b\d+\s*\.?\s*b[öo]l[üu]m\b|\bs\d+\s*e\d+\b/i;
+
         if (exactEpRe.test(cand.title)) {
-            score += 60;
-        } else if (/\b(?:ep|episode)\s*\d+\b/i.test(cand.title)) {
+            score += 65;
+        } else if (isFinal && /\blast\s+episode\b|\bfinale\b/i.test(cand.title)) {
+            score += 55;
+        } else if (anyEpRe.test(cand.title)) {
             score -= 80;
+        }
+
+        // Standard episode length bonus (25–75 min)
+        if (cand.durationSeconds >= 1500 && cand.durationSeconds <= 4500) {
+            score += 20;
         }
     }
 
     const netLower = String(opts.network || "").trim().toLowerCase();
     const chLower = String(cand.channel || "").trim().toLowerCase();
     if (netLower && chLower && (chLower.includes(netLower) || netLower.includes(chLower))) {
-        score += 40;
+        score += 55;
     } else if (YOUTUBE_DRAMA_NETWORKS.some((known) => chLower.includes(known))) {
-        score += 25;
+        score += 45;
     }
 
     if (/\beng(?:lish)?\s*sub\b/i.test(tl)) score += 10;
@@ -216,11 +382,48 @@ async function fetchWithTimeout(
     }
 }
 
+async function runYouTubeQuery(
+    query: string,
+    opts: { title: string; type: string; episode: number; totalEpisodes?: number; network: string },
+    fetchImpl: typeof fetch
+): Promise<Array<{ cand: VideoCandidate; score: number }>> {
+    const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}&gl=US&hl=en`;
+    const res = await fetchWithTimeout(
+        searchUrl,
+        {
+            headers: {
+                "User-Agent": CHROME_UA,
+                "Accept-Language": "en-US,en;q=0.9",
+                Cookie: YOUTUBE_CONSENT_COOKIE,
+            },
+        },
+        4000,
+        fetchImpl
+    );
+    if (!res.ok) return [];
+    const html = await res.text();
+    const rawCands = extractYtInitialDataCandidates(html);
+    return rawCands
+        .map((cand) => ({
+            cand,
+            score: scoreVideoCandidate(cand, {
+                title: opts.title,
+                type: opts.type,
+                episode: opts.episode,
+                totalEpisodes: opts.totalEpisodes,
+                network: opts.network,
+            }),
+        }))
+        .filter((x): x is { cand: VideoCandidate; score: number } => x.score !== null && x.score >= 60)
+        .sort((a, b) => b.score - a.score);
+}
+
 export async function resolveYouTubeFullVideo(opts: {
     title: string;
     type?: string;
     season?: number;
     episode?: number;
+    totalEpisodes?: number;
     network?: string;
     year?: number | string | null;
     fetchImpl?: typeof fetch;
@@ -234,31 +437,39 @@ export async function resolveYouTubeFullVideo(opts: {
     const net = String(opts.network || "").trim();
     const yearStr = opts.year ? String(opts.year).trim() : "";
 
-    const query = isMovie
+    const primaryQuery = isMovie
         ? `"${title}" ${yearStr} full movie`.trim()
         : `"${title}" Episode ${ep} ${net} full episode`.trim();
 
     try {
-        const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}&gl=US&hl=en`;
-        const res = await fetchWithTimeout(
-            searchUrl,
-            {
-                headers: {
-                    "User-Agent": CHROME_UA,
-                    "Accept-Language": "en-US,en;q=0.9",
-                    Cookie: YOUTUBE_CONSENT_COOKIE,
-                },
-            },
-            4000,
+        let scored = await runYouTubeQuery(
+            primaryQuery,
+            { title, type: mediaType, episode: ep, totalEpisodes: opts.totalEpisodes, network: net },
             fetchImpl
         );
-        if (!res.ok) return null;
-        const html = await res.text();
-        const rawCands = extractYtInitialDataCandidates(html);
-        const scored = rawCands
-            .map((cand) => ({ cand, score: scoreVideoCandidate(cand, { title, type: mediaType, episode: ep, network: net }) }))
-            .filter((x): x is { cand: VideoCandidate; score: number } => x.score !== null && x.score >= 60)
-            .sort((a, b) => b.score - a.score);
+
+        // Retry with unquoted / alternate spelling query if no strong match (e.g. "Episode #02", "Last Episode", "Meray"/"Sheher")
+        if (scored.length === 0 || scored[0].score < 120) {
+            const altTitle = generateTitleVariants(title).find((v) => v !== title) || title;
+            const retryQuery = isMovie
+                ? `${altTitle} full movie`.trim()
+                : opts.totalEpisodes && ep >= opts.totalEpisodes
+                    ? `${altTitle} Last Episode ${net}`.trim()
+                    : `${altTitle} Episode ${ep} ${net}`.trim();
+            const retryScored = await runYouTubeQuery(
+                retryQuery,
+                { title, type: mediaType, episode: ep, totalEpisodes: opts.totalEpisodes, network: net },
+                fetchImpl
+            );
+            const seen = new Set(scored.map((s) => s.cand.id));
+            for (const item of retryScored) {
+                if (!seen.has(item.cand.id)) {
+                    scored.push(item);
+                    seen.add(item.cand.id);
+                }
+            }
+            scored.sort((a, b) => b.score - a.score);
+        }
 
         // Verify top 3 candidates via YouTube oEmbed to confirm embeddability
         for (const { cand } of scored.slice(0, 3)) {
@@ -294,6 +505,7 @@ export async function resolveDailymotionFullVideo(opts: {
     type?: string;
     season?: number;
     episode?: number;
+    totalEpisodes?: number;
     fetchImpl?: typeof fetch;
 }): Promise<RegionalStreamMirror | null> {
     const title = String(opts.title || "").trim();
@@ -325,7 +537,15 @@ export async function resolveDailymotionFullVideo(opts: {
                     durationSeconds: Number(v?.duration || 0),
                     allowEmbed: Boolean(v?.allow_embed),
                 };
-                return { cand, score: scoreVideoCandidate(cand, { title, type: mediaType, episode: ep }) };
+                return {
+                    cand,
+                    score: scoreVideoCandidate(cand, {
+                        title,
+                        type: mediaType,
+                        episode: ep,
+                        totalEpisodes: opts.totalEpisodes,
+                    }),
+                };
             })
             .filter((x): x is { cand: VideoCandidate; score: number } => x.score !== null && x.score >= 60)
             .sort((a, b) => b.score - a.score);

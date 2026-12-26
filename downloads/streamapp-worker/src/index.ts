@@ -72,9 +72,14 @@ import {
 import { runHourlyCatalogSync, isAuthorizedSyncRequest } from "./hourlySync";
 import {
     shouldPrioritizeRegional,
+    shouldAttachSecondaryRegionalFallback,
     resolveYouTubeFullVideo,
     resolveDailymotionFullVideo,
     buildPlayImdbMirror,
+    titlesMatch,
+    pickBestTmdbMatch,
+    generateTitleVariants,
+    normalizeTitle,
 } from "./regionalResolver";
 
 export interface Env {
@@ -3664,7 +3669,35 @@ async function fetchRawTitleSeasons(found: any, env: Env): Promise<any[]> {
                             return cached.value as any[];
                         }
                         try {
-                            const tvData = await fetchTmdbWithRotation(`tv/${found.tmdbId}`);
+                            let effectiveSeasonTmdb = Number(found.tmdbId);
+                            let tvData = await fetchTmdbWithRotation(`tv/${effectiveSeasonTmdb}`);
+                            const expectedShowTitle = String(found.title || found.name || "").trim();
+                            const tmdbMatchesShow = tvData && (!expectedShowTitle || titlesMatch(expectedShowTitle, String(tvData.name || "")) || titlesMatch(expectedShowTitle, String(tvData.original_name || "")));
+
+                            // Self-heal collided pre-2023 TMDB IDs (e.g. Shehr-e-Zaat 46125 -> The Prophet BR -> heal to 45009)
+                            if (expectedShowTitle && !tmdbMatchesShow) {
+                                const slugYearM = typeof found.slug === "string" ? found.slug.match(/-(\d{4})$/) : null;
+                                const wantYear = found.year || (slugYearM ? Number(slugYearM[1]) : null);
+                                const wantCountries = Array.isArray(found.countries)
+                                    ? found.countries.map((c: any) => typeof c === "string" ? c : String(c?.code || c?.iso_3166_1 || "")).filter(Boolean)
+                                    : [];
+                                let healed: any = null;
+                                for (const v of generateTitleVariants(expectedShowTitle)) {
+                                    const sRes = await fetchTmdbWithRotation("search/tv", { query: v, include_adult: "false" });
+                                    healed = pickBestTmdbMatch(sRes?.results || [], { title: expectedShowTitle, year: wantYear, originCountries: wantCountries });
+                                    if (healed) break;
+                                }
+                                if (healed && healed.id) {
+                                    effectiveSeasonTmdb = Number(healed.id);
+                                    found.tmdbId = effectiveSeasonTmdb;
+                                    tvData = await fetchTmdbWithRotation(`tv/${effectiveSeasonTmdb}`);
+                                    // Reset stale collided seasons array before loading real show episodes
+                                    seasons.length = 0;
+                                } else {
+                                    tvData = null;
+                                }
+                            }
+
                             if (tvData) {
                                 if (tvData.status && !found.status) {
                                     found.status = String(tvData.status).toLowerCase();
@@ -3682,7 +3715,7 @@ async function fetchRawTitleSeasons(found: any, env: Env): Promise<any[]> {
                                             (liveSeason.episode_count || 0) > existingEpsCount ||
                                             existingEps.some((ep: any) => !ep.thumbnail && !ep.runtime);
                                         if (needsEnrich) {
-                                            const sData = await fetchTmdbWithRotation(`tv/${found.tmdbId}/season/${sn}`);
+                                            const sData = await fetchTmdbWithRotation(`tv/${effectiveSeasonTmdb}/season/${sn}`);
                                             if (sData && Array.isArray(sData.episodes) && sData.episodes.length >= existingEpsCount && sData.episodes.length > 0) {
                                                 const existingByEpNum = new Map<number, any>();
                                                 for (const ep of existingEps) {
@@ -6476,9 +6509,23 @@ export default {
 
                 const fallbackRequested = params.get("fallback") === "1";
 
-                // Cache key for edge performance
+                // Derive expected title strictly from caller title/slug so a collided canonical catalog ID cannot hijack it
+                const slugHumanTitle = slugParam
+                    ? slugParam.replace(/-(\d{4,9})$/, "").replace(/-/g, " ").trim()
+                    : "";
+                const expectedTitleName = String(
+                    titleParam ||
+                    canonicalTitleObj?.title ||
+                    canonicalTitleObj?.name ||
+                    slugHumanTitle
+                ).trim();
+                const expectedNorm = normalizeTitle(expectedTitleName);
+                const slugYearMatch = slugParam ? slugParam.match(/-(\d{4})$/) : null;
+                const expectedYear = (canonicalTitleObj?.year && Number(canonicalTitleObj.year))
+                    || (slugYearMatch ? Number(slugYearMatch[1]) : null);
 
-                const cacheKey = `stream-res:${type}:${tmdbId || imdbId || slugParam}:${season}:${episode}:${langParam || ''}:${fallbackRequested ? 'fb' : 'std'}`;
+                // Cache key includes normalized title so two shows colliding on the same catalog tmdbId NEVER share a cache entry
+                const cacheKey = `stream-res-v2:${type}:${tmdbId || imdbId || slugParam}:${expectedNorm}:${season}:${episode}:${langParam || ''}:${fallbackRequested ? 'fb' : 'std'}`;
 
                 if (memCache.has(cacheKey)) {
 
@@ -6486,7 +6533,7 @@ export default {
 
                 }
 
-                // Extract origin countries & networks for regional playback detection (e.g. PK/TR/EG/TH dramas)
+                // Extract origin countries & networks for regional playback detection (e.g. PK/TR/EG/TH/IN/KR/global dramas)
                 const normalizeStrList = (val: any): string[] => {
                     if (!Array.isArray(val)) return [];
                     return val.map((x: any) => typeof x === "string" ? x : String(x?.iso_3166_1 || x?.code || x?.name || "")).filter(Boolean);
@@ -6495,41 +6542,110 @@ export default {
                     canonicalTitleObj?.origin_country || canonicalTitleObj?.originCountry || canonicalTitleObj?.countries || canonicalTitleObj?.production_countries
                 );
                 let titleNetworks: string[] = normalizeStrList(canonicalTitleObj?.networks);
-                const resolvedTitleName = String(
-                    titleParam || canonicalTitleObj?.title || canonicalTitleObj?.name || slugParam.replace(/-(\d{4,9})$/, '').replace(/-/g, ' ')
-                ).trim();
-                const resolvedYear = canonicalTitleObj?.year || null;
+                let resolvedTotalEpisodes: number | undefined = undefined;
+                let tmdbWasHealed = false;
+                let tmdbUnverifiedMismatch = false;
 
-                // If canonical object lacks origin countries / networks and we have a TMDB ID, check cached TMDB details
-                if ((originCountries.length === 0 || (isTv && titleNetworks.length === 0) || !imdbId) && tmdbId && /^\d+$/.test(String(tmdbId))) {
-                    const metaKey = `tmdb_origin:${isTv ? 'tv' : 'movie'}:${tmdbId}`;
+                // Validate TMDB ID against expected title & self-heal collided pre-2023 IDs across ALL countries/regions
+                if (tmdbId && /^\d+$/.test(String(tmdbId))) {
+                    const metaKey = `tmdb_verified_v2:${isTv ? 'tv' : 'movie'}:${tmdbId}:${expectedNorm}`;
                     const cachedMeta = timedSmallCache.get(metaKey);
                     let metaVal: any = (cachedMeta && cachedMeta.expiresAt > Date.now()) ? cachedMeta.value : null;
                     if (!metaVal) {
                         try {
                             const detailEndpoint = `${isTv ? 'tv' : 'movie'}/${tmdbId}`;
                             const detail = await fetchTmdbWithRotation(detailEndpoint, { append_to_response: "external_ids" });
-                            if (detail) {
+                            const tmdbTitle = String(detail?.name || detail?.title || "");
+                            const tmdbOrig = String(detail?.original_name || detail?.original_title || "");
+                            const isMatch = detail && (!expectedTitleName || titlesMatch(expectedTitleName, tmdbTitle) || titlesMatch(expectedTitleName, tmdbOrig));
+
+                            if (isMatch) {
                                 metaVal = {
+                                    tmdbId: String(detail.id || tmdbId),
+                                    imdbId: detail.external_ids?.imdb_id || detail.imdb_id || null,
                                     originCountries: normalizeStrList(detail.origin_country || detail.production_countries),
                                     networks: normalizeStrList(detail.networks),
-                                    imdbId: detail.external_ids?.imdb_id || detail.imdb_id || null,
+                                    totalEpisodes: isTv && Number(detail.number_of_episodes) > 0 ? Number(detail.number_of_episodes) : undefined,
+                                    healed: false,
+                                    mismatch: false,
+                                    matchedName: tmdbTitle,
                                 };
+                            } else if (expectedTitleName) {
+                                // Collided or 404 TMDB ID! Auto-search TMDB by title variants + year + origin countries
+                                let healed: any = null;
+                                const searchEp = isTv ? "search/tv" : "search/movie";
+                                for (const v of generateTitleVariants(expectedTitleName)) {
+                                    const sRes = await fetchTmdbWithRotation(searchEp, { query: v, include_adult: "false" });
+                                    healed = pickBestTmdbMatch(sRes?.results || [], {
+                                        title: expectedTitleName,
+                                        year: expectedYear,
+                                        originCountries,
+                                    });
+                                    if (healed) break;
+                                }
+                                if (healed && healed.id) {
+                                    const hDet = await fetchTmdbWithRotation(`${isTv ? 'tv' : 'movie'}/${healed.id}`, { append_to_response: "external_ids" });
+                                    metaVal = {
+                                        tmdbId: String(healed.id),
+                                        imdbId: hDet?.external_ids?.imdb_id || hDet?.imdb_id || null,
+                                        originCountries: normalizeStrList(hDet?.origin_country || hDet?.production_countries || healed.origin_country),
+                                        networks: normalizeStrList(hDet?.networks),
+                                        totalEpisodes: isTv && Number(hDet?.number_of_episodes) > 0 ? Number(hDet.number_of_episodes) : undefined,
+                                        healed: true,
+                                        mismatch: false,
+                                        matchedName: String(hDet?.name || hDet?.title || healed.name || healed.title || expectedTitleName),
+                                    };
+                                } else {
+                                    // Could not find matching TMDB ID — mark mismatch so embeds do NOT play a completely wrong show
+                                    metaVal = {
+                                        tmdbId: null,
+                                        imdbId: null,
+                                        originCountries,
+                                        networks: titleNetworks,
+                                        healed: false,
+                                        mismatch: true,
+                                        matchedName: expectedTitleName,
+                                    };
+                                }
+                            }
+                            if (metaVal) {
                                 timedSmallCache.set(metaKey, { value: metaVal, expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
                             }
                         } catch (_) {}
                     }
                     if (metaVal) {
-                        if (originCountries.length === 0 && Array.isArray(metaVal.originCountries)) originCountries = metaVal.originCountries;
-                        if (titleNetworks.length === 0 && Array.isArray(metaVal.networks)) titleNetworks = metaVal.networks;
-                        if (!imdbId && metaVal.imdbId) imdbId = String(metaVal.imdbId);
+                        if (metaVal.mismatch) {
+                            tmdbId = null;
+                            imdbId = null;
+                            tmdbUnverifiedMismatch = true;
+                        } else if (metaVal.tmdbId) {
+                            if (metaVal.healed) {
+                                tmdbId = String(metaVal.tmdbId);
+                                imdbId = metaVal.imdbId ? String(metaVal.imdbId) : null;
+                                tmdbWasHealed = true;
+                            } else if (!imdbId && metaVal.imdbId) {
+                                imdbId = String(metaVal.imdbId);
+                            }
+                        }
+                        if (Array.isArray(metaVal.originCountries) && metaVal.originCountries.length > 0 && (originCountries.length === 0 || metaVal.healed)) {
+                            originCountries = metaVal.originCountries;
+                        }
+                        if (Array.isArray(metaVal.networks) && metaVal.networks.length > 0 && (titleNetworks.length === 0 || metaVal.healed)) {
+                            titleNetworks = metaVal.networks;
+                        }
+                        if (metaVal.totalEpisodes) {
+                            resolvedTotalEpisodes = metaVal.totalEpisodes;
+                        }
                     }
                 }
 
-                const prioritizeRegional = shouldPrioritizeRegional(originCountries, titleNetworks, type);
+                const resolvedTitleName = expectedTitleName;
+                const resolvedYear = expectedYear;
+                const prioritizeRegional = shouldPrioritizeRegional(originCountries, titleNetworks, type) || tmdbUnverifiedMismatch;
+                const attachSecondaryFallback = shouldAttachSecondaryRegionalFallback(originCountries, resolvedYear);
                 let regionalStreams: Array<Record<string, any>> = [];
-                if ((prioritizeRegional || fallbackRequested) && resolvedTitleName) {
-                    const regCacheKey = `regional_streams:${isTv ? 'tv' : 'movie'}:${resolvedTitleName.toLowerCase()}:${season}:${episode}`;
+                if ((prioritizeRegional || attachSecondaryFallback || fallbackRequested) && resolvedTitleName) {
+                    const regCacheKey = `regional_streams_v2:${isTv ? 'tv' : 'movie'}:${expectedNorm}:${season}:${episode}`;
                     const cachedReg = timedSmallCache.get(regCacheKey);
                     if (cachedReg && cachedReg.expiresAt > Date.now() && Array.isArray(cachedReg.value)) {
                         regionalStreams = cachedReg.value;
@@ -6540,6 +6656,7 @@ export default {
                                 type: isTv ? (isAnime ? "anime" : "tv") : "movie",
                                 season: parseInt(season, 10),
                                 episode: parseInt(episode, 10),
+                                totalEpisodes: resolvedTotalEpisodes,
                                 network: titleNetworks[0] || "",
                                 year: resolvedYear,
                             }),
@@ -6548,6 +6665,7 @@ export default {
                                 type: isTv ? (isAnime ? "anime" : "tv") : "movie",
                                 season: parseInt(season, 10),
                                 episode: parseInt(episode, 10),
+                                totalEpisodes: resolvedTotalEpisodes,
                             }),
                         ]);
                         regionalStreams = [
@@ -6911,7 +7029,9 @@ export default {
 
                     imdbId: imdbId || null,
 
-                    titleMatch: canonicalTitleObj ? (canonicalTitleObj.title || canonicalTitleObj.name) : null,
+                    titleMatch: tmdbWasHealed ? expectedTitleName : (canonicalTitleObj ? (canonicalTitleObj.title || canonicalTitleObj.name) : null),
+
+                    tmdbHealed: tmdbWasHealed,
 
                     regionalPrioritized: prioritizeRegional,
 

@@ -35,11 +35,14 @@ async function loadRegionalResolver() {
 try {
     const {
         shouldPrioritizeRegional,
+        shouldAttachSecondaryRegionalFallback,
         parseDurationSeconds,
         scoreVideoCandidate,
         resolveYouTubeFullVideo,
         resolveDailymotionFullVideo,
         buildPlayImdbMirror,
+        titlesMatch,
+        pickBestTmdbMatch,
     } = await loadRegionalResolver();
 
     // 1. Regional priority routing
@@ -121,6 +124,56 @@ try {
     assert.equal(piMovie.url, 'https://player.imdb.su/embed/movie/tt0137523');
     assert.equal(piTv.url, 'https://player.imdb.su/embed/tv/tt0903747/1/2');
     console.log('[PASS] 6. PlayIMDb mirror builder passed.');
+
+    // 7. TMDB-ID collision detection & self-healing matching
+    assert.equal(titlesMatch('Shehr-e-Zaat', 'The Prophet'), false, 'Collided Brazil show must fail titlesMatch');
+    assert.equal(titlesMatch('Humsafar', 'Teen Titans Go!'), false, 'Collided Teen Titans Go! must fail titlesMatch');
+    assert.equal(titlesMatch('Zindagi Gulzar Hai', 'Diana Ross: Red Hot Rhythm and Blues'), false);
+    assert.equal(titlesMatch('Shehr-e-Zaat', 'Shehr e Zaat'), true);
+    assert.equal(titlesMatch('Mere Paas Tum Ho', 'Meray Paas Tum Ho'), true);
+    const pickedHumsafar = pickBestTmdbMatch(
+        [
+            { id: 155439, name: 'Meray Humsafar', first_air_date: '2021-12-30', origin_country: ['PK'], popularity: 50 },
+            { id: 42109, name: 'Humsafar', first_air_date: '2011-09-24', origin_country: ['PK'], popularity: 20 },
+        ],
+        { title: 'Humsafar', year: 2011, originCountries: ['PK'] }
+    );
+    assert.equal(pickedHumsafar?.id, 42109, 'Must pick exact Humsafar (2011) over Meray Humsafar (2021)');
+    console.log('[PASS] 7. TMDB-ID collision detection & healing passed.');
+
+    // 8. Episode #02, Turkish bölüm, Special Show rejection, compilation cap, Humsafar vs Mere Humsafar, finale
+    const humTvHashEp2 = { id: 'kY_iTJJ3K9U', title: 'Shehr e Zaat Episode #02 HUM TV Drama', channel: 'HUM TV', durationSeconds: 2160, allowEmbed: true };
+    const fanEp2 = { id: 'xWrbtxlLHDM', title: 'Shehr e Zaat Episode 02 HUM TV Drama', channel: 'Shehr e Zaat Drama', durationSeconds: 2111, allowEmbed: true };
+    const megaComp = { id: 'BIpgzDTfWHE', title: 'Shehr-e-Zaat Episode 2 Full', channel: 'Movie Dhamaka', durationSeconds: 11774, allowEmbed: true };
+    const specialShow = { id: '8sORbUCcWyY', title: 'Meray Paas Tum Ho - Special Show - 18th Jan 2020', channel: 'ARY Digital HD', durationSeconds: 2500, allowEmbed: true };
+    const humTvFinale = { id: 'MQnO_0DQ0zU', title: 'Shehr e Zaat Last Episode HUM TV Drama', channel: 'HUM TV', durationSeconds: 2645, allowEmbed: true };
+    const trEp1 = { id: '3yjO6yfHLcU', title: 'Diriliş Ertuğrul 1. Bölüm @trt1', channel: 'Diriliş Ertuğrul', durationSeconds: 7787, allowEmbed: true };
+
+    const sHash = scoreVideoCandidate(humTvHashEp2, { title: 'Shehr-e-Zaat', type: 'tv', episode: 2, network: 'HUM TV' });
+    const sFan = scoreVideoCandidate(fanEp2, { title: 'Shehr-e-Zaat', type: 'tv', episode: 2, network: 'HUM TV' });
+    assert.ok(sHash !== null && sHash > sFan, 'HUM TV Episode #02 must outscore fan reupload');
+    assert.equal(scoreVideoCandidate(megaComp, { title: 'Shehr-e-Zaat', type: 'tv', episode: 2 }), null, '3h mega compilation must be rejected for TV ep');
+    assert.equal(scoreVideoCandidate(specialShow, { title: 'Mere Paas Tum Ho', type: 'tv', episode: 1 }), null, 'Special Show must be rejected');
+    assert.ok(scoreVideoCandidate(humTvFinale, { title: 'Shehr-e-Zaat', type: 'tv', episode: 19, totalEpisodes: 19, network: 'HUM TV' }) >= 180, 'Last Episode must match finale');
+    assert.ok(scoreVideoCandidate(trEp1, { title: 'Dirilis Ertugrul', type: 'tv', episode: 1 }) >= 150, 'Turkish 1. Bölüm (2h10m) must match');
+
+    const sExactHumsafar = scoreVideoCandidate(
+        { id: 'iQYGN1_4p08', title: 'Humsafar - Episode 01 - [ HD ] - HUM TV Drama', channel: 'HUM TV', durationSeconds: 2283, allowEmbed: true },
+        { title: 'Humsafar', type: 'tv', episode: 1 }
+    );
+    const sMereHumsafar = scoreVideoCandidate(
+        { id: 'Um-oq3CqceU', title: 'Mere Humsafar Episode 1 (English Subtitles)', channel: 'ARY Digital HD', durationSeconds: 2261, allowEmbed: true },
+        { title: 'Humsafar', type: 'tv', episode: 1 }
+    );
+    assert.ok(sExactHumsafar > sMereHumsafar, 'Exact Humsafar must outscore Mere Humsafar');
+
+    // 9. Secondary regional fallback for pre-2023 IN/KR/TR/BR/ES/FR vs modern/Hollywood
+    assert.equal(shouldAttachSecondaryRegionalFallback(['IN'], 2018), true);
+    assert.equal(shouldAttachSecondaryRegionalFallback(['KR'], 2016), true);
+    assert.equal(shouldAttachSecondaryRegionalFallback(['BR'], 2006), true);
+    assert.equal(shouldAttachSecondaryRegionalFallback(['US'], 2010), false);
+    assert.equal(shouldAttachSecondaryRegionalFallback(['IN'], 2025), false);
+    console.log('[PASS] 8-9. Pre-2023 #ep, Turkish bölüm, Special Show rejection, compilation cap & global fallback passed.');
 
     console.log('ALL REGIONAL RESOLVER UNIT TESTS PASSED!');
 } finally {
