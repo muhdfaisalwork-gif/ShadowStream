@@ -8,6 +8,7 @@ import AppHeader from '../components/AppHeader';
 import MobileTabBar from '../components/MobileTabBar';
 import MediaCard from '../components/MediaCard';
 import SkeletonGrid from '../components/SkeletonGrid';
+import AdSenseBanner from '../components/AdSenseBanner';
 import { getApiBase } from '../utils/api';
 import { useRouteMeta } from '../utils/useRouteMeta';
 import { useResponsive } from '../theme/scaling';
@@ -273,6 +274,7 @@ export default function MoviesScreen({ route, navigation }) {
                 </View>
 
                 {/* Content Grid */}
+                <AdSenseBanner slotId="movies-top" />
                 {loading ? (
                     <SkeletonGrid count={12} numCols={numCols} />
                 ) : (

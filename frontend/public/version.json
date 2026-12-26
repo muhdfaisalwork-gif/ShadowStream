@@ -1,11 +1,11 @@
 {
-  "version": "2.4.52",
-  "versionCode": 292,
+  "version": "2.4.53",
+  "versionCode": 293,
   "minVersion": "1.0.0",
   "name": "ShadowStream",
-  "releaseDate": "2026-12-22",
+  "releaseDate": "2026-12-26",
   "apkUrl": "https://ssmoviestvs.site/downloads/ShadowStream.apk",
   "desktopUrl": "https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe",
   "iosUrl": "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
-  "releaseNotes": "v2.4.52: Fixed incomplete TV series episodes (live multi-season TMDB sync, e.g. Dar-e-Nijaat 43 episodes), fixed Audio & Dubs menu on Android/mobile apps, and allowed AnimeSalt dub player frames on Windows Desktop."
+  "releaseNotes": "v2.4.53: Added regional Official YouTube & Dailymotion full-episode/movie playback (PK/TR/EG/TH/PH/ID/NG dramas & more) + PlayIMDb fallback mirror, and dismissible first-party Sponsored Ads (with close X button) while keeping AdShield ON."
 }

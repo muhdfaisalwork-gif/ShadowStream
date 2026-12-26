@@ -70,6 +70,12 @@ import {
 } from "./islamic_catalog";
 
 import { runHourlyCatalogSync, isAuthorizedSyncRequest } from "./hourlySync";
+import {
+    shouldPrioritizeRegional,
+    resolveYouTubeFullVideo,
+    resolveDailymotionFullVideo,
+    buildPlayImdbMirror,
+} from "./regionalResolver";
 
 export interface Env {
 
@@ -5241,6 +5247,35 @@ export default {
                 return jsonResponse(status, status.ok ? 200 : 207, { "Cache-Control": "no-store" });
             }
 
+            if (normPath === "/stream/regional-fallback") {
+                const fbTitle = String(params.get("title") || "").trim();
+                const fbType = String(params.get("type") || "tv").toLowerCase();
+                const fbSeason = Math.max(1, parseInt(params.get("season") || "1", 10) || 1);
+                const fbEpisode = Math.max(1, parseInt(params.get("episode") || "1", 10) || 1);
+                const fbNetwork = String(params.get("network") || "").trim();
+                const fbYear = String(params.get("year") || "").trim() || null;
+                if (!fbTitle) {
+                    return jsonResponse({ status: "error", message: "Missing title", streams: [] }, 400);
+                }
+                const regCacheKey = `regional_streams:${fbType}:${fbTitle.toLowerCase()}:${fbSeason}:${fbEpisode}`;
+                const cachedReg = timedSmallCache.get(regCacheKey);
+                if (cachedReg && cachedReg.expiresAt > Date.now()) {
+                    return jsonResponse({ status: "success", cached: true, streams: cachedReg.value }, 200, { "Cache-Control": "public, max-age=300" });
+                }
+                const [ytRes, dmRes] = await Promise.allSettled([
+                    resolveYouTubeFullVideo({ title: fbTitle, type: fbType, season: fbSeason, episode: fbEpisode, network: fbNetwork, year: fbYear }),
+                    resolveDailymotionFullVideo({ title: fbTitle, type: fbType, season: fbSeason, episode: fbEpisode }),
+                ]);
+                const streams = [
+                    ytRes.status === "fulfilled" ? ytRes.value : null,
+                    dmRes.status === "fulfilled" ? dmRes.value : null,
+                ].filter(Boolean);
+                if (streams.length > 0) {
+                    timedSmallCache.set(regCacheKey, { value: streams, expiresAt: Date.now() + 6 * 60 * 60 * 1000 });
+                }
+                return jsonResponse({ status: "success", cached: false, streams }, 200, { "Cache-Control": "public, max-age=300" });
+            }
+
             if (normPath === "/trending" || normPath === "/trending-countries") {
                 const rawCountry = (params.get("country") || "GLOBAL").trim();
                 const countryKey = rawCountry.toUpperCase() === "GLOBAL" ? "GLOBAL" : normalizeCountryCode(rawCountry);
@@ -6439,14 +6474,90 @@ export default {
 
 
 
+                const fallbackRequested = params.get("fallback") === "1";
+
                 // Cache key for edge performance
 
-                const cacheKey = `stream-res:${type}:${tmdbId || imdbId || slugParam}:${season}:${episode}:${langParam || ''}`;
+                const cacheKey = `stream-res:${type}:${tmdbId || imdbId || slugParam}:${season}:${episode}:${langParam || ''}:${fallbackRequested ? 'fb' : 'std'}`;
 
                 if (memCache.has(cacheKey)) {
 
                     return jsonResponse(memCache.get(cacheKey));
 
+                }
+
+                // Extract origin countries & networks for regional playback detection (e.g. PK/TR/EG/TH dramas)
+                const normalizeStrList = (val: any): string[] => {
+                    if (!Array.isArray(val)) return [];
+                    return val.map((x: any) => typeof x === "string" ? x : String(x?.iso_3166_1 || x?.code || x?.name || "")).filter(Boolean);
+                };
+                let originCountries: string[] = normalizeStrList(
+                    canonicalTitleObj?.origin_country || canonicalTitleObj?.originCountry || canonicalTitleObj?.countries || canonicalTitleObj?.production_countries
+                );
+                let titleNetworks: string[] = normalizeStrList(canonicalTitleObj?.networks);
+                const resolvedTitleName = String(
+                    titleParam || canonicalTitleObj?.title || canonicalTitleObj?.name || slugParam.replace(/-(\d{4,9})$/, '').replace(/-/g, ' ')
+                ).trim();
+                const resolvedYear = canonicalTitleObj?.year || null;
+
+                // If canonical object lacks origin countries / networks and we have a TMDB ID, check cached TMDB details
+                if ((originCountries.length === 0 || (isTv && titleNetworks.length === 0) || !imdbId) && tmdbId && /^\d+$/.test(String(tmdbId))) {
+                    const metaKey = `tmdb_origin:${isTv ? 'tv' : 'movie'}:${tmdbId}`;
+                    const cachedMeta = timedSmallCache.get(metaKey);
+                    let metaVal: any = (cachedMeta && cachedMeta.expiresAt > Date.now()) ? cachedMeta.value : null;
+                    if (!metaVal) {
+                        try {
+                            const detailEndpoint = `${isTv ? 'tv' : 'movie'}/${tmdbId}`;
+                            const detail = await fetchTmdbWithRotation(detailEndpoint, { append_to_response: "external_ids" });
+                            if (detail) {
+                                metaVal = {
+                                    originCountries: normalizeStrList(detail.origin_country || detail.production_countries),
+                                    networks: normalizeStrList(detail.networks),
+                                    imdbId: detail.external_ids?.imdb_id || detail.imdb_id || null,
+                                };
+                                timedSmallCache.set(metaKey, { value: metaVal, expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
+                            }
+                        } catch (_) {}
+                    }
+                    if (metaVal) {
+                        if (originCountries.length === 0 && Array.isArray(metaVal.originCountries)) originCountries = metaVal.originCountries;
+                        if (titleNetworks.length === 0 && Array.isArray(metaVal.networks)) titleNetworks = metaVal.networks;
+                        if (!imdbId && metaVal.imdbId) imdbId = String(metaVal.imdbId);
+                    }
+                }
+
+                const prioritizeRegional = shouldPrioritizeRegional(originCountries, titleNetworks, type);
+                let regionalStreams: Array<Record<string, any>> = [];
+                if ((prioritizeRegional || fallbackRequested) && resolvedTitleName) {
+                    const regCacheKey = `regional_streams:${isTv ? 'tv' : 'movie'}:${resolvedTitleName.toLowerCase()}:${season}:${episode}`;
+                    const cachedReg = timedSmallCache.get(regCacheKey);
+                    if (cachedReg && cachedReg.expiresAt > Date.now() && Array.isArray(cachedReg.value)) {
+                        regionalStreams = cachedReg.value;
+                    } else {
+                        const [ytRes, dmRes] = await Promise.allSettled([
+                            resolveYouTubeFullVideo({
+                                title: resolvedTitleName,
+                                type: isTv ? (isAnime ? "anime" : "tv") : "movie",
+                                season: parseInt(season, 10),
+                                episode: parseInt(episode, 10),
+                                network: titleNetworks[0] || "",
+                                year: resolvedYear,
+                            }),
+                            resolveDailymotionFullVideo({
+                                title: resolvedTitleName,
+                                type: isTv ? (isAnime ? "anime" : "tv") : "movie",
+                                season: parseInt(season, 10),
+                                episode: parseInt(episode, 10),
+                            }),
+                        ]);
+                        regionalStreams = [
+                            ytRes.status === "fulfilled" ? ytRes.value : null,
+                            dmRes.status === "fulfilled" ? dmRes.value : null,
+                        ].filter(Boolean) as Array<Record<string, any>>;
+                        if (regionalStreams.length > 0) {
+                            timedSmallCache.set(regCacheKey, { value: regionalStreams, expiresAt: Date.now() + 6 * 60 * 60 * 1000 });
+                        }
+                    }
                 }
 
 
@@ -6702,6 +6813,19 @@ export default {
                         language: "en",
                         languageName: "English"
                     });
+
+                    // Secondary IMDb-backed fallback via PlayIMDb (player.imdb.su)
+                    streams.push(buildPlayImdbMirror(imdbId, isTv, season, episode));
+                }
+
+                // Regional playback routing: prepend YouTube/Dailymotion for PK/regional drama origins,
+                // or append when explicitly requested via ?fallback=1
+                if (regionalStreams.length > 0) {
+                    if (prioritizeRegional) {
+                        streams.unshift(...regionalStreams);
+                    } else {
+                        streams.push(...regionalStreams);
+                    }
                 }
 
                 // Available languages list for UI badges and switcher
@@ -6785,7 +6909,11 @@ export default {
 
                     resolvedTmdbId: tmdbId,
 
+                    imdbId: imdbId || null,
+
                     titleMatch: canonicalTitleObj ? (canonicalTitleObj.title || canonicalTitleObj.name) : null,
+
+                    regionalPrioritized: prioritizeRegional,
 
                     type,
 
@@ -6801,9 +6929,10 @@ export default {
 
 
 
-                // Cache in memory for 12 hours (43200 seconds)
-
-                memCache.set(cacheKey, responseData);
+                // Cache in memory (skip caching empty regional misses so retries succeed later)
+                if (!prioritizeRegional || regionalStreams.length > 0) {
+                    memCache.set(cacheKey, responseData);
+                }
 
 
 

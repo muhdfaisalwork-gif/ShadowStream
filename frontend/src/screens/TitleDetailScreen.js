@@ -1165,7 +1165,7 @@ export default function TitleDetailScreen({ route, navigation }) {
                     </View>
                 )}
 
-                <AdSenseBanner />
+                <AdSenseBanner slotId="title-detail" />
 
                 {/* Similar Recommendations */}
                 {similar.length > 0 && (

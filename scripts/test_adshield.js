@@ -103,6 +103,12 @@ assert.strictEqual(isAllowed('https://googleadservices.com/pagead'), false, 'goo
 assert.strictEqual(isAllowed('https://vidstuck.cc/pop'), false, 'vidstuck.cc popup must be BLOCKED in nav context');
 assert.strictEqual(isAllowedEmbedHost('https://vidstuck.cc/embed/123'), true, 'vidstuck.cc embed host allowed in embed context');
 assert.strictEqual(isAllowedEmbedHost('https://2embed.cc/embed/tt123'), true, '2embed.cc embed host allowed in embed context');
+assert.strictEqual(isAllowedEmbedHost('https://www.youtube-nocookie.com/embed/0ZYscAm2xrA'), true, 'youtube-nocookie.com allowed in embed context');
+assert.strictEqual(isAllowedEmbedHost('https://geo.dailymotion.com/player.html?video=xc1jnmq'), true, 'geo.dailymotion.com allowed in embed context');
+assert.strictEqual(isAllowedEmbedHost('https://player.imdb.su/embed/movie/tt0137523'), true, 'player.imdb.su allowed in embed context');
+assert.strictEqual(isAllowed('https://www.youtube-nocookie.com/embed/0ZYscAm2xrA'), false, 'youtube-nocookie.com blocked as popup/top-level nav');
+assert.strictEqual(isAllowed('https://geo.dailymotion.com/player.html?video=xc1jnmq'), false, 'geo.dailymotion.com blocked as popup/top-level nav');
+assert.strictEqual(isAllowed('https://player.imdb.su/embed/movie/tt0137523'), false, 'player.imdb.su blocked as popup/top-level nav');
 
 // 3. Blacklist / Ad Verification
 assert.strictEqual(isAllowed('https://evil-ads.com/popup'), false, 'evil-ads.com must be BLOCKED');
@@ -123,7 +129,10 @@ setNoAdsActive(true);
 assert.strictEqual(isNoAdsActive(), true, 'Should be active when set to true');
 
 const cleanup = installAdShield();
-assert.ok(document.getElementById('shadowstream-adshield-css'), 'AdSense suppression CSS must be injected when No Ads is ON');
+const shieldCss = document.getElementById('shadowstream-adshield-css');
+assert.ok(shieldCss, 'AdSense suppression CSS must be injected when No Ads is ON');
+assert.ok(shieldCss.textContent.includes('div.google-auto-placed'), 'Auto-ad popups/vignettes must stay suppressed when No Ads is ON');
+assert.ok(shieldCss.textContent.includes('.shadowstream-sponsored-slot'), 'Explicit first-party sponsored slots must be exempted from suppression');
 
 // window.open blocks protocol-relative & 3rd-party URLs
 const blockedWin = global.window.open('//evil-ad.com/pop', '_blank');

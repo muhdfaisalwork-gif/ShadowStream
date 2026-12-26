@@ -28,11 +28,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate, WKNavigationDelegate, WKU
         "nontongo.win", "vidlink.pro", "vidlink.org", "multiembed.mov", "superembed.stream",
         "embed.su", "moviesapi.club", "autoembed.co", "autoembed.cc",
         "archive.org", "cloudflarestream.com", "r2.cloudflarestorage.com",
-        "youtube.com", "youtube-nocookie.com"
+        "youtube.com", "youtube-nocookie.com",
+        "dailymotion.com", "geo.dailymotion.com",
+        "imdb.su", "player.imdb.su", "stellarconductornexus.com"
     ]
     private static let adDomains = [
-        "googlesyndication.com", "googleadservices.com", "doubleclick.net",
-        "adservice.google.com", "adtrafficquality.google",
         "popads.net", "popcash.net", "exoclick.com", "juicyads.com", "propellerads.com",
         "adsterra.com", "monetag.com", "clickadu.com", "hilltopads.com", "admaven.com",
         "ad-maven.com", "histats.com", "googletagmanager.com", "google-analytics.com",
@@ -45,8 +45,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, WKNavigationDelegate, WKU
         "trigger": {
           "url-filter": ".*",
           "if-domain": [
-            "*googlesyndication.com", "*googleadservices.com", "*doubleclick.net",
-            "*adservice.google.com", "*adtrafficquality.google",
             "*popads.net", "*popcash.net", "*exoclick.com", "*juicyads.com",
             "*propellerads.com", "*adsterra.com", "*monetag.com", "*clickadu.com",
             "*hilltopads.com", "*histats.com", "*lotame.com", "*crwdcntrl.net",

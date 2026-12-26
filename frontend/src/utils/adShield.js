@@ -78,6 +78,13 @@ const EMBED_HOSTS = [
     'moviesapi.club',
     'autoembed.co',
     'autoembed.cc',
+    'youtube.com',
+    'youtube-nocookie.com',
+    'dailymotion.com',
+    'geo.dailymotion.com',
+    'imdb.su',
+    'player.imdb.su',
+    'stellarconductornexus.com',
 ];
 
 /** Google AdSense / DoubleClick domains blocked under Option B when No Ads is ON. */
@@ -196,7 +203,9 @@ function matchesDomain(host, domain) {
 }
 
 /**
- * Sync Option B CSS rules hiding Google AdSense slots/auto-ads when AdShield is ON.
+ * Suppress Google Auto-Ad popups/vignettes when AdShield is ON while keeping
+ * explicit first-party `.shadowstream-sponsored-slot` banners visible
+ * (users dismiss those cleanly with their built-in X button).
  */
 function syncAdSenseSuppressionCss(active) {
     if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
@@ -214,9 +223,12 @@ function syncAdSenseSuppressionCss(active) {
         const styleEl = document.createElement('style');
         styleEl.id = SHIELD_STYLE_ID;
         styleEl.textContent = [
-            '.adsbygoogle, ins.adsbygoogle, div.google-auto-placed,',
-            'iframe[id^="aswift_"], iframe[id^="google_ads_iframe"],',
-            'iframe[src*="googlesyndication.com"], iframe[src*="doubleclick.net"] {',
+            'div.google-auto-placed, ins.adsbygoogle-noablate,',
+            'iframe[id^="google_esf"], div[id^="google_vignette"],',
+            '.adsbygoogle:not(.shadowstream-sponsored-slot .adsbygoogle),',
+            'ins.adsbygoogle:not(.shadowstream-sponsored-slot ins.adsbygoogle),',
+            'iframe[id^="aswift_"]:not(.shadowstream-sponsored-slot iframe),',
+            'iframe[id^="google_ads_iframe"]:not(.shadowstream-sponsored-slot iframe) {',
             '  display: none !important;',
             '  visibility: hidden !important;',
             '  pointer-events: none !important;',
@@ -234,6 +246,7 @@ function syncAdSenseSuppressionCss(active) {
 
 /**
  * Push current No Ads toggle state to Android, Electron, and iOS native containers.
+ * Native dismissible first-party banners stay controlled by their own X button.
  */
 function syncNativeAdShield(active) {
     const enabled = Boolean(active);
@@ -242,9 +255,6 @@ function syncNativeAdShield(active) {
         if (window.ShadowStreamNative) {
             if (typeof window.ShadowStreamNative.setNoAdsActive === 'function') {
                 window.ShadowStreamNative.setNoAdsActive(enabled);
-            }
-            if (enabled && typeof window.ShadowStreamNative.setAdMobBannerVisible === 'function') {
-                window.ShadowStreamNative.setAdMobBannerVisible(false);
             }
         }
     } catch (_) {}

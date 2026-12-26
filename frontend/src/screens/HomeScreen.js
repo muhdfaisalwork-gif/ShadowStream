@@ -664,7 +664,7 @@ export default function HomeScreen({ navigation }) {
                     ) : null}
                 </View>
 
-                <AdSenseBanner />
+                <AdSenseBanner slotId="home-top" />
 
                 {/* Discovery Categories (16 Rows) — or Offline Hub when API is unreachable */}
                 {loading ? (
@@ -769,7 +769,7 @@ export default function HomeScreen({ navigation }) {
                                 onSelectMedia={handleSelectMedia}
                                 onSelectCategory={handleSelectCategory}
                             />
-                            {(catIdx === 2 || catIdx === 7) && <AdSenseBanner />}
+                            {(catIdx === 2 || catIdx === 7) && <AdSenseBanner slotId={catIdx === 2 ? 'home-mid-1' : 'home-mid-2'} />}
                         </React.Fragment>
                     ))
                 )}

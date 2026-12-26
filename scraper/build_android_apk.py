@@ -67,8 +67,8 @@ PACKAGE = "com.streamapp.app"
 APP_NAME = "ShadowStream"
 MIN_SDK = 24
 TARGET_SDK = 34
-VERSION_CODE = 292
-VERSION_NAME = "2.4.52"
+VERSION_CODE = 293
+VERSION_NAME = "2.4.53"
 APP_URL = "https://ssmoviestvs.site"
 ADMOB_APP_ID = "ca-app-pub-6153181915558699~3081162043"
 ADMOB_BANNER_UNIT_ID = "ca-app-pub-6153181915558699/4134243478"
@@ -257,9 +257,10 @@ public class MainActivity extends Activity {{
         String host = uri.getHost();
         if (host == null) return false;
         host = host.toLowerCase();
-        // Option B: Block Google AdSense / DoubleClick domains while AdShield is ON
+        // Allow first-party Google AdSense / AdMob display subresources (dismissible X button in UI);
+        // popups, redirects, and all 3rd-party ad networks/TLDs remain strictly blocked below.
         if (isAdSenseHost(host)) {{
-            return true;
+            return false;
         }}
         // The rotating ad hosts live on throwaway TLDs and change on every
         // load: t2f.<random>.cfd / zfz7hwz.<random>.cfd (the ad script),
@@ -322,6 +323,7 @@ public class MainActivity extends Activity {{
     private volatile boolean noAdsActive = true;
     private volatile boolean isOnPlayRoute = false;
     private boolean adBannerEnabled = false;
+    private boolean adBannerDismissed = false;
     private boolean forceOfflineFallback = false;
     private long lastBackPress = 0L;
     private long updateDownloadId = -1L;
@@ -411,7 +413,7 @@ public class MainActivity extends Activity {{
             runOnUiThread(new Runnable() {{
                 @Override
                 public void run() {{
-                    setNativeAdBannerVisible(!active && !isOnPlayRoute);
+                    setNativeAdBannerVisible(!adBannerDismissed && !isOnPlayRoute);
                 }}
             }});
         }}
@@ -421,7 +423,8 @@ public class MainActivity extends Activity {{
             runOnUiThread(new Runnable() {{
                 @Override
                 public void run() {{
-                    setNativeAdBannerVisible(visible && !noAdsActive && !isOnPlayRoute);
+                    if (visible) adBannerDismissed = false;
+                    setNativeAdBannerVisible(visible && !adBannerDismissed && !isOnPlayRoute);
                 }}
             }});
         }}
@@ -626,7 +629,7 @@ public class MainActivity extends Activity {{
             public void onPageFinished(WebView view, String url) {{
                 injectNativeHooks(view);
                 isOnPlayRoute = (url != null && url.contains("/play/"));
-                setNativeAdBannerVisible(!noAdsActive && !isOnPlayRoute);
+                setNativeAdBannerVisible(!adBannerDismissed && !isOnPlayRoute);
                 if (!isOnPlayRoute) {{
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                 }}
@@ -739,7 +742,7 @@ public class MainActivity extends Activity {{
                 }}
 
                 web.setVisibility(View.VISIBLE);
-                setNativeAdBannerVisible(!noAdsActive && !isOnPlayRoute);
+                setNativeAdBannerVisible(!adBannerDismissed && !isOnPlayRoute);
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                 setImmersiveFullscreen(false);
             }}
@@ -1139,6 +1142,22 @@ public class MainActivity extends Activity {{
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
             adBannerContainer.addView(adView, lp);
+            android.widget.TextView closeBtn = new android.widget.TextView(this);
+            closeBtn.setText("✕");
+            closeBtn.setTextColor(0xFFE5E7EB);
+            closeBtn.setTextSize(12);
+            closeBtn.setBackgroundColor(0xCC1F2937);
+            closeBtn.setPadding(16, 6, 16, 6);
+            closeBtn.setOnClickListener(new View.OnClickListener() {{
+                @Override
+                public void onClick(View v) {{
+                    adBannerDismissed = true;
+                    setNativeAdBannerVisible(false);
+                }}
+            }});
+            FrameLayout.LayoutParams closeLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.TOP);
+            adBannerContainer.addView(closeBtn, closeLp);
             if (adBannerEnabled) {{
                 adBannerContainer.setVisibility(View.VISIBLE);
             }}

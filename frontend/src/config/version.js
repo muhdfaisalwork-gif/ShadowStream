@@ -1,7 +1,7 @@
 // Single source of truth for app versioning across all frontend targets
-export const CURRENT_VERSION = '2.4.52';
-export const CURRENT_CODE = 292;
-export const CURRENT_RELEASE_DATE = 'December 22, 2026';
+export const CURRENT_VERSION = '2.4.53';
+export const CURRENT_CODE = 293;
+export const CURRENT_RELEASE_DATE = 'December 26, 2026';
 
 /**
  * Returns true if remoteVer is strictly greater than currentVer using semver semantics.

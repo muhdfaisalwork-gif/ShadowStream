@@ -6,6 +6,7 @@ import {
 import { COLORS } from '../theme/colors';
 import Poster from '../components/Poster';
 import ShadowStreamPlayer from '../components/ShadowStreamPlayer';
+import AdSenseBanner from '../components/AdSenseBanner';
 import { getApiBase } from '../utils/api';
 import { resolveMirrors, toPlayerProps } from '../utils/resolver';
 import { AudioPreferencesAPI } from '../utils/storage';
@@ -484,6 +485,7 @@ export default function PlayerScreen({ route, navigation }) {
 
             // Fetch worker-side multi-language & regional dub streams (SmashyStream, Vidlink, AnimeSalt, etc.)
             let workerMultiLangStreams = [];
+            let workerRegionalPrioritized = false;
             try {
                 const titleStr = encodeURIComponent(item.title || item.name || '');
                 const slugStr = encodeURIComponent(item.slug || '');
@@ -494,6 +496,7 @@ export default function PlayerScreen({ route, navigation }) {
                 const wRes = await fetch(wUrl);
                 if (wRes.ok) {
                     const wData = await wRes.json();
+                    workerRegionalPrioritized = Boolean(wData.regionalPrioritized);
                     if (Array.isArray(wData.streams) && wData.streams.length > 0) {
                         workerMultiLangStreams = wData.streams.map(s => ({
                             source: s.provider,
@@ -604,24 +607,42 @@ export default function PlayerScreen({ route, navigation }) {
             }
 
             if (sourcesToUse.length > 0) {
-                const PROVIDER_RANK = [
-                    'archive_org',
-                    'direct',
-                    'vidstuck',
-                    'nontongo',
-                    'vidsrc',
-                    '2embed',
-                                        'vidsrc',
-                    '2embed',
-                    'nontongo',
-                    'vidstuck_imdb',
-                                        'vidsrc_imdb',
-                    'vidlink_dub',
-                    'vidlink_sub',
-                    'vidlink',
-                    'vidsrc_rip'
-                ];
-                const MAX_MIRRORS = 10;
+                const PROVIDER_RANK = workerRegionalPrioritized
+                    ? [
+                        'youtube_official',
+                        'dailymotion_regional',
+                        'archive_org',
+                        'direct',
+                        'vidstuck',
+                        'nontongo',
+                        'vidsrc',
+                        '2embed',
+                        'vidstuck_imdb',
+                        'vidsrc_imdb',
+                        'vidlink_dub',
+                        'vidlink_sub',
+                        'vidlink',
+                        'vidsrc_rip',
+                        'playimdb',
+                    ]
+                    : [
+                        'archive_org',
+                        'direct',
+                        'vidstuck',
+                        'nontongo',
+                        'vidsrc',
+                        '2embed',
+                        'vidstuck_imdb',
+                        'vidsrc_imdb',
+                        'vidlink_dub',
+                        'vidlink_sub',
+                        'vidlink',
+                        'vidsrc_rip',
+                        'playimdb',
+                        'youtube_official',
+                        'dailymotion_regional',
+                    ];
+                const MAX_MIRRORS = 12;
 
                 const byProvider = new Map();
                 for (const a of sourcesToUse) {
@@ -856,36 +877,94 @@ export default function PlayerScreen({ route, navigation }) {
         );
     }
 
-    // Main Player: Full Screen, Edge-to-Edge
+    // Main Player: Full Screen, Edge-to-Edge with compact dismissible sponsored strip below (never over video)
+    const handleRegionalFallback = async () => {
+        try {
+            const qTitle = encodeURIComponent(item?.title || item?.name || '');
+            if (!qTitle) return;
+            const qType = encodeURIComponent(item?.type || (isTv ? 'tv' : 'movie'));
+            const qSeason = encodeURIComponent(currentSeason || 1);
+            const qEp = encodeURIComponent(currentEpisode || 1);
+            setResolveNote('Searching Official YouTube & Dailymotion...');
+            const r = await fetch(`${getApiBase()}/stream/regional-fallback?title=${qTitle}&type=${qType}&season=${qSeason}&episode=${qEp}`);
+            if (!r.ok) {
+                setResolveNote('No regional YouTube/Dailymotion match found right now.');
+                return;
+            }
+            const d = await r.json();
+            const found = Array.isArray(d?.streams) ? d.streams : [];
+            if (found.length === 0) {
+                setResolveNote('No full-length regional mirror found for this episode.');
+                return;
+            }
+            const mapped = found.map((s) => ({
+                label: s.label || '▶ Official YouTube (HD)',
+                provider: s.provider || 'youtube_official',
+                url: s.url,
+                format: 'embed',
+                quality: s.quality || '1080p',
+                language: s.language || 'en',
+                languageName: s.languageName || 'Official',
+                isRegional: true,
+            }));
+            setMirrorList((prev) => {
+                const existingUrls = new Set((prev || []).map((m) => m.url));
+                const added = mapped.filter((m) => !existingUrls.has(m.url));
+                const merged = [...added, ...(prev || [])];
+                if (merged.length > 0) {
+                    applyMirror(0, merged);
+                }
+                return merged;
+            });
+            setResolveNote(null);
+        } catch (_) {
+            setResolveNote('Regional mirror lookup failed. Please try another server.');
+        }
+    };
+
     if (isFocused && streamUrl && (streamKind === 'direct' || streamKind === 'embed')) {
         return (
             <SafeAreaView style={styles.screen}>
-                <ShadowStreamPlayer
-                    title={item?.title}
-                    season={currentSeason}
-                    episode={currentEpisode}
-                    streamUrl={streamUrl}
-                    streamKind={streamKind}
-                    sourceName={sourceName}
-                    seasons={seasons}
-                    mirrorList={mirrorList}
-                    activeMirrorIdx={activeMirrorIdx}
-                    subtitles={subtitles}
-                    dubs={dubs}
-                    onSelectMirror={applyMirror}
-                    onSelectEpisode={handleSelectEpisode}
-                    onNextEpisode={handleNextEpisode}
-                    onBack={handleBack}
-                    mediaId={item?.id || item?.slug}
-                    tmdbId={resolvedTmdb || effectiveTmdb}
-                    imdbId={effectiveImdb}
-                    mediaType={item?.type || (isTv ? 'tv' : 'movie')}
-                    renditions={renditions}
-                    notice={resolveNote}
-                    isLive={Boolean(item?.isLive || item?.type === 'live_tv')}
-                    posterUrl={item?.poster}
-                    targetLanguage={effectiveTargetLang || (AudioPreferencesAPI.getPreferred() !== 'auto' ? AudioPreferencesAPI.getPreferred() : null)}
-                />
+                <View style={{ flex: 1 }}>
+                    <ShadowStreamPlayer
+                        title={item?.title}
+                        season={currentSeason}
+                        episode={currentEpisode}
+                        streamUrl={streamUrl}
+                        streamKind={streamKind}
+                        sourceName={sourceName}
+                        seasons={seasons}
+                        mirrorList={mirrorList}
+                        activeMirrorIdx={activeMirrorIdx}
+                        subtitles={subtitles}
+                        dubs={dubs}
+                        onSelectMirror={applyMirror}
+                        onSelectEpisode={handleSelectEpisode}
+                        onNextEpisode={handleNextEpisode}
+                        onBack={handleBack}
+                        mediaId={item?.id || item?.slug}
+                        tmdbId={resolvedTmdb || effectiveTmdb}
+                        imdbId={effectiveImdb}
+                        mediaType={item?.type || (isTv ? 'tv' : 'movie')}
+                        renditions={renditions}
+                        notice={resolveNote}
+                        isLive={Boolean(item?.isLive || item?.type === 'live_tv')}
+                        posterUrl={item?.poster}
+                        targetLanguage={effectiveTargetLang || (AudioPreferencesAPI.getPreferred() !== 'auto' ? AudioPreferencesAPI.getPreferred() : null)}
+                    />
+                </View>
+                <View style={styles.belowPlayerBar}>
+                    <TouchableOpacity
+                        style={styles.regionalFallbackBtn}
+                        onPress={handleRegionalFallback}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                        accessibilityLabel="Try Official YouTube or Regional Mirror"
+                    >
+                        <Text style={styles.regionalFallbackBtnText}>▶ Try Official YouTube / Regional Mirror</Text>
+                    </TouchableOpacity>
+                </View>
+                <AdSenseBanner slotId="player-below" compact />
             </SafeAreaView>
         );
     }
@@ -955,6 +1034,14 @@ export default function PlayerScreen({ route, navigation }) {
                             onPress={() => { setLoadError(null); setLoading(true); resolveStream(); }}
                         >
                             <Text style={styles.officialLinkText}>↻ Retry Source</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={[styles.officialLinkBtn, { borderColor: '#E50914' }]}
+                            onPress={async () => {
+                                await handleRegionalFallback();
+                            }}
+                        >
+                            <Text style={styles.officialLinkText}>▶ Try Official YouTube / Regional Mirror</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                             style={styles.officialLinkBtn}
@@ -1113,6 +1200,29 @@ const styles = StyleSheet.create({
     officialLinkText: {
         color: COLORS.textPrimary,
         fontSize: 13,
+        fontWeight: '700',
+    },
+    belowPlayerBar: {
+        backgroundColor: '#0A0A0A',
+        paddingHorizontal: 14,
+        paddingVertical: 6,
+        borderTopWidth: 1,
+        borderTopColor: 'rgba(255,255,255,0.08)',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+    },
+    regionalFallbackBtn: {
+        backgroundColor: 'rgba(229, 9, 20, 0.16)',
+        borderWidth: 1,
+        borderColor: 'rgba(229, 9, 20, 0.45)',
+        paddingHorizontal: 12,
+        paddingVertical: 5,
+        borderRadius: 6,
+    },
+    regionalFallbackBtnText: {
+        color: '#FFFFFF',
+        fontSize: 11,
         fontWeight: '700',
     },
 });

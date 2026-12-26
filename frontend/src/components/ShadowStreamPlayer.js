@@ -1832,8 +1832,8 @@ export default function ShadowStreamPlayer({
                                 // whenever AdShield is ON and the provider supports sandboxed playback
                                 // (VidLink, VidSrc, NontonGo, Archive.org, EmbedSu, etc.), physically blocking
                                 // 100% of 3rd-party popups and redirects in Web browsers.
-                                // Only vidstuck.cc and 2embed.cc actively check document.domain and reject sandbox.
-                                {...(noAdsEnabled && !/vidstuck\.cc|2embed\.cc/i.test(streamUrl || '')
+                                // Only vidstuck.cc, 2embed.cc, and player.imdb.su actively check document.domain and reject sandbox.
+                                {...(noAdsEnabled && !/vidstuck\.cc|2embed\.cc|player\.imdb\.su|imdb\.su/i.test(streamUrl || '')
                                     ? { sandbox: 'allow-scripts allow-same-origin allow-forms allow-presentation' }
                                     : {})}
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"

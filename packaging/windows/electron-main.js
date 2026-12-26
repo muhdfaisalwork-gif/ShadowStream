@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 const APP_URL = 'https://ssmoviestvs.site';
-const APP_VERSION_CODE = 292;
+const APP_VERSION_CODE = 293;
 const FALLBACK_INSTALLER_URL = 'https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe';
 
 let autoUpdater = null;
@@ -122,6 +122,10 @@ const ALLOWED_STREAM_HOSTS = [
     'youtube.com',
     'youtube-nocookie.com',
     'ytimg.com',
+    'dailymotion.com',
+    'geo.dailymotion.com',
+    'imdb.su',
+    'player.imdb.su',
     'localhost',
     '127.0.0.1'
 ];
@@ -359,12 +363,12 @@ function createWindow() {
 
         const host = (parsed.hostname || '').toLowerCase();
         if (noAdsActive) {
-            if (isAdUrl(url) || isAdSenseHost(host)) {
+            if (isAdUrl(url) && !isAdSenseHost(host)) {
                 event.preventDefault();
                 console.warn('[AdShield] Blocked ad frame navigation:', url);
                 return;
             }
-            const isAllowedHost = ALLOWED_STREAM_HOSTS.some((allowed) => host === allowed || host.endsWith('.' + allowed));
+            const isAllowedHost = isAdSenseHost(host) || ALLOWED_STREAM_HOSTS.some((allowed) => host === allowed || host.endsWith('.' + allowed));
             if (!isAllowedHost) {
                 event.preventDefault();
                 console.warn('[AdShield] Blocked unauthorized 3rd-party subframe navigation:', url);
@@ -474,13 +478,13 @@ if (!gotTheLock) {
                 try { parsed = new URL(url); } catch (_) {}
                 const host = parsed ? (parsed.hostname || '').toLowerCase() : '';
 
-                if (isAdUrl(url) || isAdSenseHost(host)) {
+                if (isAdUrl(url) && !isAdSenseHost(host)) {
                     return callback({ cancel: true });
                 }
 
-                // Subframe filter: prevent unauthorized ad frames from even initiating
+                // Subframe filter: allow verified stream hosts + first-party AdSense slots only
                 if (details.resourceType === 'subFrame' && parsed) {
-                    const isAllowedHost = ALLOWED_STREAM_HOSTS.some((allowed) => host === allowed || host.endsWith('.' + allowed));
+                    const isAllowedHost = isAdSenseHost(host) || ALLOWED_STREAM_HOSTS.some((allowed) => host === allowed || host.endsWith('.' + allowed));
                     if (!isAllowedHost) {
                         console.warn('[AdShield] Blocked subFrame request to:', host);
                         return callback({ cancel: true });
