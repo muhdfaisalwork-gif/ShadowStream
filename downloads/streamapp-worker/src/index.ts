@@ -80,7 +80,56 @@ import {
     pickBestTmdbMatch,
     generateTitleVariants,
     normalizeTitle,
+    stripYearSuffix,
 } from "./regionalResolver";
+
+function buildRegionalCacheKey(mediaType: string, title: string, season: number | string, episode: number | string): string {
+    const clean = stripYearSuffix(title).clean || title;
+    return `regional_streams_v4:${mediaType === "movie" ? "movie" : "tv"}:${normalizeTitle(clean)}:${season}:${episode}`;
+}
+
+async function getCachedRegionalStreams(regCacheKey: string): Promise<Array<Record<string, any>> | null> {
+    const cachedReg = timedSmallCache.get(regCacheKey);
+    if (cachedReg && cachedReg.expiresAt > Date.now() && Array.isArray(cachedReg.value) && cachedReg.value.length > 0) {
+        return cachedReg.value;
+    }
+    try {
+        const edgeCache = (caches as any)?.default;
+        if (edgeCache) {
+            const req = new Request(`https://streamapp-cache.internal/${encodeURIComponent(regCacheKey)}`);
+            const hit = await edgeCache.match(req);
+            if (hit && hit.ok) {
+                const data = await hit.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    timedSmallCache.set(regCacheKey, { value: data, expiresAt: Date.now() + 6 * 60 * 60 * 1000 });
+                    return data;
+                }
+            }
+        }
+    } catch (_) {}
+    return null;
+}
+
+async function putCachedRegionalStreams(regCacheKey: string, streams: Array<Record<string, any>>): Promise<void> {
+    if (!Array.isArray(streams) || streams.length === 0) return;
+    timedSmallCache.set(regCacheKey, { value: streams, expiresAt: Date.now() + 6 * 60 * 60 * 1000 });
+    try {
+        const edgeCache = (caches as any)?.default;
+        if (edgeCache) {
+            const req = new Request(`https://streamapp-cache.internal/${encodeURIComponent(regCacheKey)}`);
+            await edgeCache.put(
+                req,
+                new Response(JSON.stringify(streams), {
+                    status: 200,
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Cache-Control": "public, max-age=21600",
+                    },
+                })
+            );
+        }
+    } catch (_) {}
+}
 
 export interface Env {
 
@@ -5290,20 +5339,23 @@ export default {
                 if (!fbTitle) {
                     return jsonResponse({ status: "error", message: "Missing title", streams: [] }, 400);
                 }
-                const regCacheKey = `regional_streams_v3:${fbType}:${fbTitle.toLowerCase()}:${fbSeason}:${fbEpisode}`;
-                const cachedReg = timedSmallCache.get(regCacheKey);
-                if (cachedReg && cachedReg.expiresAt > Date.now()) {
-                    return jsonResponse({ status: "success", cached: true, streams: cachedReg.value }, 200, { "Cache-Control": "public, max-age=300" });
+                const regCacheKey = buildRegionalCacheKey(fbType, fbTitle, fbSeason, fbEpisode);
+                const cachedReg = await getCachedRegionalStreams(regCacheKey);
+                if (cachedReg) {
+                    return jsonResponse({ status: "success", cached: true, streams: cachedReg }, 200, { "Cache-Control": "public, max-age=300" });
                 }
+                const cleanFbTitle = stripYearSuffix(fbTitle).clean || fbTitle;
+                const cleanFbYear = fbYear || stripYearSuffix(fbTitle).year;
                 const [ytRes, dmRes] = await Promise.allSettled([
-                    resolveYouTubeFullVideos({ title: fbTitle, type: fbType, season: fbSeason, episode: fbEpisode, network: fbNetwork, year: fbYear, maxResults: 2 }),
-                    resolveDailymotionFullVideo({ title: fbTitle, type: fbType, season: fbSeason, episode: fbEpisode }),
+                    resolveYouTubeFullVideos({ title: cleanFbTitle, type: fbType, season: fbSeason, episode: fbEpisode, network: fbNetwork, year: cleanFbYear, maxResults: 2 }),
+                    resolveDailymotionFullVideo({ title: cleanFbTitle, type: fbType, season: fbSeason, episode: fbEpisode }),
                 ]);
                 const ytList = ytRes.status === "fulfilled" && Array.isArray(ytRes.value) ? ytRes.value : [];
                 const dmOne = dmRes.status === "fulfilled" ? dmRes.value : null;
-                const streams = [...ytList, ...(dmOne ? [dmOne] : [])];
+                // Only include Dailymotion when zero YouTube mirrors passed playability check
+                const streams = ytList.length > 0 ? ytList : (dmOne ? [dmOne] : []);
                 if (streams.length > 0) {
-                    timedSmallCache.set(regCacheKey, { value: streams, expiresAt: Date.now() + 6 * 60 * 60 * 1000 });
+                    await putCachedRegionalStreams(regCacheKey, streams);
                 }
                 return jsonResponse({ status: "success", cached: false, streams }, 200, { "Cache-Control": "public, max-age=300" });
             }
@@ -6523,8 +6575,9 @@ export default {
                 const expectedYear = (canonicalTitleObj?.year && Number(canonicalTitleObj.year))
                     || (slugYearMatch ? Number(slugYearMatch[1]) : null);
 
-                // Cache key includes normalized title so two shows colliding on the same catalog tmdbId NEVER share a cache entry
-                const cacheKey = `stream-res-v3:${type}:${tmdbId || imdbId || slugParam}:${expectedNorm}:${season}:${episode}:${langParam || ''}:${fallbackRequested ? 'fb' : 'std'}`;
+                // Cache key includes normalized title (year stripped) so duplicate slugs share the same resolved stream
+                const cleanExpectedNorm = normalizeTitle(stripYearSuffix(expectedTitleName).clean || expectedTitleName);
+                const cacheKey = `stream-res-v4:${type}:${tmdbId || imdbId || slugParam}:${cleanExpectedNorm}:${season}:${episode}:${langParam || ''}:${fallbackRequested ? 'fb' : 'std'}`;
 
                 if (memCache.has(cacheKey)) {
 
@@ -6644,24 +6697,25 @@ export default {
                 const attachSecondaryFallback = shouldAttachSecondaryRegionalFallback(originCountries, resolvedYear);
                 let regionalStreams: Array<Record<string, any>> = [];
                 if ((prioritizeRegional || attachSecondaryFallback || fallbackRequested) && resolvedTitleName) {
-                    const regCacheKey = `regional_streams_v3:${isTv ? 'tv' : 'movie'}:${expectedNorm}:${season}:${episode}`;
-                    const cachedReg = timedSmallCache.get(regCacheKey);
-                    if (cachedReg && cachedReg.expiresAt > Date.now() && Array.isArray(cachedReg.value)) {
-                        regionalStreams = cachedReg.value;
+                    const cleanRegTitle = stripYearSuffix(resolvedTitleName).clean || resolvedTitleName;
+                    const regCacheKey = buildRegionalCacheKey(isTv ? 'tv' : 'movie', cleanRegTitle, season, episode);
+                    const cachedReg = await getCachedRegionalStreams(regCacheKey);
+                    if (cachedReg) {
+                        regionalStreams = cachedReg;
                     } else {
                         const [ytRes, dmRes] = await Promise.allSettled([
                             resolveYouTubeFullVideos({
-                                title: resolvedTitleName,
+                                title: cleanRegTitle,
                                 type: isTv ? (isAnime ? "anime" : "tv") : "movie",
                                 season: parseInt(season, 10),
                                 episode: parseInt(episode, 10),
                                 totalEpisodes: resolvedTotalEpisodes,
                                 network: titleNetworks[0] || "",
-                                year: resolvedYear,
+                                year: resolvedYear || stripYearSuffix(resolvedTitleName).year,
                                 maxResults: 2,
                             }),
                             resolveDailymotionFullVideo({
-                                title: resolvedTitleName,
+                                title: cleanRegTitle,
                                 type: isTv ? (isAnime ? "anime" : "tv") : "movie",
                                 season: parseInt(season, 10),
                                 episode: parseInt(episode, 10),
@@ -6674,7 +6728,7 @@ export default {
                         // (geo.dailymotion.com/player.html returns 403 Forbidden for cross-origin iframes).
                         regionalStreams = ytList.length > 0 ? ytList : (dmOne ? [dmOne] : []);
                         if (regionalStreams.length > 0) {
-                            timedSmallCache.set(regCacheKey, { value: regionalStreams, expiresAt: Date.now() + 6 * 60 * 60 * 1000 });
+                            await putCachedRegionalStreams(regCacheKey, regionalStreams);
                         }
                     }
                 }

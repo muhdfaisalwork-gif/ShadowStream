@@ -45,6 +45,8 @@ try {
         buildPlayImdbMirror,
         titlesMatch,
         pickBestTmdbMatch,
+        stripYearSuffix,
+        fetchPublicPkDramaTitles,
     } = await loadRegionalResolver();
 
     // 1. Regional priority routing
@@ -52,6 +54,10 @@ try {
     assert.equal(shouldPrioritizeRegional(['TR'], ['ATV'], 'tv'), true, 'TR drama must prioritize regional');
     assert.equal(shouldPrioritizeRegional(['EG'], [], 'movie'), true, 'EG movie must prioritize regional');
     assert.equal(shouldPrioritizeRegional(['IN'], ['Zee TV'], 'tv'), true, 'Indian YouTube network TV must prioritize regional');
+    assert.equal(shouldPrioritizeRegional([], ['ARY Zindagi'], 'tv'), true, 'ARY Zindagi must prioritize regional');
+    assert.equal(shouldPrioritizeRegional([], ['PTV Home'], 'tv'), true, 'PTV Home must prioritize regional');
+    assert.equal(shouldPrioritizeRegional([], ['HUM Films'], 'tv'), true, 'HUM Films TV must prioritize regional');
+    assert.equal(shouldPrioritizeRegional([], ['See Prime'], 'tv'), true, 'See Prime must prioritize regional');
     assert.equal(shouldPrioritizeRegional(['US'], ['HBO'], 'tv'), false, 'US HBO show must NOT override default VidStuck');
     assert.equal(shouldPrioritizeRegional(['US'], [], 'movie'), false, 'Hollywood movie must NOT override default VidStuck');
     assert.equal(shouldPrioritizeRegional(['JP'], ['MBS'], 'anime'), false, 'Standard anime must NOT override default rotation');
@@ -212,6 +218,74 @@ try {
     const lastSceneClip = { id: 'lpeoq34FBGg', title: 'Love Will Never Die - Last Scene Of Meray Paas Tum Ho', channel: 'ARY Digital HD', durationSeconds: 934, allowEmbed: true };
     assert.equal(scoreVideoCandidate(lastSceneClip, { title: 'Mere Paas Tum Ho', type: 'tv', episode: 1 }), null);
     console.log('[PASS] 10. Content-ID embed-block skipping & clip rejection passed.');
+
+    // 11. Year-suffix stripping, single-query timeout recovery, and network-free retry
+    assert.deepEqual(stripYearSuffix('Shehr E Zaat 2012'), { clean: 'Shehr E Zaat', year: '2012' });
+    assert.deepEqual(stripYearSuffix('Humsafar (2011)'), { clean: 'Humsafar', year: '2011' });
+    assert.deepEqual(stripYearSuffix('2012'), { clean: '2012', year: null });
+    assert.deepEqual(stripYearSuffix('1917'), { clean: '1917', year: null });
+
+    const sYearBaked = scoreVideoCandidate(
+        { id: 'xWrbtxlLHDM', title: 'Shehr e Zaat Episode 02', channel: 'Shehr e Zaat Drama', durationSeconds: 2111, allowEmbed: true },
+        { title: 'Shehr E Zaat 2012', type: 'tv', episode: 2, network: 'Hum TV' }
+    );
+    assert.ok(sYearBaked !== null && sYearBaked >= 160, `Expected high score with baked year stripped, got ${sYearBaked}`);
+
+    const netBlockedData = {
+        contents: [
+            { videoRenderer: { videoId: 'blockedNet1', title: { runs: [{ text: 'Shehr e Zaat Episode #02 HUM TV Drama' }] }, ownerText: { runs: [{ text: 'HUM TV' }] }, lengthText: { simpleText: '36:00' } } },
+        ],
+    };
+    const noNetPlayableData = {
+        contents: [
+            { videoRenderer: { videoId: 'playableAlt2', title: { runs: [{ text: 'Shehr e Zaat Episode 02 Full' }] }, ownerText: { runs: [{ text: 'Drama Archive' }] }, lengthText: { simpleText: '35:11' } } },
+        ],
+    };
+    let qCount = 0;
+    const recovered = await resolveYouTubeFullVideos({
+        title: 'Shehr E Zaat 2012',
+        type: 'tv',
+        episode: 2,
+        network: 'HUM TV',
+        fetchImpl: async (url) => {
+            const u = String(url);
+            if (u.includes('/results?')) {
+                qCount++;
+                // First query throws transient timeout
+                if (qCount === 1) throw new Error('ETIMEDOUT');
+                // Second query (with HUM TV) returns blocked official upload
+                if (u.includes('HUM') || u.includes('Hum')) {
+                    return new Response(`<script>var ytInitialData = ${JSON.stringify(netBlockedData)};</script>`, { status: 200 });
+                }
+                // Third query (no network name) returns playable alt mirror!
+                return new Response(`<script>var ytInitialData = ${JSON.stringify(noNetPlayableData)};</script>`, { status: 200 });
+            }
+            if (u.includes('blockedNet1')) return new Response(blockedHtml, { status: 200 });
+            if (u.includes('playableAlt2')) return new Response(okHtml, { status: 200 });
+            return new Response('', { status: 404 });
+        },
+    });
+    assert.equal(recovered.length, 1, 'Must recover via timeout fallback + network-free retry');
+    assert.ok(recovered[0].url.includes('playableAlt2'));
+    console.log('[PASS] 11. Year-suffix stripping, timeout recovery & network-free retry passed.');
+
+    // 12. Public PK drama metadata extraction (hum.tv & harpalgeo.tv)
+    const pkTitles = await fetchPublicPkDramaTitles(async (url) => {
+        const u = String(url);
+        if (u.includes('harpalgeo.tv')) {
+            return new Response('<a href="https://harpalgeo.tv/program/Bayhiss"></a><a href="https://harpalgeo.tv/program/Bayhiss/27167"></a>', { status: 200 });
+        }
+        if (u.includes('hum.tv')) {
+            return new Response('<a href="https://hum.tv/dramas/zara-si-mohabbat/"></a>', { status: 200 });
+        }
+        return new Response('', { status: 404 });
+    });
+    assert.equal(pkTitles.length, 2, 'Must deduplicate program episode sub-links');
+    assert.equal(pkTitles[0].title, 'Bayhiss');
+    assert.equal(pkTitles[0].network, 'Har Pal Geo');
+    assert.equal(pkTitles[1].title, 'Zara Si Mohabbat');
+    assert.equal(pkTitles[1].network, 'HUM TV');
+    console.log('[PASS] 12. Public PK drama metadata extraction passed.');
 
     console.log('ALL REGIONAL RESOLVER UNIT TESTS PASSED!');
 } finally {

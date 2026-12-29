@@ -35,14 +35,23 @@ export const SECONDARY_REGIONAL_COUNTRIES = new Set<string>([
 
 export const YOUTUBE_DRAMA_NETWORKS: string[] = [
     "ary digital",
+    "ary zindagi",
+    "ary films",
+    "ary news",
     "hum tv",
     "hum classics",
+    "hum films",
     "har pal geo",
     "geo entertainment",
+    "geo news",
     "green entertainment",
     "express tv",
     "a-plus",
     "urdu 1",
+    "ptv home",
+    "ptv sports",
+    "bol entertainment",
+    "see prime",
     "trt",
     "tabii",
     "kanal d",
@@ -77,8 +86,18 @@ export function normalizeTitle(text: string): string {
         .trim();
 }
 
+export function stripYearSuffix(text: string): { clean: string; year: string | null } {
+    const raw = String(text || "").trim();
+    if (!raw) return { clean: "", year: null };
+    const m = raw.match(/^(.+?)\s*(?:\(\s*((?:19|20)\d{2})\s*\)|[-–:]\s*((?:19|20)\d{2})|\s+((?:19|20)\d{2}))\s*$/);
+    if (m && m[1].trim().length >= 3) {
+        return { clean: m[1].trim(), year: m[2] || m[3] || m[4] || null };
+    }
+    return { clean: raw, year: null };
+}
+
 export function generateTitleVariants(title: string): string[] {
-    const base = String(title || "").trim();
+    const base = stripYearSuffix(title).clean || String(title || "").trim();
     if (!base) return [];
     const set = new Set<string>([base]);
     const spaced = base.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
@@ -265,7 +284,8 @@ export function scoreVideoCandidate(
         if (cand.durationSeconds > maxTvSec) return null;
     }
 
-    const titleTokens = tokenize(opts.title);
+    const cleanExpected = stripYearSuffix(opts.title).clean || opts.title;
+    const titleTokens = tokenize(cleanExpected);
     if (titleTokens.length === 0) return null;
     const matched = titleTokens.filter((w) => matchesWordToken(normTitle, w)).length;
     const overlap = matched / titleTokens.length;
@@ -397,7 +417,7 @@ async function runYouTubeQuery(
                 Cookie: YOUTUBE_CONSENT_COOKIE,
             },
         },
-        4000,
+        6000,
         fetchImpl
     );
     if (!res.ok) return [];
@@ -427,41 +447,44 @@ export async function checkYouTubeEmbeddable(
     videoId: string,
     fetchImpl: typeof fetch = fetch
 ): Promise<boolean> {
-    try {
-        const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0`;
-        const res = await fetchWithTimeout(
-            embedUrl,
-            {
-                headers: {
-                    "User-Agent": CHROME_UA,
-                    Referer: "https://ssmoviestvs.site/",
-                    "Accept-Language": "en-US,en;q=0.9",
+    const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0`;
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            const res = await fetchWithTimeout(
+                embedUrl,
+                {
+                    headers: {
+                        "User-Agent": CHROME_UA,
+                        Referer: "https://ssmoviestvs.site/",
+                        "Accept-Language": "en-US,en;q=0.9",
+                    },
                 },
-            },
-            3000,
-            fetchImpl
-        );
-        if (res.ok) {
-            const html = await res.text();
-            const eprMatch = html.match(/"embedded_player_response"\s*:\s*("(?:\\.|[^"\\])*")/);
-            if (eprMatch) {
-                try {
-                    const epr = JSON.parse(JSON.parse(eprMatch[1]));
-                    const pps = epr?.previewPlayabilityStatus;
-                    if (pps && typeof pps.status === "string") {
-                        return pps.status === "OK" && pps.playableInEmbed !== false;
+                4500,
+                fetchImpl
+            );
+            if (res.ok) {
+                const html = await res.text();
+                const eprMatch = html.match(/"embedded_player_response"\s*:\s*("(?:\\.|[^"\\])*")/);
+                if (eprMatch) {
+                    try {
+                        const epr = JSON.parse(JSON.parse(eprMatch[1]));
+                        const pps = epr?.previewPlayabilityStatus;
+                        if (pps && typeof pps.status === "string") {
+                            return pps.status === "OK" && pps.playableInEmbed !== false;
+                        }
+                    } catch {
+                        // fall through to oEmbed check below
                     }
-                } catch {
-                    // fall through to oEmbed check below
                 }
+                break;
             }
+        } catch {
+            // retry once on transient network error / timeout
         }
-    } catch {
-        // fall through to oEmbed check below
     }
     try {
         const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`;
-        const oeRes = await fetchWithTimeout(oembedUrl, { headers: { "User-Agent": CHROME_UA } }, 2500, fetchImpl);
+        const oeRes = await fetchWithTimeout(oembedUrl, { headers: { "User-Agent": CHROME_UA } }, 3500, fetchImpl);
         return oeRes.ok;
     } catch {
         return false;
@@ -479,56 +502,41 @@ export async function resolveYouTubeFullVideos(opts: {
     maxResults?: number;
     fetchImpl?: typeof fetch;
 }): Promise<RegionalStreamMirror[]> {
-    const title = String(opts.title || "").trim();
-    if (!title) return [];
+    const rawTitle = String(opts.title || "").trim();
+    if (!rawTitle) return [];
+    const stripped = stripYearSuffix(rawTitle);
+    const title = stripped.clean || rawTitle;
     const fetchImpl = opts.fetchImpl || fetch;
     const mediaType = String(opts.type || "tv").toLowerCase();
     const isMovie = mediaType === "movie";
     const ep = Math.max(1, Number(opts.episode || 1) || 1);
     const net = String(opts.network || "").trim();
-    const yearStr = opts.year ? String(opts.year).trim() : "";
+    const yearStr = opts.year ? String(opts.year).trim() : (stripped.year || "");
     const maxResults = Math.max(1, Math.min(2, Number(opts.maxResults || 2)));
 
-    const primaryQuery = isMovie
-        ? `"${title}" ${yearStr} full movie`.trim()
-        : `"${title}" Episode ${ep} ${net} full episode`.trim();
-
-    try {
-        let scored = await runYouTubeQuery(
-            primaryQuery,
-            { title, type: mediaType, episode: ep, totalEpisodes: opts.totalEpisodes, network: net },
-            fetchImpl
-        );
-
-        // Retry with unquoted / alternate spelling query if fewer than 2 strong candidates
-        if (scored.length < 2 || scored[0].score < 120) {
-            const altTitle = generateTitleVariants(title).find((v) => v !== title) || title;
-            const retryQuery = isMovie
-                ? `${altTitle} full movie`.trim()
-                : opts.totalEpisodes && ep >= opts.totalEpisodes
-                    ? `${altTitle} Last Episode ${net}`.trim()
-                    : `${altTitle} Episode ${ep} ${net}`.trim();
-            const retryScored = await runYouTubeQuery(
-                retryQuery,
-                { title, type: mediaType, episode: ep, totalEpisodes: opts.totalEpisodes, network: net },
-                fetchImpl
-            );
-            const seen = new Set(scored.map((s) => s.cand.id));
-            for (const item of retryScored) {
-                if (!seen.has(item.cand.id)) {
-                    scored.push(item);
-                    seen.add(item.cand.id);
-                }
+    const mergeCandidates = (
+        dest: Array<{ cand: VideoCandidate; score: number }>,
+        seen: Set<string>,
+        incoming: Array<{ cand: VideoCandidate; score: number }>
+    ) => {
+        for (const item of incoming) {
+            if (!seen.has(item.cand.id)) {
+                dest.push(item);
+                seen.add(item.cand.id);
             }
-            scored.sort((a, b) => b.score - a.score);
         }
+        dest.sort((a, b) => b.score - a.score);
+    };
 
-        // Verify top 6 candidates in parallel batches of 3 using real embed HTML playability check
-        // so Hum Network / broadcaster Content-ID blocks (status: UNPLAYABLE) are skipped automatically.
-        const verified: RegionalStreamMirror[] = [];
-        const pool = scored.slice(0, 6);
-        for (let i = 0; i < pool.length && verified.length < maxResults; i += 3) {
-            const batch = pool.slice(i, i + 3);
+    const verifyPool = async (
+        pool: Array<{ cand: VideoCandidate; score: number }>,
+        checkedIds: Set<string>,
+        verified: RegionalStreamMirror[]
+    ) => {
+        const unchecked = pool.filter((p) => !checkedIds.has(p.cand.id));
+        for (let i = 0; i < unchecked.length && verified.length < maxResults; i += 4) {
+            const batch = unchecked.slice(i, i + 4);
+            for (const b of batch) checkedIds.add(b.cand.id);
             const checks = await Promise.all(
                 batch.map(async ({ cand }) => ({
                     cand,
@@ -552,10 +560,56 @@ export async function resolveYouTubeFullVideos(opts: {
                 if (verified.length >= maxResults) break;
             }
         }
-        return verified;
-    } catch {
-        return [];
+    };
+
+    const safeQuery = async (query: string) => {
+        try {
+            return await runYouTubeQuery(
+                query,
+                { title, type: mediaType, episode: ep, totalEpisodes: opts.totalEpisodes, network: net },
+                fetchImpl
+            );
+        } catch {
+            return [];
+        }
+    };
+
+    const scored: Array<{ cand: VideoCandidate; score: number }> = [];
+    const seen = new Set<string>();
+    const checkedIds = new Set<string>();
+    const verified: RegionalStreamMirror[] = [];
+
+    const primaryQuery = isMovie
+        ? `"${title}" ${yearStr} full movie`.trim()
+        : `"${title}" Episode ${ep} ${net} full episode`.trim();
+
+    mergeCandidates(scored, seen, await safeQuery(primaryQuery));
+
+    // Retry with unquoted / alternate spelling query if fewer than 2 strong candidates
+    if (scored.length < 2 || scored[0].score < 120) {
+        const altTitle = generateTitleVariants(title).find((v) => v !== title) || title;
+        const retryQuery = isMovie
+            ? `${altTitle} full movie`.trim()
+            : opts.totalEpisodes && ep >= opts.totalEpisodes
+                ? `${altTitle} Last Episode ${net}`.trim()
+                : `${altTitle} Episode ${ep} ${net}`.trim();
+        mergeCandidates(scored, seen, await safeQuery(retryQuery));
     }
+
+    // Verify top 12 candidates in parallel batches of 4 using real embed HTML playability check
+    await verifyPool(scored.slice(0, 12), checkedIds, verified);
+
+    // If still zero verified embeddable mirrors and a network name biased the query toward
+    // Content-ID blocked official uploads, retry cleanly WITHOUT the network name.
+    if (verified.length === 0 && !isMovie && net) {
+        const broadQuery = opts.totalEpisodes && ep >= opts.totalEpisodes
+            ? `${title} Last Episode full episode`.trim()
+            : `${title} Episode ${ep} full episode`.trim();
+        mergeCandidates(scored, seen, await safeQuery(broadQuery));
+        await verifyPool(scored.slice(0, 12), checkedIds, verified);
+    }
+
+    return verified;
 }
 
 export async function resolveYouTubeFullVideo(opts: {
@@ -580,8 +634,9 @@ export async function resolveDailymotionFullVideo(opts: {
     totalEpisodes?: number;
     fetchImpl?: typeof fetch;
 }): Promise<RegionalStreamMirror | null> {
-    const title = String(opts.title || "").trim();
-    if (!title) return null;
+    const rawTitle = String(opts.title || "").trim();
+    if (!rawTitle) return null;
+    const title = stripYearSuffix(rawTitle).clean || rawTitle;
     const fetchImpl = opts.fetchImpl || fetch;
     const mediaType = String(opts.type || "tv").toLowerCase();
     const isMovie = mediaType === "movie";
@@ -660,4 +715,71 @@ export function buildPlayImdbMirror(
         language: "en",
         languageName: "English",
     };
+}
+
+export interface PublicPkDramaEntry {
+    title: string;
+    slug: string;
+    network: "HUM TV" | "Har Pal Geo";
+    sourceUrl: string;
+}
+
+function slugToTitle(slug: string): string {
+    return String(slug || "")
+        .replace(/[-_]+/g, " ")
+        .trim()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/**
+ * Lightweight, non-fatal HTML extractor for active Pakistani drama listings
+ * on public non-challenged pages (hum.tv/latest-dramas/ and harpalgeo.tv/).
+ */
+export async function fetchPublicPkDramaTitles(
+    fetchImpl: typeof fetch = fetch
+): Promise<PublicPkDramaEntry[]> {
+    const out: PublicPkDramaEntry[] = [];
+    const seen = new Set<string>();
+    const pushEntry = (network: "HUM TV" | "Har Pal Geo", slug: string, sourceUrl: string) => {
+        const cleanSlug = String(slug || "").trim().toLowerCase().replace(/^\/+|\/+$/g, "");
+        if (!cleanSlug || cleanSlug.length < 3 || /^\d+$/.test(cleanSlug)) return;
+        const key = `${network}:${cleanSlug}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push({
+            title: slugToTitle(cleanSlug),
+            slug: cleanSlug,
+            network,
+            sourceUrl,
+        });
+    };
+
+    const [geoRes, humRes] = await Promise.allSettled([
+        fetchWithTimeout("https://harpalgeo.tv/", { headers: { "User-Agent": CHROME_UA } }, 4000, fetchImpl),
+        fetchWithTimeout("https://hum.tv/latest-dramas/", { headers: { "User-Agent": CHROME_UA } }, 4000, fetchImpl),
+    ]);
+
+    if (geoRes.status === "fulfilled" && geoRes.value.ok) {
+        try {
+            const html = await geoRes.value.text();
+            for (const m of html.matchAll(/href="https:\/\/harpalgeo\.tv\/program\/([^"/?#]+)(?:\/[^"]*)?"/gi)) {
+                pushEntry("Har Pal Geo", m[1], `https://harpalgeo.tv/program/${m[1]}`);
+            }
+        } catch {
+            // non-fatal
+        }
+    }
+
+    if (humRes.status === "fulfilled" && humRes.value.ok) {
+        try {
+            const html = await humRes.value.text();
+            for (const m of html.matchAll(/href="https:\/\/hum\.tv\/dramas\/([^"/?#]+)\/?"/gi)) {
+                pushEntry("HUM TV", m[1], `https://hum.tv/dramas/${m[1]}/`);
+            }
+        } catch {
+            // non-fatal
+        }
+    }
+
+    return out;
 }

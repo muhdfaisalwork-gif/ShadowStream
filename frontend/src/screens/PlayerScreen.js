@@ -555,6 +555,33 @@ export default function PlayerScreen({ route, navigation }) {
                 } catch (_) {}
             }
 
+            const hasRegionalYt = Array.isArray(workerMultiLangStreams) && workerMultiLangStreams.some(s =>
+                s && (s.source === 'youtube_official' || s.source === 'youtube_alt')
+            );
+            if (workerRegionalPrioritized && !hasRegionalYt && (item.title || item.name)) {
+                try {
+                    const qTitle = encodeURIComponent(item.title || item.name || '');
+                    const qType = encodeURIComponent(item.type || (isTv ? 'tv' : 'movie'));
+                    const fbRes = await fetch(`${getApiBase()}/stream/regional-fallback?title=${qTitle}&type=${qType}&season=${encodeURIComponent(activeS || 1)}&episode=${encodeURIComponent(activeE || 1)}`);
+                    if (fbRes.ok) {
+                        const fbData = await fbRes.json();
+                        const fbStreams = Array.isArray(fbData?.streams) ? fbData.streams : [];
+                        if (fbStreams.length > 0) {
+                            const mappedFb = fbStreams.map(s => ({
+                                source: s.provider || 'youtube_official',
+                                sourceName: s.label || '▶ Official YouTube (HD)',
+                                kind: 'embed',
+                                playbackUrl: s.url,
+                                language: s.language || 'en',
+                                languageName: s.languageName || 'Official',
+                                isRegional: true,
+                            }));
+                            workerMultiLangStreams = [...mappedFb, ...workerMultiLangStreams];
+                        }
+                    }
+                } catch (_) {}
+            }
+
             if (workerMultiLangStreams.length > 0) {
                 // P0-5: Only prepend worker streams if their TMDB ID matches finalTmdb (or title is anime/general)
                 const verifiedWorkerStreams = finalTmdb
@@ -610,6 +637,7 @@ export default function PlayerScreen({ route, navigation }) {
                 const PROVIDER_RANK = workerRegionalPrioritized
                     ? [
                         'youtube_official',
+                        'youtube_alt',
                         'dailymotion_regional',
                         'archive_org',
                         'direct',
@@ -640,6 +668,7 @@ export default function PlayerScreen({ route, navigation }) {
                         'vidsrc_rip',
                         'playimdb',
                         'youtube_official',
+                        'youtube_alt',
                         'dailymotion_regional',
                     ];
                 const MAX_MIRRORS = 12;
@@ -907,15 +936,17 @@ export default function PlayerScreen({ route, navigation }) {
                 languageName: s.languageName || 'Official',
                 isRegional: true,
             }));
+            let nextMerged = [];
             setMirrorList((prev) => {
                 const existingUrls = new Set((prev || []).map((m) => m.url));
                 const added = mapped.filter((m) => !existingUrls.has(m.url));
-                const merged = [...added, ...(prev || [])];
-                if (merged.length > 0) {
-                    applyMirror(0, merged);
-                }
-                return merged;
+                nextMerged = [...added, ...(prev || [])];
+                return nextMerged;
             });
+            const targetMirror = mapped[0] || nextMerged[0];
+            if (targetMirror) {
+                applyMirror(targetMirror, 0);
+            }
             setResolveNote(null);
         } catch (_) {
             setResolveNote('Regional mirror lookup failed. Please try another server.');
