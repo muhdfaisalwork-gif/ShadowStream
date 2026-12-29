@@ -1,11 +1,11 @@
 {
-  "version": "2.4.53",
-  "versionCode": 293,
+  "version": "2.4.54",
+  "versionCode": 294,
   "minVersion": "1.0.0",
   "name": "ShadowStream",
-  "releaseDate": "2026-12-26",
+  "releaseDate": "2026-12-29",
   "apkUrl": "https://ssmoviestvs.site/downloads/ShadowStream.apk",
   "desktopUrl": "https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe",
   "iosUrl": "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
-  "releaseNotes": "v2.4.53: Added regional Official YouTube & Dailymotion full-episode/movie playback (PK/TR/EG/TH/PH/ID/NG dramas & more) + PlayIMDb fallback mirror, and dismissible first-party Sponsored Ads (with close X button) while keeping AdShield ON."
+  "releaseNotes": "v2.4.54: Fixed in-player Official YouTube / Regional Mirror fallback button, added youtube_alt ranking, edge-cached verified YouTube mirrors for Pakistani dramas (including Shehr-e-Zaat duplicate slugs), and expanded official PK broadcast networks."
 }

@@ -2,7 +2,7 @@
   "expo": {
     "name": "ShadowStream",
     "slug": "shadowstream",
-    "version": "2.4.53",
+    "version": "2.4.54",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "shadowstream",
@@ -18,11 +18,11 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.streamapp.app",
-      "buildNumber": "293"
+      "buildNumber": "294"
     },
     "android": {
       "package": "com.streamapp.app",
-      "versionCode": 293,
+      "versionCode": 294,
       "config": {
         "googleMobileAdsAppId": "ca-app-pub-6153181915558699~3081162043"
       },

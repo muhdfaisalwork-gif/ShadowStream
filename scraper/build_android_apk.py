@@ -67,8 +67,8 @@ PACKAGE = "com.streamapp.app"
 APP_NAME = "ShadowStream"
 MIN_SDK = 24
 TARGET_SDK = 34
-VERSION_CODE = 293
-VERSION_NAME = "2.4.53"
+VERSION_CODE = 294
+VERSION_NAME = "2.4.54"
 APP_URL = "https://ssmoviestvs.site"
 ADMOB_APP_ID = "ca-app-pub-6153181915558699~3081162043"
 ADMOB_BANNER_UNIT_ID = "ca-app-pub-6153181915558699/4134243478"
@@ -1337,7 +1337,10 @@ def build():
         subprocess.run(["npm", "run", "build:web"], cwd=str(REPO / "frontend"), check=True, shell=True)
 
     print("  verifying frontend/dist for offline assets/www/ ...")
-    dist_files = [p for p in dist_dir.rglob("*") if p.is_file()]
+    dist_files = [
+        p for p in dist_dir.rglob("*")
+        if p.is_file() and not p.relative_to(dist_dir).as_posix().startswith("downloads/")
+    ]
     print(f"  staged {len(dist_files)} web distribution files for assets/www/")
 
     (BUILD / "res" / "values" / "strings.xml").write_text(
@@ -1492,7 +1495,10 @@ def build():
             z.write(d, d.name)
         for item in dist_dir.rglob("*"):
             if item.is_file():
-                arc = "assets/www/" + item.relative_to(dist_dir).as_posix()
+                rel = item.relative_to(dist_dir).as_posix()
+                if rel.startswith("downloads/"):
+                    continue
+                arc = "assets/www/" + rel
                 src_path = str(item)
                 if os.name == "nt" and len(src_path) >= 240 and not src_path.startswith("\\\\?\\"):
                     src_path = "\\\\?\\" + os.path.abspath(src_path)
