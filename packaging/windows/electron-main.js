@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 const APP_URL = 'https://ssmoviestvs.site';
-const APP_VERSION_CODE = 294;
+const APP_VERSION_CODE = 295;
 const FALLBACK_INSTALLER_URL = 'https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe';
 
 let autoUpdater = null;
