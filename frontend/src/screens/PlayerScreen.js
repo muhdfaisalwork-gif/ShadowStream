@@ -10,6 +10,7 @@ import AdSenseBanner from '../components/AdSenseBanner';
 import { getApiBase } from '../utils/api';
 import { resolveMirrors, toPlayerProps } from '../utils/resolver';
 import { AudioPreferencesAPI } from '../utils/storage';
+import { buildVidStuckDubUrl, normalizeLangCode } from '../utils/audioLanguage';
 import { WatchlistAPI, HistoryAPI, Storage } from '../utils/storage';
 import { useRouteMeta } from '../utils/useRouteMeta';
 import { fetchOpenSubtitles } from '../utils/subtitleFetcher';
@@ -154,6 +155,9 @@ export default function PlayerScreen({ route, navigation }) {
     const [resolveNote, setResolveNote] = useState(null);
     const [renditions, setRenditions] = useState([]);
     const [animeInfo, setAnimeInfo] = useState(null);
+    const [originalLanguage, setOriginalLanguage] = useState(
+        normalizeLangCode(initialItem?.originalLanguage || initialItem?.original_language) || null
+    );
 
     const effectiveTmdb = useMemo(() => {
         if (!item) return null;
@@ -219,6 +223,9 @@ export default function PlayerScreen({ route, navigation }) {
             setStreamUrl(rawItem?.streamUrl || rawItem?.playbackUrl || null);
             setMirrorList([]);
             setSeasons(rawItem?.seasons || []);
+            setOriginalLanguage(
+                normalizeLangCode(rawItem?.originalLanguage || rawItem?.original_language) || null
+            );
             setDubs(
                 rawItem?.audioLanguages ||
                 rawItem?.audio_languages ||
@@ -403,6 +410,9 @@ export default function PlayerScreen({ route, navigation }) {
                     if (Array.isArray(data.languages) && data.languages.length > 0) {
                         setDubs(data.languages);
                     }
+                    if (data.originalLanguage) {
+                        setOriginalLanguage(normalizeLangCode(data.originalLanguage));
+                    }
                 }
             } catch (e) {
                 console.warn('[PlayerScreen] fetchDubs error:', e.message);
@@ -497,6 +507,9 @@ export default function PlayerScreen({ route, navigation }) {
                 if (wRes.ok) {
                     const wData = await wRes.json();
                     workerRegionalPrioritized = Boolean(wData.regionalPrioritized);
+                    if (wData.originalLanguage) {
+                        setOriginalLanguage(normalizeLangCode(wData.originalLanguage));
+                    }
                     if (Array.isArray(wData.streams) && wData.streams.length > 0) {
                         workerMultiLangStreams = wData.streams.map(s => ({
                             source: s.provider,
@@ -708,23 +721,42 @@ export default function PlayerScreen({ route, navigation }) {
                 setMirrorList(resolved);
                 setResolveNote(null);
                 const preferredLang = AudioPreferencesAPI.getPreferred();
-                const wantedLang = effectiveTargetLang || (preferredLang !== 'auto' ? preferredLang : null);
+                const explicitLang = normalizeLangCode(effectiveTargetLang);
+                const prefLang = preferredLang !== 'auto' ? normalizeLangCode(preferredLang) : null;
+                const wantedLang = explicitLang || prefLang;
                 let chosenMirror = playable;
                 let chosenIdx = Math.max(0, resolved.indexOf(playable));
                 if (wantedLang) {
-                    // Match a mirror if it actually provides a dub for wantedLang (e.g. anime dub or regional server)
-                    const matchIdx = resolved.findIndex(m => 
-                        (m.isDub && m.language === wantedLang) ||
-                        (m.language === wantedLang && m.provider && m.provider.includes('animesalt')) ||
-                        // VidStuck serves dubbed audio natively (it carries ?dubLang=<code>&dubType=1
-                        // on the embed URL), so it is the dub-capable provider now that
-                        // player.videasy.to is out of rotation.
-                        (wantedLang === 'hi' && m.provider === 'vidstuck') ||
-                        (['es', 'fr', 'de', 'it', 'pt', 'ru'].includes(wantedLang) && m.provider === 'vidstuck')
+                    // Only auto-switch to a mirror that ACTUALLY carries a verified dub for wantedLang
+                    const matchIdx = resolved.findIndex(m =>
+                        (m.isDub && normalizeLangCode(m.language) === wantedLang) ||
+                        (normalizeLangCode(m.language) === wantedLang && m.provider && m.provider.includes('animesalt'))
                     );
                     if (matchIdx !== -1) {
                         chosenMirror = resolved[matchIdx];
                         chosenIdx = matchIdx;
+                    } else if (explicitLang && chosenMirror) {
+                        // Explicit ?targetLanguage= request on a vidstuck embed: append dubLang=<lang>&dubType=1
+                        const vsIdx = resolved.findIndex(m => m.provider === 'vidstuck' && /vidstuck\.cc/i.test(m.url || m.mirror || ''));
+                        if (vsIdx !== -1) {
+                            const dubUrl = buildVidStuckDubUrl(resolved[vsIdx].url || resolved[vsIdx].mirror, {
+                                tmdbId: finalTmdb,
+                                isTv,
+                                season: activeS || 1,
+                                episode: activeE || 1,
+                                langCode: explicitLang,
+                            });
+                            if (dubUrl) {
+                                chosenMirror = {
+                                    ...resolved[vsIdx],
+                                    url: dubUrl,
+                                    mirror: dubUrl,
+                                    language: explicitLang,
+                                    isDub: true,
+                                };
+                                chosenIdx = vsIdx;
+                            }
+                        }
                     }
                 }
                 applyMirror(chosenMirror, chosenIdx);
@@ -981,7 +1013,8 @@ export default function PlayerScreen({ route, navigation }) {
                         notice={resolveNote}
                         isLive={Boolean(item?.isLive || item?.type === 'live_tv')}
                         posterUrl={item?.poster}
-                        targetLanguage={effectiveTargetLang || (AudioPreferencesAPI.getPreferred() !== 'auto' ? AudioPreferencesAPI.getPreferred() : null)}
+                        targetLanguage={effectiveTargetLang || null}
+                        originalLanguage={originalLanguage}
                     />
                 </View>
                 <View style={styles.belowPlayerBar}>

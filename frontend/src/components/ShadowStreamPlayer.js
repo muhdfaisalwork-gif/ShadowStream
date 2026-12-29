@@ -8,7 +8,15 @@ import { COLORS } from '../theme/colors';
 import { availablePlayers } from '../utils/externalPlayer';
 import { getApiBase } from '../utils/api';
 import { isNoAdsActive, toggleNoAds, onNoAdsChange, onAdBlocked, getBlockedCount, recordBlocked } from '../utils/adShield';
-import { AudioPreferencesAPI } from '../utils/storage';
+import {
+    LANGUAGE_NAMES,
+    GLOBAL_WATCH_LANGUAGES,
+    normalizeLangCode,
+    getLanguageLabel,
+    stripDubParamsFromUrl,
+    buildVidStuckDubUrl,
+    resolveActiveAudioState,
+} from '../utils/audioLanguage';
 import { convertSrtGzToVtt } from '../utils/subtitleFetcher';
 import { subscribeScreenMode } from '../utils/assistantBridge';
 
@@ -54,51 +62,6 @@ function watchdogBudgetFor(mirror) {
     if (provider.startsWith('vidsrc')) return WATCHDOG_MULTIHOP_MS;
     return WATCHDOG_DEFAULT_MS;
 }
-
-// Common ISO 639-1 language code to readable name mapping
-const LANGUAGE_NAMES = {
-    en: 'English',
-    ja: 'Japanese',
-    hi: 'Hindi',
-    ur: 'Urdu',
-    es: 'Spanish',
-    fr: 'French',
-    de: 'German',
-    ko: 'Korean',
-    zh: 'Chinese',
-    ar: 'Arabic',
-    it: 'Italian',
-    pt: 'Portuguese',
-    ru: 'Russian',
-    tr: 'Turkish',
-    ta: 'Tamil',
-    te: 'Telugu',
-    bn: 'Bengali',
-    id: 'Indonesian',
-    tl: 'Tagalog',
-    th: 'Thai',
-    vi: 'Vietnamese',
-    fa: 'Persian',
-    pa: 'Punjabi',
-};
-
-const GLOBAL_WATCH_LANGUAGES = [
-    { code: 'hi', label: 'Hindi', flag: '🇮🇳' },
-    { code: 'en', label: 'English', flag: '🇺🇸' },
-    { code: 'es', label: 'Spanish', flag: '🇪🇸' },
-    { code: 'fr', label: 'French', flag: '🇫🇷' },
-    { code: 'de', label: 'German', flag: '🇩🇪' },
-    { code: 'ja', label: 'Japanese', flag: '🇯🇵' },
-    { code: 'pt', label: 'Portuguese', flag: '🇧🇷' },
-    { code: 'it', label: 'Italian', flag: '🇮🇹' },
-    { code: 'ar', label: 'Arabic', flag: '🇸🇦' },
-    { code: 'ru', label: 'Russian', flag: '🇷🇺' },
-    { code: 'ta', label: 'Tamil', flag: '🇮🇳' },
-    { code: 'te', label: 'Telugu', flag: '🇮🇳' },
-    { code: 'ml', label: 'Malayalam', flag: '🌴' },
-    { code: 'ko', label: 'Korean', flag: '🇰🇷' },
-    { code: 'tr', label: 'Turkish', flag: '🇹🇷' },
-];
 
 function normalizeSubtitle(s) {
     if (!s) return null;
@@ -173,6 +136,7 @@ export default function ShadowStreamPlayer({
     renditions = [],
     onSelectRendition,
     targetLanguage = null,
+    originalLanguage = null,
     isLive = false,
 }) {
     const { width, height } = useWindowDimensions();
@@ -321,44 +285,60 @@ export default function ShadowStreamPlayer({
 
     const [selectedSubtitle, setSelectedSubtitle] = useState('off');
     const [activeTrackBlobUrls, setActiveTrackBlobUrls] = useState({});
-
-    // Auto-apply targetLanguage on initial load
+    const [availableAudioTracks, setAvailableAudioTracks] = useState([]);
+    const [activeAudioIdx, setActiveAudioIdx] = useState(0);
     const hasAppliedTargetLangRef = useRef(false);
+
+    // Reset per-title audio/subtitle state whenever the playing title changes
+    const titleIdentityKey = `${mediaId || ''}|${tmdbId || ''}|${title || ''}`;
+    const lastTitleKeyRef = useRef(titleIdentityKey);
+    useEffect(() => {
+        if (lastTitleKeyRef.current !== titleIdentityKey) {
+            lastTitleKeyRef.current = titleIdentityKey;
+            hasAppliedTargetLangRef.current = false;
+            setActiveDubLang('native');
+            setSelectedSubtitle('off');
+            setActiveAudioIdx(0);
+            setDubToast(null);
+        }
+    }, [titleIdentityKey]);
+
+    // Auto-apply explicit targetLanguage on initial load (only toasts Dub when stream actually carries one)
     useEffect(() => {
         if (!targetLanguage || targetLanguage === 'auto' || hasAppliedTargetLangRef.current) return;
+        if (!Array.isArray(mirrorList) || mirrorList.length === 0) return;
         hasAppliedTargetLangRef.current = true;
-        const cleanLang = String(targetLanguage).toLowerCase().trim();
-        setActiveDubLang(cleanLang);
+        const cleanLang = normalizeLangCode(targetLanguage);
+        if (!cleanLang) return;
 
-        if (cleanLang === 'en') return;
-
-        // Check if current stream is already a verified dub:
-        const currentMirror = mirrorList && mirrorList[activeMirrorIdx];
-        const isDubMirror = currentMirror && (
-            currentMirror.isDub ||
-            currentMirror.provider?.includes('animesalt') ||
-            (cleanLang === 'hi' && currentMirror.provider === 'vidstuck') ||
-            (['es', 'fr', 'de', 'it', 'pt', 'ru'].includes(cleanLang) && currentMirror.provider === 'vidstuck')
-        );
-
-        const langLabel = LANGUAGE_NAMES[cleanLang] || cleanLang.toUpperCase();
-        if (isDubMirror) {
-            if (currentMirror.provider === 'videasy' || currentMirror.label?.toLowerCase().includes('videasy')) {
-                setDubToast(`🎙️ Audio: ${langLabel} (Select audio track inside player controls)`);
-                setTimeout(() => setDubToast(null), 4000);
-            } else if (currentMirror.provider?.includes('animesalt')) {
-                setDubToast(`🎙️ Playing ${currentMirror.label || 'Dubbed Audio'} (${langLabel})`);
-                setTimeout(() => setDubToast(null), 4000);
-            } else {
-                setDubToast(`🎙️ Playing ${currentMirror.label || langLabel + ' Dub'}`);
-                setTimeout(() => setDubToast(null), 4000);
-            }
+        const currentMirror = mirrorList[activeMirrorIdx] || mirrorList[0];
+        const actual = resolveActiveAudioState({
+            isDirect,
+            availableAudioTracks,
+            activeAudioIdx,
+            activeMirror: currentMirror,
+            streamUrl,
+            originalLanguage,
+        });
+        const langLabel = getLanguageLabel(cleanLang);
+        if (actual.source === 'dub_mirror' && actual.code === cleanLang) {
+            setActiveDubLang(cleanLang);
+            setDubToast(`🎙️ Playing ${currentMirror?.label || langLabel + ' Dub'}`);
+            setTimeout(() => setDubToast(null), 4000);
+        } else if (actual.source === 'embed_param' && actual.code === cleanLang) {
+            setActiveDubLang(cleanLang);
+            setDubToast(`🎙️ Requested: ${langLabel} Dub (via server)`);
+            setTimeout(() => setDubToast(null), 4000);
         } else {
-            setSelectedSubtitle(cleanLang);
-            setDubToast(`💬 Subtitles: ${langLabel} | 🔊 Audio: Original Studio Soundtrack`);
-            setTimeout(() => setDubToast(null), 5000);
+            setActiveDubLang('native');
+            const origCode = normalizeLangCode(originalLanguage);
+            if (!origCode || origCode !== cleanLang) {
+                setSelectedSubtitle(cleanLang);
+                setDubToast(`💬 Subtitles: ${langLabel} | ${actual.label}`);
+                setTimeout(() => setDubToast(null), 5000);
+            }
         }
-    }, [targetLanguage, mirrorList, activeMirrorIdx]);
+    }, [targetLanguage, mirrorList, activeMirrorIdx, isDirect, availableAudioTracks, activeAudioIdx, streamUrl, originalLanguage]);
 
     // No Ads & 3rd-Party Link Blocker State
     const [noAdsEnabled, setNoAdsEnabled] = useState(isNoAdsActive());
@@ -484,7 +464,6 @@ export default function ShadowStreamPlayer({
     const [showQualityMenu, setShowQualityMenu] = useState(false);
     const [showSubtitleMenu, setShowSubtitleMenu] = useState(false);
     const [showDubMenu, setShowDubMenu] = useState(false);
-    const [availableAudioTracks, setAvailableAudioTracks] = useState([]);
     const [showServerMenu, setShowServerMenu] = useState(false);
     const [showLoadServerMenu, setShowLoadServerMenu] = useState(false);
     const [showPlayerMenu, setShowPlayerMenu] = useState(false);
@@ -725,8 +704,6 @@ export default function ShadowStreamPlayer({
     // <video> is ours and hls.js exposes the manifest's audio tracks. Embed mode
     // has no handle on the track list. See AUDIO_TRACKS below.
 
-    const [activeAudioIdx, setActiveAudioIdx] = useState(0);
-
     const selectAudioTrack = useCallback((idx) => {
         setActiveAudioIdx(idx);
         const hls = hlsRef.current;
@@ -860,15 +837,38 @@ export default function ShadowStreamPlayer({
 
     const hasLanguageDubOptions = availableLanguageMirrors.length > 0 || hasSubAndDubMirrors || (isDirect && availableAudioTracks.length > 1) || (Array.isArray(dubs) && dubs.length > 0);
 
+    const activeAudioState = useMemo(() => resolveActiveAudioState({
+        isDirect,
+        availableAudioTracks,
+        activeAudioIdx,
+        activeMirror: activeLanguageMirror,
+        streamUrl,
+        originalLanguage,
+        hasSubAndDubMirrors,
+        activeMirrorIdx,
+        subMirrorIdx,
+        dubMirrorIdx,
+    }), [
+        isDirect,
+        availableAudioTracks,
+        activeAudioIdx,
+        activeLanguageMirror,
+        streamUrl,
+        originalLanguage,
+        hasSubAndDubMirrors,
+        activeMirrorIdx,
+        subMirrorIdx,
+        dubMirrorIdx,
+    ]);
+
     const selectLanguageMirror = useCallback((mirror, idx) => {
         if (!mirror) return;
         if (onSelectMirror) {
             onSelectMirror(mirror, idx);
         }
-        if (mirror.language && mirror.language !== 'multi') {
-            AudioPreferencesAPI.setPreferred(mirror.language);
-            setActiveDubLang(mirror.language);
-        }
+        // Keep in-player language selection scoped to this title (Settings controls global default)
+        const mLang = normalizeLangCode(mirror.language);
+        setActiveDubLang(mirror.isDub && mLang ? mLang : 'native');
         setDubToast(`🎙️ Switched to ${mirror.label || mirror.languageName || 'Selected Audio'}`);
         setTimeout(() => setDubToast(null), 3500);
         setShowDubMenu(false);
@@ -887,39 +887,42 @@ export default function ShadowStreamPlayer({
         };
         const effectiveId = extractNumericId(tmdbId) || extractNumericId(streamUrl) || extractNumericId(mediaId);
         const isTvTitle = Boolean(season != null || episode != null || mediaType === 'tv');
+        const origLabel = originalLanguage ? getLanguageLabel(originalLanguage) : null;
 
         if (!dubCode || dubCode === 'native') {
             setActiveDubLang('native');
-            AudioPreferencesAPI.setPreferred('auto');
             if (isDirect && availableAudioTracks.length > 0) {
                 selectAudioTrack(0);
             }
-            // Switch back to the English master track.
-            //
-            // VidStuck, not Videasy. player.videasy.to is out of rotation: it
-            // refuses sandboxed embeds, it answers HTTP 200 with its own
-            // "We couldn't find that" page for titles it does not host, and it
-            // fires popunder/hostile-redirect trackers that embed our own
-            // domain in the payload. VidStuck plays the title, exposes native
-            // dubbed audio, and ships its own in-player server switcher.
-            const masterUrl = isTvTitle
-                ? `https://vidstuck.cc/embed/tv/${effectiveId}/${season || 1}/${episode || 1}?loading=2&color=FFA500`
-                : `https://vidstuck.cc/embed/movie/${effectiveId}?loading=2&color=FFA500`;
-            const masterMirror = {
-                label: 'VidStuck Ultra Fast (HD)',
-                provider: 'vidstuck',
-                url: masterUrl,
-                format: 'embed',
-                quality: '1080p',
-                language: 'en',
-                languageName: 'English (Original Master)',
-                isDub: false,
-            };
-            if (onSelectMirror) {
-                onSelectMirror(masterMirror, 0);
+            // Restore the original master mirror (e.g. official YouTube regional mirror or clean VidStuck)
+            const firstMirror = Array.isArray(mirrorList) && mirrorList.length > 0 ? mirrorList[0] : null;
+            if (firstMirror && onSelectMirror) {
+                const rawUrl = firstMirror.url || firstMirror.mirror || firstMirror.playbackUrl || '';
+                const cleanUrl = stripDubParamsFromUrl(rawUrl);
+                onSelectMirror({ ...firstMirror, url: cleanUrl, mirror: cleanUrl, isDub: false }, 0);
+            } else if (onSelectMirror) {
+                const masterUrl = buildVidStuckDubUrl(streamUrl, {
+                    tmdbId: effectiveId,
+                    isTv: isTvTitle,
+                    season: season || 1,
+                    episode: episode || 1,
+                    langCode: null,
+                });
+                if (masterUrl) {
+                    onSelectMirror({
+                        label: origLabel ? `Original (${origLabel})` : 'Original Audio',
+                        provider: 'vidstuck',
+                        url: masterUrl,
+                        format: 'embed',
+                        quality: '1080p',
+                        language: normalizeLangCode(originalLanguage) || 'en',
+                        languageName: origLabel ? `Original (${origLabel})` : 'Original Audio',
+                        isDub: false,
+                    }, 0);
+                }
             }
             setSelectedSubtitle('off');
-            setDubToast('🎙️ Audio: English (Original Master)');
+            setDubToast(origLabel ? `🔊 Audio: Original (${origLabel})` : '🔊 Audio: Original Audio');
             setTimeout(() => setDubToast(null), 3000);
             setShowDubMenu(false);
             setShowMoreMenu(false);
@@ -927,20 +930,21 @@ export default function ShadowStreamPlayer({
             return;
         }
 
-        const cleanCode = String(dubCode).toLowerCase().trim();
+        const cleanCode = normalizeLangCode(dubCode);
+        if (!cleanCode) return;
+        // Keep in-player dub switches per-title so picking Hindi on one title never hijacks future titles
         setActiveDubLang(cleanCode);
-        AudioPreferencesAPI.setPreferred(cleanCode);
-        const langLabel = LANGUAGE_NAMES[cleanCode] || cleanCode.toUpperCase();
+        const langLabel = getLanguageLabel(cleanCode);
 
         // 1. Direct Mode with multiple embedded audio tracks
         if (isDirect && availableAudioTracks.length > 1) {
-            const match = availableAudioTracks.find(t => 
-                (t.lang && t.lang.toLowerCase() === cleanCode) ||
+            const match = availableAudioTracks.find(t =>
+                (normalizeLangCode(t.lang || t.language) === cleanCode) ||
                 (t.label && t.label.toLowerCase().includes(langLabel.toLowerCase()))
             );
             if (match) {
                 selectAudioTrack(match.idx);
-                setDubToast(`🎙️ Audio: ${match.label}`);
+                setDubToast(`🔊 Audio: ${match.label}`);
                 setTimeout(() => setDubToast(null), 3500);
                 setShowDubMenu(false);
                 setShowMoreMenu(false);
@@ -950,10 +954,10 @@ export default function ShadowStreamPlayer({
         }
 
         // 2. Check if a mirror in mirrorList specifically matches this language (e.g. AnimeSalt)
-        const mirrorMatchIdx = (mirrorList || []).findIndex(m => 
+        const mirrorMatchIdx = (mirrorList || []).findIndex(m =>
             (m.isDub || (m.provider && m.provider.includes('animesalt'))) &&
             (
-                m.language === cleanCode || 
+                normalizeLangCode(m.language) === cleanCode ||
                 (m.languageName && m.languageName.toLowerCase() === langLabel.toLowerCase()) ||
                 (m.provider && m.provider.toLowerCase().includes(`_${cleanCode}`))
             )
@@ -997,46 +1001,44 @@ export default function ShadowStreamPlayer({
             }
         }
 
-        // 4. Universal Dub & Subtitle pairing (VidStuck HTML5 + OpenSubtitles sync)
-        //
-        // For embed sources we swap the whole provider URL to the same title on
-        // VidStuck with its native dubbed-audio parameters. VidStuck accepts
-        // `dubLang=<iso>&dubType=1` on the embed URL and plays that dubbed
-        // audio track - confirmed live (it rewrites its own URL to exactly this
-        // shape, e.g. `?loading=2&dubLang=ar&dubType=1`, and the dubbed track
-        // plays). Without this the dub menu only ever set a subtitle flag and
-        // the audio never actually changed.
-        if (!isDirect && effectiveId && onSelectMirror) {
-            const dubUrl = isTvTitle
-                ? `https://vidstuck.cc/embed/tv/${effectiveId}/${season || 1}/${episode || 1}?loading=2&color=FFA500&dubLang=${cleanCode}&dubType=1`
-                : `https://vidstuck.cc/embed/movie/${effectiveId}?loading=2&color=FFA500&dubLang=${cleanCode}&dubType=1`;
-            const dubMirror = {
-                label: `🎙️ ${langLabel} Dub`,
-                provider: 'vidstuck',
-                url: dubUrl,
-                format: 'embed',
-                quality: '1080p',
-                language: cleanCode,
-                languageName: `${langLabel} Dub`,
-                isDub: true,
-            };
-            onSelectMirror(dubMirror, activeMirrorIdx);
-            setSelectedSubtitle(cleanCode);
-            setDubToast(`🎙️ Audio: ${langLabel} Dub`);
-            setTimeout(() => setDubToast(null), 3500);
-            setShowDubMenu(false);
-            setShowMoreMenu(false);
-            setMoreSubmenu(null);
-            return;
+        // 4. Universal Dub request via VidStuck (?dubLang=<code>&dubType=1)
+        if (!isDirect && onSelectMirror) {
+            const dubUrl = buildVidStuckDubUrl(streamUrl, {
+                tmdbId: effectiveId,
+                isTv: isTvTitle,
+                season: season || 1,
+                episode: episode || 1,
+                langCode: cleanCode,
+            });
+            if (dubUrl) {
+                const dubMirror = {
+                    label: `🎙️ Requested: ${langLabel} (via server)`,
+                    provider: 'vidstuck',
+                    url: dubUrl,
+                    format: 'embed',
+                    quality: '1080p',
+                    language: cleanCode,
+                    languageName: `Requested: ${langLabel}`,
+                    isDub: true,
+                };
+                onSelectMirror(dubMirror, activeMirrorIdx);
+                setSelectedSubtitle(cleanCode);
+                setDubToast(`🎙️ Requested: ${langLabel} Dub (via server)`);
+                setTimeout(() => setDubToast(null), 3500);
+                setShowDubMenu(false);
+                setShowMoreMenu(false);
+                setMoreSubmenu(null);
+                return;
+            }
         }
 
         setSelectedSubtitle(cleanCode);
-        setDubToast(`🎙️ Audio: ${langLabel} Track (Subtitles Paired)`);
+        setDubToast(`💬 Subtitles: ${langLabel} (no separate dub track available)`);
         setTimeout(() => setDubToast(null), 3500);
         setShowDubMenu(false);
         setShowMoreMenu(false);
         setMoreSubmenu(null);
-    }, [isDirect, availableAudioTracks, selectAudioTrack, hasSubAndDubMirrors, onSelectMirror, subMirrorIdx, dubMirrorIdx, mirrorList, subtitles, activeMirrorIdx, tmdbId, mediaId, streamUrl, season, episode, mediaType]);
+    }, [isDirect, availableAudioTracks, selectAudioTrack, hasSubAndDubMirrors, onSelectMirror, subMirrorIdx, dubMirrorIdx, mirrorList, activeMirrorIdx, tmdbId, mediaId, streamUrl, season, episode, mediaType, originalLanguage]);
 
     const setAudioTrackList = useCallback((tracks) => {
         setAvailableAudioTracks(tracks);
@@ -2230,13 +2232,7 @@ export default function ShadowStreamPlayer({
                                                 <View style={styles.audioActiveBox}>
                                                     <Text style={styles.audioActiveLabel}>CURRENT AUDIO</Text>
                                                     <Text style={styles.audioActiveValue}>
-                                                        {hasSubAndDubMirrors
-                                                            ? (activeMirrorIdx === dubMirrorIdx ? '🎙️ English Dubbed Audio' : '🇯🇵 Original Japanese (Subtitled)')
-                                                            : (isDirect && availableAudioTracks.length > 1
-                                                                ? (availableAudioTracks[activeAudioIdx]?.label || 'Original Audio')
-                                                                : (activeDubLang && activeDubLang !== 'native' && activeDubLang !== 'en'
-                                                                    ? `🎙️ ${(LANGUAGE_NAMES[activeDubLang] || activeDubLang).toUpperCase()} Voice Dub`
-                                                                    : '🎙️ English (Original Master)'))}
+                                                        {activeAudioState.label}
                                                     </Text>
                                                 </View>
 
@@ -2328,21 +2324,37 @@ export default function ShadowStreamPlayer({
                                                     Instant seamless audio track switching. Subtitles are automatically synchronized with your selected language.
                                                 </Text>
                                                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 6, paddingHorizontal: 4 }}>
-                                                    {GLOBAL_WATCH_LANGUAGES.map((l) => (
-                                                        <TouchableOpacity
-                                                            key={l.code}
-                                                            style={[
-                                                                styles.subDubPill,
-                                                                (activeDubLang === l.code || (!activeDubLang && l.code === 'en')) && styles.subDubPillActive,
-                                                                { marginBottom: 4 }
-                                                            ]}
-                                                            onPress={() => selectDubAudio(l.code)}
-                                                        >
-                                                            <Text style={[styles.subDubPillText, (activeDubLang === l.code || (!activeDubLang && l.code === 'en')) && styles.subDubPillTextActive]}>
-                                                                {l.flag} {l.label}
-                                                            </Text>
-                                                        </TouchableOpacity>
-                                                    ))}
+                                                    <TouchableOpacity
+                                                        key="native"
+                                                        style={[
+                                                            styles.subDubPill,
+                                                            activeAudioState.source === 'original' && styles.subDubPillActive,
+                                                            { marginBottom: 4 }
+                                                        ]}
+                                                        onPress={() => selectDubAudio('native')}
+                                                    >
+                                                        <Text style={[styles.subDubPillText, activeAudioState.source === 'original' && styles.subDubPillTextActive]}>
+                                                            🔊 Original{originalLanguage ? ` (${getLanguageLabel(originalLanguage)})` : ' (Default)'}
+                                                        </Text>
+                                                    </TouchableOpacity>
+                                                    {GLOBAL_WATCH_LANGUAGES.map((l) => {
+                                                        const isSelected = activeAudioState.source !== 'original' && activeAudioState.code === l.code;
+                                                        return (
+                                                            <TouchableOpacity
+                                                                key={l.code}
+                                                                style={[
+                                                                    styles.subDubPill,
+                                                                    isSelected && styles.subDubPillActive,
+                                                                    { marginBottom: 4 }
+                                                                ]}
+                                                                onPress={() => selectDubAudio(l.code)}
+                                                            >
+                                                                <Text style={[styles.subDubPillText, isSelected && styles.subDubPillTextActive]}>
+                                                                    {l.flag} {l.label}
+                                                                </Text>
+                                                            </TouchableOpacity>
+                                                        );
+                                                    })}
                                                 </View>
                                             </ScrollView>
                                         </>
@@ -2481,13 +2493,7 @@ export default function ShadowStreamPlayer({
                                     <View style={styles.audioActiveBox}>
                                         <Text style={styles.audioActiveLabel}>CURRENT AUDIO</Text>
                                         <Text style={styles.audioActiveValue}>
-                                            {hasSubAndDubMirrors
-                                                ? (activeMirrorIdx === dubMirrorIdx ? '🎙️ English Dubbed Audio' : '🇯🇵 Original Japanese (Subtitled)')
-                                                : (isDirect && availableAudioTracks.length > 1
-                                                    ? (availableAudioTracks[activeAudioIdx]?.label || 'Original Audio')
-                                                    : (activeDubLang && activeDubLang !== 'native' && activeDubLang !== 'en'
-                                                        ? `🎙️ ${(LANGUAGE_NAMES[activeDubLang] || activeDubLang).toUpperCase()} Voice Dub`
-                                                        : '🎙️ English (Original Master)'))}
+                                            {activeAudioState.label}
                                         </Text>
                                     </View>
 
@@ -2574,21 +2580,37 @@ export default function ShadowStreamPlayer({
                                         Instant seamless audio track switching. Subtitles are automatically synchronized with your selected language.
                                     </Text>
                                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 6, paddingHorizontal: 4 }}>
-                                        {GLOBAL_WATCH_LANGUAGES.map((l) => (
-                                            <TouchableOpacity
-                                                key={l.code}
-                                                style={[
-                                                    styles.subDubPill,
-                                                    (activeDubLang === l.code || (!activeDubLang && l.code === 'en')) && styles.subDubPillActive,
-                                                    { marginBottom: 4 }
-                                                ]}
-                                                onPress={() => selectDubAudio(l.code)}
-                                            >
-                                                <Text style={[styles.subDubPillText, (activeDubLang === l.code || (!activeDubLang && l.code === 'en')) && styles.subDubPillTextActive]}>
-                                                    {l.flag} {l.label}
-                                                </Text>
-                                            </TouchableOpacity>
-                                        ))}
+                                        <TouchableOpacity
+                                            key="native"
+                                            style={[
+                                                styles.subDubPill,
+                                                activeAudioState.source === 'original' && styles.subDubPillActive,
+                                                { marginBottom: 4 }
+                                            ]}
+                                            onPress={() => selectDubAudio('native')}
+                                        >
+                                            <Text style={[styles.subDubPillText, activeAudioState.source === 'original' && styles.subDubPillTextActive]}>
+                                                🔊 Original{originalLanguage ? ` (${getLanguageLabel(originalLanguage)})` : ' (Default)'}
+                                            </Text>
+                                        </TouchableOpacity>
+                                        {GLOBAL_WATCH_LANGUAGES.map((l) => {
+                                            const isSelected = activeAudioState.source !== 'original' && activeAudioState.code === l.code;
+                                            return (
+                                                <TouchableOpacity
+                                                    key={l.code}
+                                                    style={[
+                                                        styles.subDubPill,
+                                                        isSelected && styles.subDubPillActive,
+                                                        { marginBottom: 4 }
+                                                    ]}
+                                                    onPress={() => selectDubAudio(l.code)}
+                                                >
+                                                    <Text style={[styles.subDubPillText, isSelected && styles.subDubPillTextActive]}>
+                                                        {l.flag} {l.label}
+                                                    </Text>
+                                                </TouchableOpacity>
+                                            );
+                                        })}
                                     </View>
                                 </ScrollView>
                             </View>

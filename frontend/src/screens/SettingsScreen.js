@@ -10,6 +10,7 @@ import { getApiBase } from '../utils/api';
 import { HistoryAPI, Storage, AudioPreferencesAPI } from '../utils/storage';
 import { useRouteMeta } from '../utils/useRouteMeta';
 import { isNoAdsActive, toggleNoAds, onNoAdsChange, onAdBlocked, getBlockedCount } from '../utils/adShield';
+import { GLOBAL_WATCH_LANGUAGES } from '../utils/audioLanguage';
 
 import { CURRENT_VERSION, CURRENT_CODE, isNewerVersion } from '../config/version';
 
@@ -21,21 +22,7 @@ export default function SettingsScreen({ navigation }) {
 
     const AUDIO_OPTIONS = [
         { code: 'auto', label: 'Auto (Original)' },
-        { code: 'hi', label: '🇮🇳 Hindi' },
-        { code: 'en', label: '🇺🇸 English' },
-        { code: 'es', label: '🇪🇸 Spanish' },
-        { code: 'fr', label: '🇫🇷 French' },
-        { code: 'de', label: '🇩🇪 German' },
-        { code: 'ja', label: '🇯🇵 Japanese' },
-        { code: 'pt', label: '🇧🇷 Portuguese' },
-        { code: 'it', label: '🇮🇹 Italian' },
-        { code: 'ar', label: '🇸🇦 Arabic' },
-        { code: 'ru', label: '🇷🇺 Russian' },
-        { code: 'ta', label: '🇮🇳 Tamil' },
-        { code: 'te', label: '🇮🇳 Telugu' },
-        { code: 'ml', label: '🌴 Malayalam' },
-        { code: 'ko', label: '🇰🇷 Korean' },
-        { code: 'tr', label: '🇹🇷 Turkish' },
+        ...GLOBAL_WATCH_LANGUAGES.map((l) => ({ code: l.code, label: `${l.flag} ${l.label}` })),
     ];
 
     const handleSelectAudioLang = (code) => {

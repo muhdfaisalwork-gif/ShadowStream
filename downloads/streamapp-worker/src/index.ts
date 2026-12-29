@@ -4205,11 +4205,9 @@ async function getTitleAudioLanguages(idOrSlug: string, env: Env): Promise<Respo
 
     // Audio language (dub) data is populated by backfill_audio_languages.py from
 
-    // TMDB spoken_languages. The exporter embeds it in each title record as
+    // TMDB spoken_languages. Return `originalLanguage` alongside `languages` so
 
-    // `audioLanguages: ["en", "ja", ...]`. We return that as the player feeds
-
-    // it to the embed URL via &lang=xx.
+    // the player labels non-English originals (e.g., Persian/Urdu/Turkish) accurately.
 
     const found = await getFullTitleData(idOrSlug, env);
 
@@ -4219,7 +4217,15 @@ async function getTitleAudioLanguages(idOrSlug: string, env: Env): Promise<Respo
 
     const languages = Array.isArray(raw) ? raw : [];
 
-    return jsonResponse({ id: found.id, slug: found.slug, languages });
+    const rawOrig = (found as unknown as { originalLanguage?: string; original_language?: string }).originalLanguage
+        || (found as unknown as { original_language?: string }).original_language
+        || null;
+
+    const originalLanguage = rawOrig
+        ? String(rawOrig).toLowerCase().trim().split(/[-_]/)[0]
+        : (languages.length > 0 ? String(languages[0]).toLowerCase().trim().split(/[-_]/)[0] : null);
+
+    return jsonResponse({ id: found.id, slug: found.slug, languages, originalLanguage });
 
 }
 
@@ -6577,7 +6583,7 @@ export default {
 
                 // Cache key includes normalized title (year stripped) so duplicate slugs share the same resolved stream
                 const cleanExpectedNorm = normalizeTitle(stripYearSuffix(expectedTitleName).clean || expectedTitleName);
-                const cacheKey = `stream-res-v4:${type}:${tmdbId || imdbId || slugParam}:${cleanExpectedNorm}:${season}:${episode}:${langParam || ''}:${fallbackRequested ? 'fb' : 'std'}`;
+                const cacheKey = `stream-res-v5:${type}:${tmdbId || imdbId || slugParam}:${cleanExpectedNorm}:${season}:${episode}:${langParam || ''}:${fallbackRequested ? 'fb' : 'std'}`;
 
                 if (memCache.has(cacheKey)) {
 
@@ -6595,12 +6601,15 @@ export default {
                 );
                 let titleNetworks: string[] = normalizeStrList(canonicalTitleObj?.networks);
                 let resolvedTotalEpisodes: number | undefined = undefined;
+                let resolvedOriginalLang: string | null = (canonicalTitleObj?.originalLanguage || canonicalTitleObj?.original_language || null)
+                    ? String(canonicalTitleObj?.originalLanguage || canonicalTitleObj?.original_language).toLowerCase().trim().split(/[-_]/)[0]
+                    : null;
                 let tmdbWasHealed = false;
                 let tmdbUnverifiedMismatch = false;
 
                 // Validate TMDB ID against expected title & self-heal collided pre-2023 IDs across ALL countries/regions
                 if (tmdbId && /^\d+$/.test(String(tmdbId))) {
-                    const metaKey = `tmdb_verified_v2:${isTv ? 'tv' : 'movie'}:${tmdbId}:${expectedNorm}`;
+                    const metaKey = `tmdb_verified_v3:${isTv ? 'tv' : 'movie'}:${tmdbId}:${expectedNorm}`;
                     const cachedMeta = timedSmallCache.get(metaKey);
                     let metaVal: any = (cachedMeta && cachedMeta.expiresAt > Date.now()) ? cachedMeta.value : null;
                     if (!metaVal) {
@@ -6617,6 +6626,7 @@ export default {
                                     imdbId: detail.external_ids?.imdb_id || detail.imdb_id || null,
                                     originCountries: normalizeStrList(detail.origin_country || detail.production_countries),
                                     networks: normalizeStrList(detail.networks),
+                                    originalLanguage: detail.original_language ? String(detail.original_language).toLowerCase().trim().split(/[-_]/)[0] : null,
                                     totalEpisodes: isTv && Number(detail.number_of_episodes) > 0 ? Number(detail.number_of_episodes) : undefined,
                                     healed: false,
                                     mismatch: false,
@@ -6642,6 +6652,9 @@ export default {
                                         imdbId: hDet?.external_ids?.imdb_id || hDet?.imdb_id || null,
                                         originCountries: normalizeStrList(hDet?.origin_country || hDet?.production_countries || healed.origin_country),
                                         networks: normalizeStrList(hDet?.networks),
+                                        originalLanguage: (hDet?.original_language || healed?.original_language)
+                                            ? String(hDet?.original_language || healed?.original_language).toLowerCase().trim().split(/[-_]/)[0]
+                                            : null,
                                         totalEpisodes: isTv && Number(hDet?.number_of_episodes) > 0 ? Number(hDet.number_of_episodes) : undefined,
                                         healed: true,
                                         mismatch: false,
@@ -6654,6 +6667,7 @@ export default {
                                         imdbId: null,
                                         originCountries,
                                         networks: titleNetworks,
+                                        originalLanguage: resolvedOriginalLang,
                                         healed: false,
                                         mismatch: true,
                                         matchedName: expectedTitleName,
@@ -6687,6 +6701,9 @@ export default {
                         }
                         if (metaVal.totalEpisodes) {
                             resolvedTotalEpisodes = metaVal.totalEpisodes;
+                        }
+                        if (metaVal.originalLanguage && (!resolvedOriginalLang || metaVal.healed)) {
+                            resolvedOriginalLang = String(metaVal.originalLanguage);
                         }
                     }
                 }
@@ -6831,6 +6848,10 @@ export default {
 
                     { code: 'hi', name: 'Hindi', flag: '🇮🇳' },
 
+                    { code: 'ur', name: 'Urdu', flag: '🇵🇰' },
+
+                    { code: 'fa', name: 'Persian', flag: '🇮🇷' },
+
                     { code: 'en', name: 'English', flag: '🇺🇸' },
 
                     { code: 'es', name: 'Spanish', flag: '🇪🇸' },
@@ -6854,6 +6875,20 @@ export default {
                     { code: 'te', name: 'Telugu', flag: '🇮🇳' },
 
                     { code: 'ml', name: 'Malayalam', flag: '🌴' },
+
+                    { code: 'bn', name: 'Bengali', flag: '🇧🇩' },
+
+                    { code: 'pa', name: 'Punjabi', flag: '🇮🇳' },
+
+                    { code: 'zh', name: 'Chinese', flag: '🇨🇳' },
+
+                    { code: 'id', name: 'Indonesian', flag: '🇮🇩' },
+
+                    { code: 'tl', name: 'Tagalog', flag: '🇵🇭' },
+
+                    { code: 'th', name: 'Thai', flag: '🇹🇭' },
+
+                    { code: 'vi', name: 'Vietnamese', flag: '🇻🇳' },
 
                     { code: 'ko', name: 'Korean', flag: '🇰🇷' },
 
@@ -7030,7 +7065,7 @@ export default {
 
                     const existingDub = streams.some(s => s.language === gl.code && s.isDub);
 
-                    const isDefaultAudio = gl.code === 'en';
+                    const isDefaultAudio = gl.code === (resolvedOriginalLang || 'en');
 
                     availableLanguagesMap.set(gl.code, {
 
@@ -7040,7 +7075,9 @@ export default {
 
                         flag: gl.flag,
 
-                        dub: Boolean(existingDub || isDefaultAudio),
+                        dub: Boolean(existingDub),
+
+                        isOriginal: Boolean(isDefaultAudio),
 
                         sub: true
 
@@ -7089,6 +7126,8 @@ export default {
                     tmdbHealed: tmdbWasHealed,
 
                     regionalPrioritized: prioritizeRegional,
+
+                    originalLanguage: resolvedOriginalLang || null,
 
                     type,
 
