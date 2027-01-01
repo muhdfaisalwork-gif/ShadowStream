@@ -12,11 +12,16 @@
  *   8. Real-time event broadcasting to update player HUD badges and blocked counters.
  */
 
-const STORAGE_KEY = 'no_ads_mode';
+const STORAGE_KEY = 'no_ads_mode_v3';
 
 function readStoredPreference() {
     try {
         if (typeof window !== 'undefined' && window.localStorage) {
+            // Clear legacy keys that defaulted AdShield ON globally so browsing
+            // resets cleanly to OFF (auto-enabled only while streaming in Player).
+            try {
+                window.localStorage.removeItem('no_ads_mode');
+            } catch (_) {}
             const val = window.localStorage.getItem(STORAGE_KEY);
             if (val !== null) return val === 'true' || val === '1';
         }

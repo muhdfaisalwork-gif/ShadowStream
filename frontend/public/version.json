@@ -1,11 +1,11 @@
 {
-  "version": "2.4.55",
-  "versionCode": 295,
+  "version": "2.4.56",
+  "versionCode": 296,
   "minVersion": "1.0.0",
   "name": "ShadowStream",
-  "releaseDate": "2026-12-29",
+  "releaseDate": "2027-01-02",
   "apkUrl": "https://ssmoviestvs.site/downloads/ShadowStream.apk",
   "desktopUrl": "https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe",
   "iosUrl": "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
-  "releaseNotes": "v2.4.55: Synced audio & dubbing UI with the real active stream, stopped stale global language hijacking unrelated titles, added Persian & Urdu plus Original (Default) reset pills."
+  "releaseNotes": "v2.4.56: AdShield now defaults OFF while browsing and turns ON automatically when streaming starts; fixed Live Sports with 124 verified HTTPS channels + CORS proxy; added Orbit mood discovery, compact transparent AI Copilot, accurate multi-language dub attribution, and removed stale title counts."
 }

@@ -67,8 +67,8 @@ PACKAGE = "com.streamapp.app"
 APP_NAME = "ShadowStream"
 MIN_SDK = 24
 TARGET_SDK = 34
-VERSION_CODE = 295
-VERSION_NAME = "2.4.55"
+VERSION_CODE = 296
+VERSION_NAME = "2.4.56"
 APP_URL = "https://ssmoviestvs.site"
 ADMOB_APP_ID = "ca-app-pub-6153181915558699~3081162043"
 ADMOB_BANNER_UNIT_ID = "ca-app-pub-6153181915558699/4134243478"
@@ -320,7 +320,7 @@ public class MainActivity extends Activity {{
     private WebChromeClient.CustomViewCallback customViewCallback;
 
     private volatile boolean isVideoPlaying = false;
-    private volatile boolean noAdsActive = true;
+    private volatile boolean noAdsActive = false;
     private volatile boolean isOnPlayRoute = false;
     private boolean adBannerEnabled = false;
     private boolean adBannerDismissed = false;
@@ -1175,8 +1175,9 @@ public class MainActivity extends Activity {{
             String js = "(function() {{"
                     + "  try {{"
                     + "    window.ShadowStreamAdMob = {{ appId: '" + ADMOB_APP_ID + "', bannerUnitId: '" + ADMOB_BANNER_UNIT_ID + "' }};"
-                    + "    var v = window.localStorage ? window.localStorage.getItem('no_ads_mode') : null;"
-                    + "    var active = (v === null) ? true : (v === 'true' || v === '1');"
+                    + "    try {{ window.localStorage && window.localStorage.removeItem('no_ads_mode'); }} catch(_e) {{}}"
+                    + "    var v = window.localStorage ? window.localStorage.getItem('no_ads_mode_v3') : null;"
+                    + "    var active = (v === null) ? false : (v === 'true' || v === '1');"
                     + "    if (window.ShadowStreamNative && typeof window.ShadowStreamNative.setNoAdsActive === 'function') {{"
                     + "      window.ShadowStreamNative.setNoAdsActive(active);"
                     + "    }}"
@@ -1185,8 +1186,8 @@ public class MainActivity extends Activity {{
                     + "        var origOpen = window.open;"
                     + "        var dummyWin = {{ closed: true, close: function(){{}}, focus: function(){{}}, blur: function(){{}}, postMessage: function(){{}} }};"
                     + "        window.open = function(u, t, f) {{"
-                    + "          var cur = window.localStorage ? window.localStorage.getItem('no_ads_mode') : null;"
-                    + "          var on = (cur === null) ? true : (cur === 'true' || cur === '1');"
+                    + "          var cur = window.localStorage ? window.localStorage.getItem('no_ads_mode_v3') : null;"
+                    + "          var on = (cur === null) ? false : (cur === 'true' || cur === '1');"
                     + "          return on ? dummyWin : origOpen.call(window, u, t, f);"
                     + "        }};"
                     + "      }}"

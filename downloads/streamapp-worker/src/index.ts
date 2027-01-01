@@ -193,15 +193,15 @@ export const KNOWN_TITLE_MAP: Record<string, { tmdbId?: number | string; imdbId?
 
 const CURRENT_APP_RELEASE = {
 
-    version: "2.4.52",
+    version: "2.4.56",
 
-    versionCode: 292,
+    versionCode: 296,
 
     minVersion: "1.0.0",
 
     name: "ShadowStream",
 
-    releaseDate: "2026-12-22",
+    releaseDate: "2027-01-02",
 
     apkUrl: "https://ssmoviestvs.site/downloads/ShadowStream.apk",
 
@@ -209,7 +209,7 @@ const CURRENT_APP_RELEASE = {
 
     iosUrl: "https://ssmoviestvs.site/downloads/ShadowStream.ipa",
 
-    releaseNotes: "v2.4.52: Fixed incomplete TV series episodes (live multi-season TMDB sync, e.g. Dar-e-Nijaat 43 episodes), fixed Audio & Dubs menu on Android/mobile apps, and allowed AnimeSalt dub player frames on Windows Desktop.",
+    releaseNotes: "v2.4.56: AdShield defaults OFF while browsing and turns ON automatically when streaming starts; fixed Live Sports with 124 verified HTTPS channels + CORS proxy; added Orbit mood discovery, compact transparent AI Copilot, accurate multi-language dub attribution, and removed stale title counts.",
 
 };
 

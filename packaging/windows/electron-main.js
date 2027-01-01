@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 const APP_URL = 'https://ssmoviestvs.site';
-const APP_VERSION_CODE = 295;
+const APP_VERSION_CODE = 296;
 const FALLBACK_INSTALLER_URL = 'https://ssmoviestvs.site/downloads/ShadowStream-Setup-x64.exe';
 
 let autoUpdater = null;
@@ -14,7 +14,7 @@ try {
 }
 
 let mainWindow;
-let noAdsActive = true;
+let noAdsActive = false;
 
 // Comprehensive AdShield blocklist for known ad, casino, and tracking networks
 const AD_DOMAINS = [
@@ -407,8 +407,9 @@ function createWindow() {
                 };
             } catch(e) {}
             try {
-                var val = window.localStorage ? window.localStorage.getItem('no_ads_mode') : null;
-                var active = (val === null) ? true : (val === 'true' || val === '1');
+                try { window.localStorage && window.localStorage.removeItem('no_ads_mode'); } catch(_e) {}
+                var val = window.localStorage ? window.localStorage.getItem('no_ads_mode_v3') : null;
+                var active = (val === null) ? false : (val === 'true' || val === '1');
                 if (window.ShadowStreamElectron && typeof window.ShadowStreamElectron.setNoAdsActive === 'function') {
                     window.ShadowStreamElectron.setNoAdsActive(active);
                 }
@@ -419,8 +420,8 @@ function createWindow() {
                         var realOpen = window.open;
                         var mockWin = { closed: true, close: function(){}, focus: function(){}, blur: function(){}, postMessage: function(){} };
                         window.open = function(u, t, f) {
-                            var v = window.localStorage ? window.localStorage.getItem('no_ads_mode') : null;
-                            var on = (v === null) ? true : (v === 'true' || v === '1');
+                            var v = window.localStorage ? window.localStorage.getItem('no_ads_mode_v3') : null;
+                            var on = (v === null) ? false : (v === 'true' || v === '1');
                             return on ? mockWin : realOpen.call(window, u, t, f);
                         };
                     }
