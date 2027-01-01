@@ -55,12 +55,18 @@ jobs:
             -dname "CN=ShadowStream, OU=Mobile, O=ShadowStream, L=Global, S=Global, C=US"
       - name: Build Signed ShadowStream.apk
         env:
-          ANDROID_PLATFORM_JAR: ${{ env.ANDROID_HOME }}/platforms/android-34/android.jar
           SHADOWSTREAM_KEYSTORE_PASS: shadowstream2026
         run: |
-          BT_DIR=$(ls -d "${ANDROID_HOME}/build-tools"/35.* "${ANDROID_HOME}/build-tools"/34.* 2>/dev/null | tail -n 1)
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT_DIR=$(ls -d "${SDK_DIR}/build-tools"/35.* "${SDK_DIR}/build-tools"/34.* 2>/dev/null | sort -V | tail -n 1)
+          PLAT_JAR="${SDK_DIR}/platforms/android-34/android.jar"
+          if [ ! -f "$PLAT_JAR" ]; then
+            PLAT_JAR=$(ls "${SDK_DIR}/platforms"/android-*/android.jar 2>/dev/null | sort -V | tail -n 1)
+          fi
+          echo "Using SDK: $SDK_DIR"
           echo "Using build-tools: $BT_DIR"
-          ANDROID_BUILD_TOOLS="$BT_DIR" python scraper/build_android_apk.py
+          echo "Using android.jar: $PLAT_JAR"
+          ANDROID_BUILD_TOOLS="$BT_DIR" ANDROID_PLATFORM_JAR="$PLAT_JAR" python scraper/build_android_apk.py
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:

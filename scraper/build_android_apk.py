@@ -33,9 +33,10 @@ except ImportError:
 
 REPO = Path(__file__).resolve().parent.parent
 
+EXE = ".exe" if os.name == "nt" else ""
 BUILD_TOOLS = Path(os.environ.get("ANDROID_BUILD_TOOLS", str(REPO / ".android-tools" / "android-14")))
 SCRATCH = Path(r"C:\Users\Lucifer\.gemini\antigravity\brain\9b67df9c-ed18-47e9-89da-a96f43a473c9\scratch")
-AAPT2 = (BUILD_TOOLS / "aapt2.exe") if (BUILD_TOOLS / "aapt2.exe").exists() else (SCRATCH / "aapt2.exe")
+AAPT2 = (BUILD_TOOLS / f"aapt2{EXE}") if (BUILD_TOOLS / f"aapt2{EXE}").exists() else (SCRATCH / f"aapt2{EXE}")
 R8_JAR = (BUILD_TOOLS / "lib" / "d8.jar") if (BUILD_TOOLS / "lib" / "d8.jar").exists() else (SCRATCH / "r8.jar")
 ANDROID_JAR = Path(os.environ.get("ANDROID_PLATFORM_JAR", "")) if os.environ.get("ANDROID_PLATFORM_JAR") else (
     (REPO / ".android-tools" / "android-34" / "android.jar") if (REPO / ".android-tools" / "android-34" / "android.jar").exists() else (SCRATCH / "android.jar")
@@ -49,14 +50,14 @@ def _detect_jdk_bin():
     ):
         if candidate:
             p = Path(candidate)
-            b = p / "bin" if (p / "bin" / "javac.exe").exists() else p
-            if (b / "javac.exe").exists():
+            b = p / "bin" if (p / "bin" / f"javac{EXE}").exists() else p
+            if (b / f"javac{EXE}").exists():
                 return b
     return Path(r"C:\Users\Lucifer\.antigravity\extensions\redhat.java-1.54.0-win32-x64\jre\21.0.10-win32-x86_64\bin")
 
 JDK = _detect_jdk_bin()
 ADS_LIBS_DIR = REPO / ".android-tools" / "ads"
-ZIPALIGN = BUILD_TOOLS / "zipalign.exe"
+ZIPALIGN = BUILD_TOOLS / f"zipalign{EXE}"
 APKSIGNER_JAR = BUILD_TOOLS / "lib" / "apksigner.jar"
 OUT_DIR = REPO / "packaging" / "android"
 DOWNLOADS_DIR = REPO / "downloads"
@@ -104,7 +105,7 @@ def check_toolchain():
                      ("zipalign", ZIPALIGN), ("apksigner.jar", APKSIGNER_JAR)):
         if not p.exists():
             missing.append(label)
-    for tool in ("java.exe", "javac.exe", "keytool.exe", "jarsigner.exe"):
+    for tool in (f"java{EXE}", f"javac{EXE}", f"keytool{EXE}", f"jarsigner{EXE}"):
         if not (JDK / tool).exists():
             missing.append(tool)
     if missing:
@@ -121,7 +122,7 @@ def ensure_keystore():
         sys.exit(3)
     KEYSTORE.parent.mkdir(parents=True, exist_ok=True)
     print(f"  creating upload keystore: {KEYSTORE}")
-    r = run([str(JDK / "keytool.exe"), "-genkeypair",
+    r = run([str(JDK / f"keytool{EXE}"), "-genkeypair",
              "-keystore", str(KEYSTORE), "-storetype", "PKCS12",
              "-storepass", KEYSTORE_PASS, "-keypass", KEYSTORE_PASS,
              "-alias", KEY_ALIAS, "-keyalg", "RSA", "-keysize", "4096",
@@ -1461,7 +1462,7 @@ def build():
     print("  2/5  javac")
     classes = BUILD / "out" / "classes"
     classes.mkdir(parents=True, exist_ok=True)
-    r = run([str(JDK / "javac.exe"), "-encoding", "UTF-8", "-source", "8", "-target", "8",
+    r = run([str(JDK / f"javac{EXE}"), "-encoding", "UTF-8", "-source", "8", "-target", "8",
              "-bootclasspath", str(ANDROID_JAR), "-classpath", javac_cp,
              "-d", str(classes), str(java_path)])
     if r.returncode != 0:
@@ -1477,7 +1478,7 @@ def build():
         sys.exit(2)
 
     d8_inputs = class_files + [str(j) for j in ads_jars]
-    r = run([str(JDK / "java.exe"), "-cp", str(R8_JAR), "com.android.tools.r8.D8",
+    r = run([str(JDK / f"java{EXE}"), "-cp", str(R8_JAR), "com.android.tools.r8.D8",
              "--lib", str(ANDROID_JAR),
              "--min-api", str(MIN_SDK), "--output", str(dex_dir)] + d8_inputs)
     if r.returncode != 0:
@@ -1515,7 +1516,7 @@ def build():
         sys.exit(2)
 
     signed = BUILD / "out" / "signed.apk"
-    r = run([str(JDK / "java.exe"), "-jar", str(APKSIGNER_JAR), "sign",
+    r = run([str(JDK / f"java{EXE}"), "-jar", str(APKSIGNER_JAR), "sign",
              "--ks", str(KEYSTORE), "--ks-key-alias", KEY_ALIAS,
              "--ks-pass", f"pass:{KEYSTORE_PASS}", "--key-pass", f"pass:{KEYSTORE_PASS}",
              "--v1-signing-enabled", "true",
@@ -1528,7 +1529,7 @@ def build():
         sys.exit(2)
 
     # Hard gate: never publish an APK the Android package manager would reject.
-    r = run([str(JDK / "java.exe"), "-jar", str(APKSIGNER_JAR), "verify",
+    r = run([str(JDK / f"java{EXE}"), "-jar", str(APKSIGNER_JAR), "verify",
              "--verbose", "--min-sdk-version", str(MIN_SDK), str(signed)])
     print("\n".join("     " + ln for ln in r.stdout.splitlines() if ln.startswith("Verified")))
     if r.returncode != 0:
@@ -1581,7 +1582,7 @@ def verify(path):
     # The checks that actually matter to Android's package installer.
     v2v3_ok = aligned_ok = False
     if APKSIGNER_JAR.exists():
-        r = run([str(JDK / "java.exe"), "-jar", str(APKSIGNER_JAR), "verify",
+        r = run([str(JDK / f"java{EXE}"), "-jar", str(APKSIGNER_JAR), "verify",
                  "--verbose", "--min-sdk-version", str(MIN_SDK), path])
         schemes = {ln.split(":")[0].strip(): ln.split(":", 1)[1].strip()
                    for ln in r.stdout.splitlines() if ln.startswith("Verified using")}

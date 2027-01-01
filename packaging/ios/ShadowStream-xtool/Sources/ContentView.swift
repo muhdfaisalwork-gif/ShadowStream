@@ -92,20 +92,19 @@ private enum ShadowStreamAdShieldPolicy {
             || full.contains("/vidstuck.js") || full.contains("/__ads/") || full.contains("/scripts/vidy.js")
     }
 
-    static func installRuleListIfNeeded(on controller: WKUserContentController, enabled: Bool, completion: @escaping (WKContentRuleList?) -> Void) {
+    @MainActor
+    static func installRuleListIfNeeded(on controller: WKUserContentController, enabled: Bool, completion: @escaping @MainActor (WKContentRuleList?) -> Void) {
         WKContentRuleListStore.default().compileContentRuleList(
             forIdentifier: "ShadowStreamAdShield",
             encodedContentRuleList: ruleListJSON
-        ) { ruleList, _ in
-            DispatchQueue.main.async {
-                if let list = ruleList {
-                    controller.remove(list)
-                    if enabled {
-                        controller.add(list)
-                    }
+        ) { @MainActor ruleList, _ in
+            if let list = ruleList {
+                controller.remove(list)
+                if enabled {
+                    controller.add(list)
                 }
-                completion(ruleList)
             }
+            completion(ruleList)
         }
     }
 }
@@ -128,8 +127,9 @@ public struct WebViewContainer: UIViewRepresentable {
         let syncScript = WKUserScript(
             source: """
             try {
-              var v = window.localStorage ? window.localStorage.getItem('no_ads_mode') : null;
-              var active = (v === null) ? true : (v === 'true' || v === '1');
+              try { window.localStorage && window.localStorage.removeItem('no_ads_mode'); } catch(_e) {}
+              var v = window.localStorage ? window.localStorage.getItem('no_ads_mode_v3') : null;
+              var active = (v === null) ? false : (v === 'true' || v === '1');
               window.webkit.messageHandlers.adShield.postMessage({ noAdsActive: active });
             } catch(e) {}
             """,
@@ -171,7 +171,7 @@ public struct WebViewContainer: UIViewRepresentable {
 
     public class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         var parent: WebViewContainer
-        var noAdsActive = true
+        var noAdsActive = false
         var compiledRuleList: WKContentRuleList?
         weak var webView: WKWebView?
 
@@ -289,8 +289,9 @@ public struct WebViewContainer: NSViewRepresentable {
         let syncScript = WKUserScript(
             source: """
             try {
-              var v = window.localStorage ? window.localStorage.getItem('no_ads_mode') : null;
-              var active = (v === null) ? true : (v === 'true' || v === '1');
+              try { window.localStorage && window.localStorage.removeItem('no_ads_mode'); } catch(_e) {}
+              var v = window.localStorage ? window.localStorage.getItem('no_ads_mode_v3') : null;
+              var active = (v === null) ? false : (v === 'true' || v === '1');
               window.webkit.messageHandlers.adShield.postMessage({ noAdsActive: active });
             } catch(e) {}
             """,
@@ -326,7 +327,7 @@ public struct WebViewContainer: NSViewRepresentable {
 
     public class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         var parent: WebViewContainer
-        var noAdsActive = true
+        var noAdsActive = false
         var compiledRuleList: WKContentRuleList?
         weak var webView: WKWebView?
 

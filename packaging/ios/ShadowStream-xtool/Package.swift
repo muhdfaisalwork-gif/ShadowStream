@@ -18,7 +18,8 @@ let package = Package(
         .executableTarget(
             name: "ShadowStream",
             dependencies: [],
-            path: "Sources"
+            path: "Sources",
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
     ]
 )
