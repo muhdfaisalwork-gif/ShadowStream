@@ -9,7 +9,7 @@
  */
 
 const DEFAULT_TITLE = 'ShadowStream - Free Movies, TV Shows, Anime & Live Sports';
-const DEFAULT_DESCRIPTION = 'Stream 104,261+ movies, TV series, dual-audio anime, regional dubs, and live sports schedules with multi-mirror playback and zero sign-up on ShadowStream.';
+const DEFAULT_DESCRIPTION = 'Stream global movies, TV series, dual-audio anime, regional dubs, and live sports schedules with multi-mirror playback and zero sign-up on ShadowStream.';
 const SITE_NAME = 'ShadowStream';
 const CANONICAL_BASE = 'https://www.ssmoviestvs.site';
 
@@ -141,17 +141,17 @@ export function setRouteMeta(screen, params) {
         }
         case 'Home':
             title = 'ShadowStream - Discover Movies, TV, Anime & Short Dramas';
-            description = 'Browse 104,261+ indexed movies, TV series, anime, and live channels with multi-mirror playback and zero sign-up on ShadowStream.';
+            description = 'Browse global movies, TV series, anime, and live sports channels with multi-mirror playback and zero sign-up on ShadowStream.';
             canonical = `${CANONICAL_BASE}/`;
             break;
         case 'Movies':
             title = 'Movies Hub - ShadowStream';
-            description = 'Explore 104,261+ indexed movies across Hollywood, Bollywood, international cinema, and independent releases with multi-mirror HD playback on ShadowStream.';
+            description = 'Explore global movies across Hollywood, Bollywood, international cinema, and independent releases with multi-mirror HD playback on ShadowStream.';
             canonical = `${CANONICAL_BASE}/movies`;
             break;
         case 'TV':
             title = 'TV Series Hub - ShadowStream';
-            description = 'Discover and stream global television series, hit crime thrillers, K-dramas, Pakistani dramas, and prime-time TV shows across 104,261+ indexed titles on ShadowStream.';
+            description = 'Discover and stream global television series, hit crime thrillers, K-dramas, Pakistani dramas, and prime-time TV shows on ShadowStream.';
             canonical = `${CANONICAL_BASE}/tv`;
             break;
         case 'Anime':
@@ -196,7 +196,7 @@ export function setRouteMeta(screen, params) {
             break;
         case 'Search':
             title = 'Search - ShadowStream';
-            description = 'Search across 104,261+ indexed movies, TV series, anime, and live channels on ShadowStream.';
+            description = 'Search across global movies, TV series, anime, and live sports channels on ShadowStream.';
             canonical = `${CANONICAL_BASE}/search`;
             break;
         case 'Settings':

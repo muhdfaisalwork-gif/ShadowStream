@@ -26,16 +26,33 @@ import {
 export default function Gemma4Assistant({ onSetScreenMode, currentScreenMode }) {
     const { width, height } = useWindowDimensions();
     const [isOpen, setIsOpen] = useState(false);
+    const [isScrolling, setIsScrolling] = useState(false);
+    const [isHovered, setIsHovered] = useState(false);
     const [input, setInput] = useState('');
     const [messages, setMessages] = useState([
         {
             role: 'assistant',
             content:
-                "Hi! I'm ShadowStream Copilot (powered by Groq AI). Looking for movie or TV show recommendations from our 204k+ titles, or want to switch screen modes (Fit, Fill, Full, Crop, Stretch)?",
+                "Hi! I'm ShadowStream Copilot. Ask me for movies, TV shows, anime, live sports, cast info, or explicit screen controls like \"switch to fill screen\".",
         },
     ]);
     const [isLoading, setIsLoading] = useState(false);
     const scrollViewRef = useRef(null);
+    const scrollTimerRef = useRef(null);
+
+    useEffect(() => {
+        if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+        const onScroll = () => {
+            setIsScrolling(true);
+            if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+            scrollTimerRef.current = setTimeout(() => setIsScrolling(false), 650);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+        };
+    }, []);
 
     useEffect(() => {
         if (isOpen && scrollViewRef.current) {
@@ -73,6 +90,24 @@ export default function Gemma4Assistant({ onSetScreenMode, currentScreenMode }) 
         setIsLoading(false);
     };
 
+    const sanitizeReplyText = (raw) => {
+        if (!raw || typeof raw !== 'string') return '';
+        return raw
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<\/?[^>]+(>|$)/g, '')
+            .replace(/^\s*\|[\s:\-|]+\|\s*$/gm, '')
+            .replace(/^\s*\|\s*(.*?)\s*\|\s*$/gm, (_, row) =>
+                '• ' + row.split('|').map(c => c.trim()).filter(Boolean).join(' — ')
+            )
+            .replace(/\*\*(.*?)\*\*/g, '$1')
+            .replace(/__(.*?)__/g, '$1')
+            .replace(/^\s*#{1,6}\s*/gm, '')
+            .replace(/^\s*---\s*$/gm, '')
+            .replace(/^\s*[-*]\s+/gm, '• ')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+    };
+
     const handleSend = async () => {
         const query = input.trim();
         if (!query || isLoading) return;
@@ -82,37 +117,22 @@ export default function Gemma4Assistant({ onSetScreenMode, currentScreenMode }) 
         setInput('');
         setIsLoading(true);
 
-        // Instant screen mode controls synchronized with ShadowStreamPlayer
-        const lower = query.toLowerCase();
-        if (/\bfill\b/.test(lower)) {
-            return handleScreenModeCommand(
-                'fill',
-                'Switched player screen mode to Fill (content fills viewport, zero black bars).'
-            );
-        }
-        if (/\bfull\b/.test(lower)) {
-            return handleScreenModeCommand(
-                'full',
-                'Switched player screen mode to Full (immersive 1.08x full viewport overscan).'
-            );
-        }
-        if (/\bcrop\b/.test(lower)) {
-            return handleScreenModeCommand(
-                'crop',
-                'Switched player screen mode to Crop (2.39:1 scope cinema crop).'
-            );
-        }
-        if (/\bstretch\b/.test(lower)) {
-            return handleScreenModeCommand(
-                'stretch',
-                'Switched player screen mode to Stretch (full viewport anamorphic stretch).'
-            );
-        }
-        if (/\bfit\b/.test(lower)) {
-            return handleScreenModeCommand(
-                'fit',
-                'Switched player screen mode to Fit (original aspect ratio with letterboxing).'
-            );
+        // Only intercept EXPLICIT player screen-mode commands so normal queries
+        // like "tell me the full cast" or "full episodes" go to the AI.
+        const lower = query.toLowerCase().trim();
+        const explicitCmdMatch =
+            lower.match(/^(?:please\s+)?(?:switch|set|change|put|make)(?:\s+(?:the\s+)?(?:player|video|screen|aspect(?:\s+ratio)?|mode))*\s+(?:to\s+|mode\s+)?(fill|full|crop|stretch|fit)(?:\s+(?:screen|mode|ratio))?[.!]?$/i) ||
+            lower.match(/^(fill|full|crop|stretch|fit)(?:\s+(?:screen|mode))?[.!]?$/i);
+        if (explicitCmdMatch) {
+            const cmd = explicitCmdMatch[1].toLowerCase();
+            const modeDescriptions = {
+                fill: 'Switched player screen mode to Fill (content fills viewport, zero black bars).',
+                full: 'Switched player screen mode to Full (immersive 1.08x full viewport overscan).',
+                crop: 'Switched player screen mode to Crop (2.39:1 scope cinema crop).',
+                stretch: 'Switched player screen mode to Stretch (full viewport anamorphic stretch).',
+                fit: 'Switched player screen mode to Fit (original aspect ratio with letterboxing).',
+            };
+            return handleScreenModeCommand(cmd, modeDescriptions[cmd]);
         }
 
         try {
@@ -122,7 +142,7 @@ export default function Gemma4Assistant({ onSetScreenMode, currentScreenMode }) 
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     prompt: query,
-                    conversation: newMessages.slice(-4),
+                    conversation: newMessages.slice(-6),
                     context: {
                         currentScreenMode: currentScreenMode || getCurrentScreenMode(),
                         platform: Platform.OS,
@@ -135,13 +155,14 @@ export default function Gemma4Assistant({ onSetScreenMode, currentScreenMode }) 
             }
 
             const data = await res.json();
+            const cleanReply = sanitizeReplyText(data.reply);
             setMessages((prev) => [
                 ...prev,
                 {
                     role: 'assistant',
                     content:
-                        data.reply ||
-                        "I couldn't process that recommendation right now, but feel free to search titles above!",
+                        cleanReply ||
+                        "I couldn't process that right now, but feel free to search titles directly above!",
                 },
             ]);
         } catch (err) {
@@ -150,7 +171,7 @@ export default function Gemma4Assistant({ onSetScreenMode, currentScreenMode }) 
                 {
                     role: 'assistant',
                     content:
-                        "I'm ready to help with recommendations or screen controls. Try searching for genres like 'Action sci-fi movies' or saying 'switch to fill screen'!",
+                        "Connection hiccup — please try again in a moment, or use the Search bar above to jump straight to any movie, series, anime, or live sport.",
                 },
             ]);
         } finally {
@@ -268,14 +289,23 @@ export default function Gemma4Assistant({ onSetScreenMode, currentScreenMode }) 
         >
             {!isOpen && (
                 <TouchableOpacity
-                    style={styles.bubble}
+                    style={[
+                        styles.bubble,
+                        {
+                            opacity: isHovered ? 0.96 : (isScrolling ? 0.26 : 0.55),
+                        },
+                    ]}
                     onPress={() => setIsOpen(true)}
-                    activeOpacity={0.85}
-                    accessibilityLabel="Open ShadowStream Assistant"
+                    activeOpacity={0.9}
+                    accessibilityRole="button"
+                    accessibilityLabel="Open ShadowStream AI Assistant"
+                    {...(Platform.OS === 'web'
+                        ? {
+                              onMouseEnter: () => setIsHovered(true),
+                              onMouseLeave: () => setIsHovered(false),
+                          }
+                        : {})}
                 >
-                    <View style={styles.badge}>
-                        <Text style={styles.badgeText}>AI Copilot</Text>
-                    </View>
                     <Text style={styles.bubbleIcon}>✦</Text>
                 </TouchableOpacity>
             )}
@@ -295,43 +325,39 @@ export default function Gemma4Assistant({ onSetScreenMode, currentScreenMode }) 
 const styles = StyleSheet.create({
     container: {
         position: 'absolute',
-        bottom: 24,
-        right: 24,
+        bottom: 18,
+        right: 16,
         zIndex: 99999,
-        elevation: 20,
+        elevation: 16,
     },
     webFixedContainer: {
         position: 'fixed',
     },
     bubble: {
-        flexDirection: 'row',
+        width: 38,
+        height: 38,
         alignItems: 'center',
-        gap: 8,
-        backgroundColor: '#6366f1',
-        borderRadius: 30,
-        paddingVertical: 10,
-        paddingHorizontal: 16,
-        shadowColor: '#6366f1',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.45,
-        shadowRadius: 12,
+        justifyContent: 'center',
+        backgroundColor: 'rgba(99, 102, 241, 0.32)',
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.28)',
+        borderRadius: 19,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.28,
+        shadowRadius: 6,
     },
     badge: {
-        backgroundColor: 'rgba(255, 255, 255, 0.22)',
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-        borderRadius: 12,
+        display: 'none',
     },
     badgeText: {
         color: '#ffffff',
-        fontSize: 11,
+        fontSize: 10,
         fontWeight: '700',
-        letterSpacing: 0.5,
-        textTransform: 'uppercase',
     },
     bubbleIcon: {
-        color: '#ffffff',
-        fontSize: 16,
+        color: 'rgba(255, 255, 255, 0.92)',
+        fontSize: 15,
         fontWeight: '700',
     },
     window: {

@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-10-27T18:17:09.075030+00:00",
-  "totalChannels": 418,
+  "updatedAt": "2027-01-01T19:15:49.199Z",
+  "totalChannels": 124,
   "totalMatches": 22,
   "categories": [
     {
@@ -603,1754 +603,2353 @@
   ],
   "channels": [
     {
-      "id": "sport_cricket_1",
-      "name": "Star Sports 1",
-      "logo": "https://resources.cricket-australia.pulselive.com/cricket-australia/photo/2025/07/25/836eddae-4329-4542-ad17-dcd37e9d951a/Cricket-Gold-1920x1080_noBG.png",
-      "url": "http://103.151.60.162:2122/play/a024/index.m3u8?hls",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "IN",
-      "isLive": true
-    },
-    {
-      "id": "sport_cricket_2",
-      "name": "Star Sports 1 Hindi",
-      "logo": null,
-      "url": "http://103.151.60.162:2122/play/a025/index.m3u8?hls",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "IN",
-      "isLive": true
-    },
-    {
-      "id": "sport_cricket_3",
-      "name": "Star Sports Select 1 HD",
-      "logo": null,
-      "url": "http://103.151.60.162:2122/play/a026/index.m3u8?hls",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "IN",
-      "isLive": true
-    },
-    {
-      "id": "sport_cricket_4",
-      "name": "Star Sports Select 2 HD",
-      "logo": null,
-      "url": "http://103.151.60.162:2122/play/a027/index.m3u8?hls",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "IN",
-      "isLive": true
-    },
-    {
-      "id": "sport_cricket_5",
-      "name": "Star Sports 2",
-      "logo": null,
-      "url": "http://103.151.60.162:2122/play/a00v/index.m3u8?hls",
-      "quality": "720p",
-      "category": "cricket",
-      "country": "IN",
-      "isLive": true
-    },
-    {
-      "id": "sport_cricket_6",
-      "name": "Sony Sports Ten 1",
-      "logo": null,
-      "url": "http://103.151.60.162:2122/play/a01c/index.m3u8?hls",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "IN",
-      "isLive": true
-    },
-    {
-      "id": "sport_cricket_7",
-      "name": "Sony Sports Ten 2",
-      "logo": null,
-      "url": "http://103.151.60.162:2122/play/a01b/index.m3u8?hls",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "IN",
-      "isLive": true
-    },
-    {
-      "id": "sport_cricket_8",
-      "name": "Ten Cricket",
-      "logo": null,
-      "url": "http://103.151.60.162:2122/play/a0fj/index.m3u8?hls",
-      "quality": "720p",
-      "category": "cricket",
-      "country": "IN",
-      "isLive": true
-    },
-    {
-      "id": "sport_cricket_9",
-      "name": "PTV Sports Live",
-      "logo": null,
-      "url": "http://103.151.60.162:2122/play/a018/index.m3u8?hls",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "PK",
-      "isLive": true
-    },
-    {
-      "id": "sport_cricket_10",
-      "name": "Willow Sports HD",
-      "logo": null,
-      "url": "https://d36r8jifhgsk5j.cloudfront.net/Willow_TV.m3u8",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_cricket_11",
-      "name": "DD Sports HD",
-      "logo": null,
-      "url": "https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/b17adfe543354fdd8d189b110617cddd/index.m3u8",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "IN",
-      "isLive": true
-    },
-    {
       "id": "sport_cricket_12",
       "name": "Cricket Gold HD",
       "logo": "https://resources.cricket-australia.pulselive.com/cricket-australia/photo/2025/07/25/836eddae-4329-4542-ad17-dcd37e9d951a/Cricket-Gold-1920x1080_noBG.png",
       "url": "https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8",
+      "directUrl": "https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fstreams2.sofast.tv%2Fptnr-yupptv%2Ftitle-cricketgold%2Fv1%2Fmaster%2F611d79b11b77e2f571934fd80ca1413453772ac7%2Fb2048bb8-1686-4432-aa50-647245383e0c%2Fmanifest.m3u8",
       "quality": "1080p",
       "category": "cricket",
       "country": "AU",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://live.msnetworks.net/ptv-sports/master.m3u8",
+        "https://live-us1.thaimomo.com/live-as/chtsport-1/playlist.m3u8",
+        "https://d36r8jifhgsk5j.cloudfront.net/Willow_TV1080p.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_3",
-      "name": "30A Golf Kingdom",
-      "logo": "https://i.imgur.com/Lv53nh4.png",
-      "url": "https://30a-tv.com/feeds/vidaa/golf.m3u8",
-      "quality": "720p",
-      "category": "tennis_golf",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_5",
-      "name": "ACC Digital Network",
-      "logo": "https://i.imgur.com/V6Kaqha.png",
-      "url": "https://raycom-accdn-firetv.amagi.tv/playlist.m3u8",
-      "quality": "1080p",
-      "category": "basketball",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_6",
-      "name": "ACC Network",
-      "logo": "https://i.imgur.com/TpCkbkT.png",
-      "url": "http://23.239.31.26:8989/accnetwork/index.m3u8",
-      "quality": "720p",
-      "category": "basketball",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_24",
-      "name": "Awapa Sports TV [Not 24/7]",
-      "logo": "https://i.imgur.com/MNw5cJH.jpg",
-      "url": "https://mgv-awapa.akamaized.net/hls/live/2104282/MGV_CHANNEL15/master.m3u8",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_51",
-      "name": "Bellator MMA",
-      "logo": "https://i.imgur.com/VBKoLHk.png",
-      "url": "https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8",
-      "quality": "HD",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_73",
-      "name": "CCTV-Golf & Tennis",
-      "logo": "https://i.imgur.com/iqJJTmH.png",
-      "url": "http://38.75.136.137:98/gslb/dsdqpub/gefwq.m3u8?auth=testpub",
-      "quality": "1080p",
-      "category": "tennis_golf",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_74",
-      "name": "CCTV-Storm Football",
-      "logo": "https://i.imgur.com/Fy6HkX0.png",
-      "url": "http://38.75.136.137:98/gslb/dsdqpub/fyzq.m3u8?auth=testpub",
-      "quality": "1080p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_78",
-      "name": "Combate",
-      "logo": "https://i.imgur.com/ZPYK5jr.png",
-      "url": "http://143.14.134.107/167/index.m3u8",
-      "quality": "720p",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_82",
-      "name": "DAZN Combat",
-      "logo": "https://i.postimg.cc/VsW3Jsrz/logo-DAZN-Combat.png",
-      "url": "https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8",
-      "quality": "HD",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_101",
-      "name": "ERT Sports 1",
-      "logo": "https://i.imgur.com/EsczO2H.png",
-      "url": "http://hbbtvapp.ert.gr/stream.php/v/vid_ertsports_mpeg.2ts",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_102",
-      "name": "ERT Sports 2",
-      "logo": "https://i.imgur.com/b2SNQPi.png",
-      "url": "http://hbbtvapp.ert.gr/stream.php/v/vid_ertplay2_mpeg.2ts",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_134",
-      "name": "Extreme Sports Channel",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/thumb/f/f0/Extreme_Sports_Channel.svg/960px-Extreme_Sports_Channel.svg.png",
-      "url": "http://46.32.176.50/extremesport/index.m3u8",
-      "quality": "HD",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_135",
-      "name": "F1 Channel [Geo-blocked]",
-      "logo": "https://i.imgur.com/cjXzWsI.png",
-      "url": "https://amg12058-c15studio-amg12058c1-lg-us-5787.playouts.now.amagi.tv/playlist.m3u8",
-      "quality": "1080p",
-      "category": "racing",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_139",
-      "name": "FIFA+",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
-      "url": "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
-      "quality": "720p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_140",
-      "name": "FIFA+ French",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
-      "url": "https://37b4c228.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWZyX0ZJRkFQbHVzRnJlbmNoX0hMUw/playlist.m3u8",
-      "quality": "720p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_141",
-      "name": "FIFA+ German",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
-      "url": "https://4397879b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWRlX0ZJRkFQbHVzR2VybWFuX0hMUw/playlist.m3u8",
-      "quality": "720p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_142",
-      "name": "FIFA+ Hispanic America",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
-      "url": "https://6c849fb3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctbXhfRklGQVBsdXNTcGFuaXNoLTFfSExT/playlist.m3u8",
-      "quality": "720p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_143",
-      "name": "FIFA+ Italy",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
-      "url": "https://5d95f7d7.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWl0X0ZJRkFQbHVzSXRhbGlhbl9ITFM/playlist.m3u8",
-      "quality": "720p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_144",
-      "name": "FIFA+ Portuguese",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
-      "url": "https://e3be9ac5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctYnJfRklGQVBsdXNQb3J0dWd1ZXNlX0hMUw/playlist.m3u8",
-      "quality": "720p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_145",
-      "name": "FIFA+ Spain",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
-      "url": "https://d63fabad.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX0ZJRkFQbHVzU3BhbmlzaF9ITFM/playlist.m3u8",
-      "quality": "720p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_146",
-      "name": "FIFA+ United States",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
-      "url": "https://d2w9q46ikgrcwx.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-of5cbk3sav3w5/v1/sysdata_s_p_a_fifa_7/samsungheadend_us/latest/main/hls/playlist.m3u8",
-      "quality": "720p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_147",
-      "name": "FIFA+ Women",
-      "logo": "https://i.imgur.com/xy9ZxVO.png",
-      "url": "https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8",
-      "quality": "720p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_148",
-      "name": "Fight Network",
-      "logo": "https://i.imgur.com/vlKPZHR.png",
-      "url": "https://d12a2vxqkkh1bo.cloudfront.net/hls/main.m3u8",
-      "quality": "1080p",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_149",
-      "name": "FightBox HD",
-      "logo": "https://i.imgur.com/mRsnztA.png",
-      "url": "https://nosignal1.antenaplay.ro/hls/fightbox-hd/index.m3u8",
-      "quality": "HD",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_150",
-      "name": "FightBox Poland (576i)",
-      "logo": "https://i.imgur.com/mRsnztA.png",
-      "url": "http://92.114.85.87:8003/play/a00b/index.m3u8",
-      "quality": "HD",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_153",
-      "name": "FloRacing",
-      "logo": "https://images.fubo.tv/channel-config-ui/station-logos/on-dark/floracing-white.png",
-      "url": "https://amg02278-amg02278c1-flosports-worldwide-7592.playouts.now.amagi.tv/playlist.m3u8",
-      "quality": "1080p",
-      "category": "racing",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_166",
-      "name": "Futbol",
-      "logo": "https://i.imgur.com/RngmCDn.png",
-      "url": "https://live.teleradiocom.tj/8/3m.m3u8",
-      "quality": "1080p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_167",
-      "name": "Futbol TV",
-      "logo": "https://i.ibb.co/h1gQSkbB/Futbol-TV.png",
-      "url": "http://stream3.cinerama.uz/1010/tracks-v1a1/mono.m3u8",
-      "quality": "1080p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_172",
-      "name": "Glory Kickboxing Poland",
-      "logo": "https://i.imgur.com/tS7Ub7i.png",
-      "url": "https://6f972d29.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0dsb3J5S2lja2JveGluZ19ITFM/playlist.m3u8",
-      "quality": "720p",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_174",
-      "name": "Golf + [Geo-blocked]",
-      "logo": "https://i.imgur.com/WHnddkg.png",
-      "url": "http://tv.streambox.fr/live/testlivestream/testlivestream/49.m3u8",
-      "quality": "1080p",
-      "category": "tennis_golf",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_175",
-      "name": "Golf Channel",
-      "logo": "https://www.sms.cz/kategorie/televize/bmp/loga/velka/golfchannel.png",
-      "url": "https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8",
-      "quality": "HD",
-      "category": "tennis_golf",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_176",
-      "name": "Golf Channel Latin America",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Golf_Channel_Logo_2018.png/960px-Golf_Channel_Logo_2018.png",
-      "url": "http://15.204.246.24:8080/GolfChannelHD/index.m3u8",
-      "quality": "1080p",
-      "category": "tennis_golf",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_218",
-      "name": "MMA TV",
-      "logo": "https://i.imgur.com/Qxco1eW.png",
-      "url": "http://31.148.48.15/M1_Global/index.m3u8",
-      "quality": "HD",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_219",
-      "name": "MMA-TV.com",
-      "logo": "https://i.imgur.com/QhdxNsB.png",
-      "url": "https://streams2.sofast.tv/vglive-sk-462904/playlist.m3u8",
-      "quality": "1080p",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_231",
-      "name": "NBA TV",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/thumb/d/d2/NBA_TV.svg/960px-NBA_TV.svg.png",
-      "url": "http://23.237.104.106:8080/USA_NBA/index.m3u8",
-      "quality": "720p",
-      "category": "basketball",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_238",
-      "name": "Okko Futbol",
-      "logo": "https://xml-epgservice.cdnvideo.ru/EPGService/hs/xmldata/852f4b92-cae5-463e-aad6-cd8844c5a49/logo/8986.png",
-      "url": "http://178.124.179.122:8080/Setanta1/index.m3u8",
-      "quality": "HD",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_242",
-      "name": "One Golf",
-      "logo": "https://i.imgur.com/7JhaEW5.png",
-      "url": "http://162.250.201.58:6211/pk/ONEGOLF/index.m3u8",
-      "quality": "720p",
-      "category": "tennis_golf",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_248",
-      "name": "PFL MMA",
-      "logo": "https://provider-static.plex.tv/epg/cms/production/96dd0531-b500-4bd4-93ca-763cbf46defe/1500x1000_PFL_SHIELD_DARK_BG_-_Allie_Dinsmore.png",
-      "url": "https://jmp2.uk/plu-64f6180130ab3300083d896b.m3u8",
-      "quality": "720p",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_249",
-      "name": "PGA Tour",
-      "logo": "https://i.imgur.com/J0TY9dG.png",
-      "url": "https://d11k1mnrgfposz.cloudfront.net/playlist.m3u8",
-      "quality": "1080p",
-      "category": "tennis_golf",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_255",
-      "name": "Pluto TV Fishing",
-      "logo": "https://images.pluto.tv/channels/619e1874e0d3a7000729a036/colorLogoPNG.png",
-      "url": "https://jmp2.uk/plu-619e1874e0d3a7000729a036.m3u8",
-      "quality": "HD",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_269",
-      "name": "Polsat Sport Fight",
-      "logo": "https://i.imgur.com/8x1FV3o.png",
-      "url": "http://57.128.210.196:8080/194/index.m3u8",
-      "quality": "1080p",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_270",
-      "name": "Premier Sports 2",
-      "logo": "https://i.imgur.com/UQeXWd2.png",
-      "url": "https://amg19223-amg19223c4-amgplt0351.playout.now3.amagi.tv/playlist/amg19223-amg19223c4-amgplt0351/playlist.m3u8",
-      "quality": "1080p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_271",
-      "name": "Premier Sports",
-      "logo": "https://i.imgur.com/BURPHzI.png",
-      "url": "https://amg19223-amg19223c3-amgplt0351.playout.now3.amagi.tv/playlist/amg19223-amg19223c3-amgplt0351/playlist.m3u8",
-      "quality": "1080p",
-      "category": "football",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_274",
+      "id": "iptv_UFRWIFNwb3J0c2",
       "name": "PTV Sports",
       "logo": "https://i.imgur.com/CPm6GHA.png",
-      "url": "http://103.250.28.74:8000/play/a019/index.m3u8",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_280",
-      "name": "Racing.com",
-      "logo": "https://i.imgur.com/Q55HX1O.png",
-      "url": "https://racingvic-i.akamaized.net/hls/live/598695/racingvic/index1500.m3u8",
-      "quality": "720p",
-      "category": "racing",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_281",
-      "name": "Rally TV",
-      "logo": "https://i.postimg.cc/WtLq2C7c/logo-Rally-Tv1.png",
-      "url": "https://rally-tv-live.akamaized.net/hls/live/2117704/RallyTV-Pri/master.m3u8",
-      "quality": "1080p",
-      "category": "racing",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_285",
-      "name": "Red Bull TV",
-      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
-      "url": "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8",
-      "quality": "1080p",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_286",
-      "name": "Red Bull TV AU",
-      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
-      "url": "https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8",
-      "quality": "1080p",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_287",
-      "name": "Red Bull TV BR",
-      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
-      "url": "https://d03ae6b5c6724c24867e97a3dc04934a.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-1026-WORBBRPTFAST-WHALETVPLUS/1026/hls/master/playlist.m3u8",
-      "quality": "1080p",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_288",
-      "name": "Red Bull TV DE",
-      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
-      "url": "https://46cfeb23c7f74853bba7a256655a3119.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-582-WORBDACHDEFAST-WHALETVPLUS/582/whaletvplus/hls/master/playlist.m3u8",
-      "quality": "1080p",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_289",
-      "name": "Red Bull TV ES",
-      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
-      "url": "https://886bd3fbc782459f8de7555d32d7e9ce.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-957-WORBLATAMESFAST-WHALETVPLUS/957/whaletvplus/hls/master/playlist.m3u8",
-      "quality": "1080p",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_290",
-      "name": "Red Bull TV SD",
-      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
-      "url": "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
-      "quality": "1080p",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_291",
-      "name": "Red Bull TV UK",
-      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
-      "url": "https://1a3566cb46914c5499fbc86fbc4ac87e.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-932-WORBUKENFAST-WHALETVPLUS/932/whaletvplus/hls/master/playlist.m3u8",
-      "quality": "1080p",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_292",
-      "name": "Red Bull TV US",
-      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
-      "url": "https://0b73ace69ebb45eaa249bb87837cb958.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-644-WORBUSENFAST-LG_US/644/lgtv/hls/master/playlist.m3u8",
-      "quality": "1080p",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_296",
-      "name": "Russian Extreme",
-      "logo": "https://i.imgur.com/hJK7mOW.png",
-      "url": "http://31.148.48.15/Russkiy_Ekstrim/index.m3u8",
-      "quality": "HD",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_297",
-      "name": "Russian Extreme Ultra",
-      "logo": "https://i.imgur.com/Dk8VbAc.png",
-      "url": "http://46.53.200.153:7777/play/test_krask1/index.m3u8",
-      "quality": "HD",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_303",
-      "name": "SKI TV [Not 24/7]",
-      "logo": "https://i.imgur.com/S6qgwLG.png",
-      "url": "https://d2xeo83q8fcni6.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/SkiTV-SportsTribal/193.m3u8",
-      "quality": "1080p",
-      "category": "extreme",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_304",
-      "name": "Sky Racing 1",
-      "logo": "https://i.imgur.com/Hf0EiaW.png",
-      "url": "https://636ffd31f0e12.streamlock.net/RacingStream1/RacingStream1/playlist.m3u8",
-      "quality": "720p",
-      "category": "racing",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_305",
-      "name": "Sky Racing 2 [Geo-blocked]",
-      "logo": "https://i.imgur.com/TxQvFnQ.png",
-      "url": "https://skylivetab-new.akamaized.net/hls/live/2038781/sky2/index.m3u8",
-      "quality": "720p",
-      "category": "racing",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_308",
-      "name": "Sony Sports Ten 1 HD",
-      "logo": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SONY_SPORTS_TEN_1/images/LOGO_HD/image.png",
-      "url": "http://103.185.24.134:3001/SonyTenSports1/index.m3u8",
-      "quality": "1080p",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_310",
-      "name": "Sony Sports Ten 3 Hindi",
-      "logo": "https://dtil.tmsimg.com/assets/GNLZZGG0025TCMR.png?lock=720x540",
-      "url": "http://103.151.60.162:2122/play/a01t/index.m3u8?hls",
-      "quality": "HD",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_311",
-      "name": "Sony Sports Ten 4 Kannada",
-      "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/SonyTen4Kan.png",
-      "url": "http://103.151.60.162:2122/play/a021/index.m3u8?hls",
-      "quality": "HD",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_312",
-      "name": "Sony Sports Ten 5",
-      "logo": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SONY_SPORTS_TEN_5/images/LOGO_HD/image.png",
-      "url": "http://103.151.60.162:2122/play/a028/index.m3u8?hls",
-      "quality": "HD",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_322",
-      "name": "Sportitalia Motori [Geo-blocked]",
-      "logo": "https://i.imgur.com/hu56Ya5.png",
-      "url": "https://di-yx2saj20.vo.lswcdn.net/sportitalia/smil:simotori.smil/playlist.m3u8",
-      "quality": "720p",
-      "category": "racing",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_333",
-      "name": "Star Sports 2 HD",
-      "logo": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_STAR_SPORTS_2/images/LOGO_HD/image.png",
-      "url": "http://tvsen5.aynascope.net/cXPB2LKkErN9/index.m3u8",
+      "url": "https://live.msnetworks.net/ptv-sports/master.m3u8",
+      "directUrl": "https://live.msnetworks.net/ptv-sports/master.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Flive.msnetworks.net%2Fptv-sports%2Fmaster.m3u8",
       "quality": "720p",
       "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_334",
-      "name": "Star Sports 2 Hindi",
-      "logo": "https://i.imgur.com/kHerF19.png",
-      "url": "https://tvsen5.aynaott.com/cXPB2LKkErN9/index.m3u8",
-      "quality": "720p",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_335",
-      "name": "Star Sports 2 Telugu HD",
-      "logo": "https://i.imgur.com/m7DvvqF.png",
-      "url": "https://real-vk.proxy.nellaiiptv.com/SDMEDIA/index.m3u8",
-      "quality": "HD",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_336",
-      "name": "Star Sports 3",
-      "logo": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_STAR_SPORTS_3/images/LOGO_HD/image.png",
-      "url": "http://103.151.60.162:2122/play/a029/index.m3u8?hls",
-      "quality": "HD",
-      "category": "cricket",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_344",
-      "name": "SuperTennis",
-      "logo": "https://upload.wikimedia.org/wikipedia/it/thumb/6/6a/SuperTennis_-_Logo_2016.svg/960px-SuperTennis_-_Logo_2016.svg.png",
-      "url": "https://live-embed.supertennix.hiway.media/restreamer/supertennix_client/gpu-a-c0-16/restreamer/outgest/aa3673f1-e178-44a9-a947-ef41db73211a/manifest.m3u8",
-      "quality": "1080p",
-      "category": "tennis_golf",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_345",
-      "name": "Swerve Combat",
-      "logo": "https://i.imgur.com/eFZh7aG.png",
-      "url": "https://linear-253.frequency.stream/mt/roku/253/hls/master/playlist.m3u8",
-      "quality": "1080p",
-      "category": "combat",
-      "country": "US",
-      "isLive": true
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8",
+        "https://live-us1.thaimomo.com/live-as/chtsport-1/playlist.m3u8",
+        "https://d36r8jifhgsk5j.cloudfront.net/Willow_TV1080p.m3u8"
+      ]
     },
     {
       "id": "sport_ch_347",
       "name": "T Sports 7",
       "logo": "https://i.imgur.com/KyI0s5n.png",
       "url": "https://live-us1.thaimomo.com/live-as/chtsport-1/playlist.m3u8",
+      "directUrl": "https://live-us1.thaimomo.com/live-as/chtsport-1/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Flive-us1.thaimomo.com%2Flive-as%2Fchtsport-1%2Fplaylist.m3u8",
       "quality": "HD",
       "category": "cricket",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8",
+        "https://live.msnetworks.net/ptv-sports/master.m3u8",
+        "https://d36r8jifhgsk5j.cloudfront.net/Willow_TV1080p.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_348",
-      "name": "T Sports",
-      "logo": "https://i.imgur.com/2JzlorD.png",
-      "url": "https://tvsen5.aynaott.com/TnMn5kZz8aLm/index.m3u8",
+      "id": "iptv_V2lsbG93IFNwb3",
+      "name": "Willow Sports",
+      "logo": "https://provider-static.plex.tv/epg/cms/production/acf3d1d8-c53e-49ca-86e9-0d9410b106b4/Willow_Sports_dark_Background_1500_1000_color.png",
+      "url": "https://d36r8jifhgsk5j.cloudfront.net/Willow_TV1080p.m3u8",
+      "directUrl": "https://d36r8jifhgsk5j.cloudfront.net/Willow_TV1080p.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fd36r8jifhgsk5j.cloudfront.net%2FWillow_TV1080p.m3u8",
+      "quality": "1080p",
+      "category": "cricket",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8",
+        "https://live.msnetworks.net/ptv-sports/master.m3u8",
+        "https://live-us1.thaimomo.com/live-as/chtsport-1/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_cricket_10",
+      "name": "Willow Sports HD",
+      "logo": null,
+      "url": "https://d36r8jifhgsk5j.cloudfront.net/Willow_TV.m3u8",
+      "directUrl": "https://d36r8jifhgsk5j.cloudfront.net/Willow_TV.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fd36r8jifhgsk5j.cloudfront.net%2FWillow_TV.m3u8",
       "quality": "1080p",
       "category": "cricket",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8",
+        "https://live.msnetworks.net/ptv-sports/master.m3u8",
+        "https://live-us1.thaimomo.com/live-as/chtsport-1/playlist.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_356",
-      "name": "Tennis Channel 2",
-      "logo": "https://image-resizer-cloud-cdn.api.cms.amdvids.com/image/7382296F-97F6-4450-B77B-8FE331FC04F6/3-1x1.png",
-      "url": "https://mumbai-edge.smartplaytv.in/Tennis2/index.m3u8",
+      "id": "iptv_NUdvbGRodHRwcz",
+      "name": "5Gold",
+      "logo": "https://i.imgur.com/zFLRfXh.png",
+      "url": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+      "directUrl": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.il.cdn-redge.media%2Flivehls%2Foil%2Ffreetv%2Flive%2Fsport_5_gold%2Flive.livx%2Fplaylist.m3u8",
       "quality": "1080p",
-      "category": "tennis_golf",
-      "country": "US",
-      "isLive": true
+      "category": "football",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+        "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8",
+        "https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/master.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_357",
-      "name": "Tennis Channel",
-      "logo": "https://i.imgur.com/tsljAnY.png",
-      "url": "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischannelnl-samsungnl/playlist.m3u8",
-      "quality": "1080p",
-      "category": "tennis_golf",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_358",
-      "name": "Tennis Channel +2",
-      "logo": "https://i.imgur.com/tsljAnY.png",
-      "url": "https://jmp2.uk/plu-681109b688b9d85d0938c6ba.m3u8",
+      "id": "sport_ch_140",
+      "name": "FIFA+ French",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
+      "url": "https://37b4c228.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWZyX0ZJRkFQbHVzRnJlbmNoX0hMUw/playlist.m3u8",
+      "directUrl": "https://37b4c228.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWZyX0ZJRkFQbHVzRnJlbmNoX0hMUw/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F37b4c228.wurl.com%2Fmaster%2Ff36d25e7e52f1ba8d7e56eb859c636563214f541%2FUmFrdXRlblRWLWZyX0ZJRkFQbHVzRnJlbmNoX0hMUw%2Fplaylist.m3u8",
       "quality": "720p",
-      "category": "tennis_golf",
+      "category": "football",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+        "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+        "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_380",
-      "name": "TVMatic Fight",
-      "logo": "https://i.imgur.com/l5PBcKN.png",
-      "url": "http://cdn.tvmatic.net/fight.m3u8",
+      "id": "sport_ch_141",
+      "name": "FIFA+ German",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
+      "url": "https://4397879b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWRlX0ZJRkFQbHVzR2VybWFuX0hMUw/playlist.m3u8",
+      "directUrl": "https://4397879b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWRlX0ZJRkFQbHVzR2VybWFuX0hMUw/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F4397879b.wurl.com%2Fmaster%2Ff36d25e7e52f1ba8d7e56eb859c636563214f541%2FUmFrdXRlblRWLWRlX0ZJRkFQbHVzR2VybWFuX0hMUw%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "football",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+        "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+        "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_142",
+      "name": "FIFA+ Hispanic America",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
+      "url": "https://6c849fb3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctbXhfRklGQVBsdXNTcGFuaXNoLTFfSExT/playlist.m3u8",
+      "directUrl": "https://6c849fb3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctbXhfRklGQVBsdXNTcGFuaXNoLTFfSExT/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F6c849fb3.wurl.com%2Fmaster%2Ff36d25e7e52f1ba8d7e56eb859c636563214f541%2FTEctbXhfRklGQVBsdXNTcGFuaXNoLTFfSExT%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "football",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+        "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+        "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_143",
+      "name": "FIFA+ Italy",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
+      "url": "https://5d95f7d7.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWl0X0ZJRkFQbHVzSXRhbGlhbl9ITFM/playlist.m3u8",
+      "directUrl": "https://5d95f7d7.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWl0X0ZJRkFQbHVzSXRhbGlhbl9ITFM/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F5d95f7d7.wurl.com%2Fmaster%2Ff36d25e7e52f1ba8d7e56eb859c636563214f541%2FUmFrdXRlblRWLWl0X0ZJRkFQbHVzSXRhbGlhbl9ITFM%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "football",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+        "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+        "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_144",
+      "name": "FIFA+ Portuguese",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
+      "url": "https://e3be9ac5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctYnJfRklGQVBsdXNQb3J0dWd1ZXNlX0hMUw/playlist.m3u8",
+      "directUrl": "https://e3be9ac5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctYnJfRklGQVBsdXNQb3J0dWd1ZXNlX0hMUw/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fe3be9ac5.wurl.com%2Fmaster%2Ff36d25e7e52f1ba8d7e56eb859c636563214f541%2FTEctYnJfRklGQVBsdXNQb3J0dWd1ZXNlX0hMUw%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "football",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+        "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+        "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_145",
+      "name": "FIFA+ Spain",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
+      "url": "https://d63fabad.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX0ZJRkFQbHVzU3BhbmlzaF9ITFM/playlist.m3u8",
+      "directUrl": "https://d63fabad.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX0ZJRkFQbHVzU3BhbmlzaF9ITFM/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fd63fabad.wurl.com%2Fmaster%2Ff36d25e7e52f1ba8d7e56eb859c636563214f541%2FUmFrdXRlblRWLWVzX0ZJRkFQbHVzU3BhbmlzaF9ITFM%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "football",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+        "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+        "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_146",
+      "name": "FIFA+ United States",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
+      "url": "https://d2w9q46ikgrcwx.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-of5cbk3sav3w5/v1/sysdata_s_p_a_fifa_7/samsungheadend_us/latest/main/hls/playlist.m3u8",
+      "directUrl": "https://d2w9q46ikgrcwx.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-of5cbk3sav3w5/v1/sysdata_s_p_a_fifa_7/samsungheadend_us/latest/main/hls/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fd2w9q46ikgrcwx.cloudfront.net%2Fv1%2Fmaster%2F3722c60a815c199d9c0ef36c5b73da68a62b09d1%2Fcc-of5cbk3sav3w5%2Fv1%2Fsysdata_s_p_a_fifa_7%2Fsamsungheadend_us%2Flatest%2Fmain%2Fhls%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "football",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+        "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+        "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_147",
+      "name": "FIFA+ Women",
+      "logo": "https://i.imgur.com/xy9ZxVO.png",
+      "url": "https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8",
+      "directUrl": "https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fcffda8ff.wurl.com%2Fmaster%2Ff36d25e7e52f1ba8d7e56eb859c636563214f541%2FU2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "football",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+        "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+        "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_TVVUVmh0dHBzOi",
+      "name": "MUTV",
+      "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1834.png",
+      "url": "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8",
+      "directUrl": "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Ffastly.live.brightcove.com%2F6374054671112%2Feu-west-1%2F6058004203001%2FeyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4%2Fplaylist-hls.m3u8",
+      "quality": "720p",
+      "category": "football",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+        "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+        "https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_UmVhbCBNYWRyaW",
+      "name": "Real Madrid TV English HD",
+      "logo": "https://i.imgur.com/5pMo7dL.png",
+      "url": "https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/master.m3u8",
+      "directUrl": "https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/master.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Frmtv.akamaized.net%2Fhls%2Flive%2F2043154%2Frmtv-en-web%2Fmaster.m3u8",
+      "quality": "1080p",
+      "category": "football",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+        "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+        "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_139",
+      "name": "FIFA+",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-660c29b5aec9680008f5b4a4.m3u8",
+      "directUrl": "https://jmp2.uk/plu-660c29b5aec9680008f5b4a4.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-660c29b5aec9680008f5b4a4.m3u8",
+      "quality": "720p",
+      "category": "football",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8",
+        "https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiYXplMnp5LmVncmVzcy55ODN1ZWIiLCJhY2NvdW50X2lkIjoiNjA1ODAwNDIwMzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU4MDA0MjAzMDAxIl0sImp0aSI6IjYzNzQwNTQ2NzExMTIifQ.3FmuTna3DAmY7xlhK5fk6LMrosrtrR5VsU2QOgYO5y4/playlist-hls.m3u8",
+        "https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RmFzdCZGdW5Cb3",
+      "name": "Fast&FunBox",
+      "logo": "https://i.imgur.com/a9ZtP17.png",
+      "url": "https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8",
+      "directUrl": "https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fdash3.antik.sk%2Flive%2Ftest_fast_and_funbox_medium_atk%2Fplaylist.m3u8",
+      "quality": "HD",
+      "category": "combat",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8",
+        "https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8",
+        "https://nosignal1.antenaplay.ro/hls/fightbox-hd/index.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_149",
+      "name": "FightBox HD",
+      "logo": "https://i.imgur.com/mRsnztA.png",
+      "url": "https://nosignal1.antenaplay.ro/hls/fightbox-hd/index.m3u8",
+      "directUrl": "https://nosignal1.antenaplay.ro/hls/fightbox-hd/index.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fnosignal1.antenaplay.ro%2Fhls%2Ffightbox-hd%2Findex.m3u8",
+      "quality": "HD",
+      "category": "combat",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8",
+        "https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8",
+        "https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_172",
+      "name": "Glory Kickboxing Poland",
+      "logo": "https://i.imgur.com/tS7Ub7i.png",
+      "url": "https://6f972d29.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0dsb3J5S2lja2JveGluZ19ITFM/playlist.m3u8",
+      "directUrl": "https://6f972d29.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0dsb3J5S2lja2JveGluZ19ITFM/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F6f972d29.wurl.com%2Fmaster%2Ff36d25e7e52f1ba8d7e56eb859c636563214f541%2FUmFrdXRlblRWLWV1X0dsb3J5S2lja2JveGluZ19ITFM%2Fplaylist.m3u8",
       "quality": "720p",
       "category": "combat",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8",
+        "https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8",
+        "https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_219",
+      "name": "MMA-TV.com",
+      "logo": "https://i.imgur.com/QhdxNsB.png",
+      "url": "https://streams2.sofast.tv/vglive-sk-462904/playlist.m3u8",
+      "directUrl": "https://streams2.sofast.tv/vglive-sk-462904/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fstreams2.sofast.tv%2Fvglive-sk-462904%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "combat",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8",
+        "https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8",
+        "https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_UGVyc2lhbmEgRm",
+      "name": "Persiana Fight",
+      "logo": null,
+      "url": "https://fighthls.persiana.live/hls/stream.m3u8",
+      "directUrl": "https://fighthls.persiana.live/hls/stream.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Ffighthls.persiana.live%2Fhls%2Fstream.m3u8",
+      "quality": "720p",
+      "category": "combat",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8",
+        "https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8",
+        "https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_345",
+      "name": "Swerve Combat",
+      "logo": "https://i.imgur.com/eFZh7aG.png",
+      "url": "https://linear-253.frequency.stream/mt/roku/253/hls/master/playlist.m3u8",
+      "directUrl": "https://linear-253.frequency.stream/mt/roku/253/hls/master/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Flinear-253.frequency.stream%2Fmt%2Froku%2F253%2Fhls%2Fmaster%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "combat",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8",
+        "https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8",
+        "https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8"
+      ]
     },
     {
       "id": "sport_ch_385",
       "name": "TVS Boxing",
       "logo": "https://i.imgur.com/30ZoF75.png",
       "url": "https://rpn.bozztv.com/gusa/gusa-tvsboxing/index.m3u8",
+      "directUrl": "https://rpn.bozztv.com/gusa/gusa-tvsboxing/index.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Frpn.bozztv.com%2Fgusa%2Fgusa-tvsboxing%2Findex.m3u8",
       "quality": "HD",
       "category": "combat",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8",
+        "https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8",
+        "https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_404",
-      "name": "Willow",
-      "logo": "https://cricket.willow.tv/_nuxt/img/willow_blue_logo.362ed8e.png",
-      "url": "http://tvsen5.aynascope.net/willowhd/index.m3u8",
+      "id": "sport_ch_51",
+      "name": "Bellator MMA",
+      "logo": "https://i.imgur.com/VBKoLHk.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-5ebc8688f3697d00072f7cf8.m3u8",
+      "directUrl": "https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-5ebc8688f3697d00072f7cf8.m3u8",
+      "quality": "HD",
+      "category": "combat",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8",
+        "https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8",
+        "https://nosignal1.antenaplay.ro/hls/fightbox-hd/index.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_82",
+      "name": "DAZN Combat",
+      "logo": "https://i.postimg.cc/VsW3Jsrz/logo-DAZN-Combat.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-64d626ac9b414d000820e2fc.m3u8",
+      "directUrl": "https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-64d626ac9b414d000820e2fc.m3u8",
+      "quality": "HD",
+      "category": "combat",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8",
+        "https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8",
+        "https://nosignal1.antenaplay.ro/hls/fightbox-hd/index.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_248",
+      "name": "PFL MMA",
+      "logo": "https://provider-static.plex.tv/epg/cms/production/96dd0531-b500-4bd4-93ca-763cbf46defe/1500x1000_PFL_SHIELD_DARK_BG_-_Allie_Dinsmore.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-64f6180130ab3300083d896b.m3u8",
+      "directUrl": "https://jmp2.uk/plu-64f6180130ab3300083d896b.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-64f6180130ab3300083d896b.m3u8",
       "quality": "720p",
-      "category": "cricket",
+      "category": "combat",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8",
+        "https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8",
+        "https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_407",
-      "name": "Win+ Futbol",
-      "logo": "https://i.imgur.com/0UN87vB.png",
-      "url": "http://181.78.12.119:16123/play/ch19/index.m3u8",
+      "id": "sport_ch_153",
+      "name": "FloRacing",
+      "logo": "https://images.fubo.tv/channel-config-ui/station-logos/on-dark/floracing-white.png",
+      "url": "https://amg02278-amg02278c1-flosports-worldwide-7592.playouts.now.amagi.tv/playlist.m3u8",
+      "directUrl": "https://amg02278-amg02278c1-flosports-worldwide-7592.playouts.now.amagi.tv/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Famg02278-amg02278c1-flosports-worldwide-7592.playouts.now.amagi.tv%2Fplaylist.m3u8",
       "quality": "1080p",
-      "category": "football",
+      "category": "racing",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://rally-tv-live.akamaized.net/hls/live/2117704/RallyTV-Pri/master.m3u8",
+        "https://636ffd31f0e12.streamlock.net/RacingStream1/RacingStream1/playlist.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_1",
-      "name": "5Plus",
-      "logo": "https://i.imgur.com/L3RA9Lv.png",
-      "url": "http://89.33.29.115:8080/sportplus/index.m3u8",
+      "id": "sport_ch_281",
+      "name": "Rally TV",
+      "logo": "https://i.postimg.cc/WtLq2C7c/logo-Rally-Tv1.png",
+      "url": "https://rally-tv-live.akamaized.net/hls/live/2117704/RallyTV-Pri/master.m3u8",
+      "directUrl": "https://rally-tv-live.akamaized.net/hls/live/2117704/RallyTV-Pri/master.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Frally-tv-live.akamaized.net%2Fhls%2Flive%2F2117704%2FRallyTV-Pri%2Fmaster.m3u8",
       "quality": "1080p",
-      "category": "general",
+      "category": "racing",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://636ffd31f0e12.streamlock.net/RacingStream1/RacingStream1/playlist.m3u8",
+        "https://amg02278-amg02278c1-flosports-worldwide-7592.playouts.now.amagi.tv/playlist.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_2",
-      "name": "5Stars",
-      "logo": "https://i.imgur.com/IQtAKIa.png",
-      "url": "http://89.33.29.115:8080/IL_5Stars/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
+      "id": "sport_ch_304",
+      "name": "Sky Racing 1",
+      "logo": "https://i.imgur.com/Hf0EiaW.png",
+      "url": "https://636ffd31f0e12.streamlock.net/RacingStream1/RacingStream1/playlist.m3u8",
+      "directUrl": "https://636ffd31f0e12.streamlock.net/RacingStream1/RacingStream1/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F636ffd31f0e12.streamlock.net%2FRacingStream1%2FRacingStream1%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "racing",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://rally-tv-live.akamaized.net/hls/live/2117704/RallyTV-Pri/master.m3u8",
+        "https://amg02278-amg02278c1-flosports-worldwide-7592.playouts.now.amagi.tv/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_5",
+      "name": "ACC Digital Network",
+      "logo": "https://i.imgur.com/V6Kaqha.png",
+      "url": "https://raycom-accdn-firetv.amagi.tv/playlist.m3u8",
+      "directUrl": "https://raycom-accdn-firetv.amagi.tv/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fraycom-accdn-firetv.amagi.tv%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "basketball",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": []
+    },
+    {
+      "id": "sport_ch_3",
+      "name": "30A Golf Kingdom",
+      "logo": "https://i.imgur.com/Lv53nh4.png",
+      "url": "https://30a-tv.com/feeds/vidaa/golf.m3u8",
+      "directUrl": "https://30a-tv.com/feeds/vidaa/golf.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F30a-tv.com%2Ffeeds%2Fvidaa%2Fgolf.m3u8",
+      "quality": "720p",
+      "category": "tennis_golf",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8",
+        "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischannelnl-samsungnl/playlist.m3u8",
+        "https://jmp2.uk/plu-681109b688b9d85d0938c6ba.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_175",
+      "name": "Golf Channel",
+      "logo": "https://www.sms.cz/kategorie/televize/bmp/loga/velka/golfchannel.png",
+      "url": "https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8",
+      "directUrl": "https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fdash4.antik.sk%2Flive%2Ftest_golf_channel%2Fplaylist.m3u8",
+      "quality": "HD",
+      "category": "tennis_golf",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://30a-tv.com/feeds/vidaa/golf.m3u8",
+        "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischannelnl-samsungnl/playlist.m3u8",
+        "https://jmp2.uk/plu-681109b688b9d85d0938c6ba.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_249",
+      "name": "PGA Tour",
+      "logo": "https://i.imgur.com/J0TY9dG.png",
+      "url": "https://d11k1mnrgfposz.cloudfront.net/playlist.m3u8",
+      "directUrl": "https://d11k1mnrgfposz.cloudfront.net/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fd11k1mnrgfposz.cloudfront.net%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "tennis_golf",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://30a-tv.com/feeds/vidaa/golf.m3u8",
+        "https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8",
+        "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischannelnl-samsungnl/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_357",
+      "name": "Tennis Channel",
+      "logo": "https://i.imgur.com/tsljAnY.png",
+      "url": "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischannelnl-samsungnl/playlist.m3u8",
+      "directUrl": "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischannelnl-samsungnl/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fcdn-ue1-prod.tsv2.amagi.tv%2Flinear%2Famg01444-tennischannelth-tennischannelnl-samsungnl%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "tennis_golf",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://30a-tv.com/feeds/vidaa/golf.m3u8",
+        "https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8",
+        "https://jmp2.uk/plu-681109b688b9d85d0938c6ba.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_356",
+      "name": "Tennis Channel 2",
+      "logo": "https://image-resizer-cloud-cdn.api.cms.amdvids.com/image/7382296F-97F6-4450-B77B-8FE331FC04F6/3-1x1.png",
+      "url": "https://mumbai-edge.smartplaytv.in/Tennis2/index.m3u8",
+      "directUrl": "https://mumbai-edge.smartplaytv.in/Tennis2/index.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fmumbai-edge.smartplaytv.in%2FTennis2%2Findex.m3u8",
+      "quality": "1080p",
+      "category": "tennis_golf",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://30a-tv.com/feeds/vidaa/golf.m3u8",
+        "https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8",
+        "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischannelnl-samsungnl/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_358",
+      "name": "Tennis Channel +2",
+      "logo": "https://i.imgur.com/tsljAnY.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-681109b688b9d85d0938c6ba.m3u8",
+      "directUrl": "https://jmp2.uk/plu-681109b688b9d85d0938c6ba.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-681109b688b9d85d0938c6ba.m3u8",
+      "quality": "720p",
+      "category": "tennis_golf",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://30a-tv.com/feeds/vidaa/golf.m3u8",
+        "https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8",
+        "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischannelnl-samsungnl/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_285",
+      "name": "Red Bull TV",
+      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
+      "url": "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8",
+      "directUrl": "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F3ea22335.wurl.com%2Fmaster%2Ff36d25e7e52f1ba8d7e56eb859c636563214f541%2FUmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "extreme",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-619e1874e0d3a7000729a036.m3u8",
+        "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+        "https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_286",
+      "name": "Red Bull TV AU",
+      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
+      "url": "https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8",
+      "directUrl": "https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fdb34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com%2Fv1%2Fmaster%2Fba62fe743df0fe93366eba3a257d792884136c7f%2FLINEAR-680-WORBAUENFAST-WHALETVPLUS%2F680%2Fwhaletvplus%2Fhls%2Fmaster%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "extreme",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-619e1874e0d3a7000729a036.m3u8",
+        "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+        "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_287",
+      "name": "Red Bull TV BR",
+      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
+      "url": "https://d03ae6b5c6724c24867e97a3dc04934a.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-1026-WORBBRPTFAST-WHALETVPLUS/1026/hls/master/playlist.m3u8",
+      "directUrl": "https://d03ae6b5c6724c24867e97a3dc04934a.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-1026-WORBBRPTFAST-WHALETVPLUS/1026/hls/master/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fd03ae6b5c6724c24867e97a3dc04934a.mediatailor.us-west-2.amazonaws.com%2Fv1%2Fmaster%2Fba62fe743df0fe93366eba3a257d792884136c7f%2FLINEAR-1026-WORBBRPTFAST-WHALETVPLUS%2F1026%2Fhls%2Fmaster%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "extreme",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-619e1874e0d3a7000729a036.m3u8",
+        "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+        "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_288",
+      "name": "Red Bull TV DE",
+      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
+      "url": "https://46cfeb23c7f74853bba7a256655a3119.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-582-WORBDACHDEFAST-WHALETVPLUS/582/whaletvplus/hls/master/playlist.m3u8",
+      "directUrl": "https://46cfeb23c7f74853bba7a256655a3119.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-582-WORBDACHDEFAST-WHALETVPLUS/582/whaletvplus/hls/master/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F46cfeb23c7f74853bba7a256655a3119.mediatailor.us-west-2.amazonaws.com%2Fv1%2Fmaster%2Fba62fe743df0fe93366eba3a257d792884136c7f%2FLINEAR-582-WORBDACHDEFAST-WHALETVPLUS%2F582%2Fwhaletvplus%2Fhls%2Fmaster%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "extreme",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-619e1874e0d3a7000729a036.m3u8",
+        "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+        "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_289",
+      "name": "Red Bull TV ES",
+      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
+      "url": "https://886bd3fbc782459f8de7555d32d7e9ce.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-957-WORBLATAMESFAST-WHALETVPLUS/957/whaletvplus/hls/master/playlist.m3u8",
+      "directUrl": "https://886bd3fbc782459f8de7555d32d7e9ce.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-957-WORBLATAMESFAST-WHALETVPLUS/957/whaletvplus/hls/master/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F886bd3fbc782459f8de7555d32d7e9ce.mediatailor.us-west-2.amazonaws.com%2Fv1%2Fmaster%2Fba62fe743df0fe93366eba3a257d792884136c7f%2FLINEAR-957-WORBLATAMESFAST-WHALETVPLUS%2F957%2Fwhaletvplus%2Fhls%2Fmaster%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "extreme",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-619e1874e0d3a7000729a036.m3u8",
+        "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+        "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_290",
+      "name": "Red Bull TV SD",
+      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
+      "url": "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+      "directUrl": "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Frbmn-live.akamaized.net%2Fhls%2Flive%2F590964%2FBoRB-AT%2Fmaster.m3u8",
+      "quality": "1080p",
+      "category": "extreme",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-619e1874e0d3a7000729a036.m3u8",
+        "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8",
+        "https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_291",
+      "name": "Red Bull TV UK",
+      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
+      "url": "https://1a3566cb46914c5499fbc86fbc4ac87e.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-932-WORBUKENFAST-WHALETVPLUS/932/whaletvplus/hls/master/playlist.m3u8",
+      "directUrl": "https://1a3566cb46914c5499fbc86fbc4ac87e.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-932-WORBUKENFAST-WHALETVPLUS/932/whaletvplus/hls/master/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F1a3566cb46914c5499fbc86fbc4ac87e.mediatailor.us-west-2.amazonaws.com%2Fv1%2Fmaster%2Fba62fe743df0fe93366eba3a257d792884136c7f%2FLINEAR-932-WORBUKENFAST-WHALETVPLUS%2F932%2Fwhaletvplus%2Fhls%2Fmaster%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "extreme",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-619e1874e0d3a7000729a036.m3u8",
+        "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+        "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_292",
+      "name": "Red Bull TV US",
+      "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
+      "url": "https://0b73ace69ebb45eaa249bb87837cb958.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-644-WORBUSENFAST-LG_US/644/lgtv/hls/master/playlist.m3u8",
+      "directUrl": "https://0b73ace69ebb45eaa249bb87837cb958.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-644-WORBUSENFAST-LG_US/644/lgtv/hls/master/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F0b73ace69ebb45eaa249bb87837cb958.mediatailor.us-west-2.amazonaws.com%2Fv1%2Fmaster%2Fba62fe743df0fe93366eba3a257d792884136c7f%2FLINEAR-644-WORBUSENFAST-LG_US%2F644%2Flgtv%2Fhls%2Fmaster%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "extreme",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://jmp2.uk/plu-619e1874e0d3a7000729a036.m3u8",
+        "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+        "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_255",
+      "name": "Pluto TV Fishing",
+      "logo": "https://images.pluto.tv/channels/619e1874e0d3a7000729a036/colorLogoPNG.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-619e1874e0d3a7000729a036.m3u8",
+      "directUrl": "https://jmp2.uk/plu-619e1874e0d3a7000729a036.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-619e1874e0d3a7000729a036.m3u8",
+      "quality": "HD",
+      "category": "extreme",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+        "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8",
+        "https://db34cc6127ac459db55cab5f97cd66b9.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-680-WORBAUENFAST-WHALETVPLUS/680/whaletvplus/hls/master/playlist.m3u8"
+      ]
     },
     {
       "id": "sport_ch_4",
       "name": "A Spor SD",
       "logo": "https://i.imgur.com/ZhkZzLf.png",
       "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8",
+      "directUrl": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Frnttwmjcin.turknet.ercdn.net%2Flcpmvefbyo%2Faspor%2Faspor.m3u8",
       "quality": "1080p",
       "category": "general",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
       "id": "sport_ch_7",
       "name": "ACI Sport TV SD",
       "logo": "https://i.imgur.com/U8cHMOt.png",
       "url": "https://webstream.multistream.it/memfs/e2cb3629-c1a2-495b-b43a-9eb386f04ed8.m3u8",
+      "directUrl": "https://webstream.multistream.it/memfs/e2cb3629-c1a2-495b-b43a-9eb386f04ed8.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fwebstream.multistream.it%2Fmemfs%2Fe2cb3629-c1a2-495b-b43a-9eb386f04ed8.m3u8",
       "quality": "1080p",
       "category": "general",
       "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_8",
-      "name": "Adjarasport 1",
-      "logo": "https://i.imgur.com/SVV5xHC.png",
-      "url": "https://live20.bozztv.com/dvrfl05/gin-adjara/index.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
       "id": "sport_ch_9",
       "name": "ADO TV",
       "logo": "https://i.imgur.com/pxFamLr.png",
       "url": "https://strhls.streamakaci.tv/ortb/ortb2-multi/playlist.m3u8",
+      "directUrl": "https://strhls.streamakaci.tv/ortb/ortb2-multi/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fstrhls.streamakaci.tv%2Fortb%2Fortb2-multi%2Fplaylist.m3u8",
       "quality": "720p",
       "category": "general",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
       "id": "sport_ch_10",
       "name": "Africa 24 Sport",
       "logo": "https://i0.wp.com/africa24tv.com/wp-content/uploads/2023/12/LOGO-AFRICASPORT-4-HD-sans-fond.png?fit=512%2C107&ssl=1",
       "url": "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+      "directUrl": "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fafrica24.vedge.infomaniak.com%2Flivecast%2Fik%3Aafrica24sport%2Fmanifest.m3u8",
       "quality": "1080p",
       "category": "general",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8",
+        "https://streaming.astrakhan.ru/astrakhanrusporthd/playlist.m3u8"
+      ]
     },
     {
       "id": "sport_ch_11",
       "name": "Al Iraqia Sport",
       "logo": "https://i.imgur.com/DrrlxTO.png",
       "url": "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+      "directUrl": "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fimn-live.esite-lab.com%2Fhls%2Firaqia-sports-1.m3u8",
       "quality": "720p",
       "category": "general",
       "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_12",
-      "name": "Alfa Sport [Not 24/7]",
-      "logo": "https://i.imgur.com/vhMPYIW.png",
-      "url": "https://dev.aftermind.xyz/edge-hls/unitrust/alfasports/index.m3u8?token=8TXWzhY3h6jrzqEqx",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_13",
-      "name": "American Ninja Warrior",
-      "logo": "https://raw.githubusercontent.com/RoqueDJ/iptv-svg/main/1792421696158.png",
-      "url": "https://d4whmvwm0rdvi.cloudfront.net/10007/99951318/hls/master.m3u8?ads.xumo_channelId=99951318&ads.asnw=169843&ads.afid=405342864&ads.sfid=19647852&ads.csid=xumo_web_NBCUAmericanNinjaWarrior_ssai_cro&ads._fw_is_lat=0&ads._fw_us_privacy=&ads._fw_coppa=0&ads._fw_did=a5090924-15b1-4b7f-b6cd-2f06e2ba51e1&ads._fw_vcid2=512116:a5090924-15b1-4b7f-b6cd-2f06e2ba51e1&ads._fw_app_bundle=web.xumo.com&ads._fw_app_store_url=&ads._fw_content_category=&ads._fw_content_genre=&ads._fw_content_language=en&ads._fw_content_rating=&ads._fw_deviceMake=GitHubAction&ads._fw_device_model=PythonScript&ads._fw_deviceType=3-Connected_TV&ads.appVersion=1.0.0&ads.appName=XumoPlay&ads.xumo_contentId=4063&ads.xumo_contentName=NBCUAmericanNinjaWarrior&ads.xumo_providerId=4063&ads.xumo_providerName=NBCUAmericanNinjaWarrior&ads.channelId=99951318",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_14",
-      "name": "Arena4",
-      "logo": "https://i.imgur.com/uAaQDr6.png",
-      "url": "http://88.212.7.14/live/arena4/index.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_15",
-      "name": "Arena Sport 1 Premium (Serbia)",
-      "logo": "https://i.imgur.com/csv6YsL.png",
-      "url": "http://telekomsrbije.com:2095/play/lhpjmkfVyhON1JAiZCx7vmRdlEHaaMaQAQw3LRAakpnghBMtR57sXXgLEXZF8gVD",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_16",
-      "name": "Arena Sport 1 Premium (Slovenia)",
-      "logo": "https://i.imgur.com/csv6YsL.png",
-      "url": "http://telekomsrbije.com:2095/play/lhpjmkfVyhON1JAiZCx7vhWLdkJ_3C0RZgs4W19uhl8S3kU0l__4SxERjFMDgcT6",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_17",
-      "name": "Arena Sport Premium M1",
-      "logo": "https://tvarenasport.mk/wp-content/themes/tvarenasport-mk/assets/channels/arena-m1.png",
-      "url": "http://telekomsrbije.com:2095/play/lhpjmkfVyhON1JAiZCx7vgvje3t-Jiqa5d94ZBmKAqQgIFxl-Ch6B37eGpkVDb28",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_18",
-      "name": "Arena Sport Premium M2",
-      "logo": "https://tvarenasport.mk/wp-content/themes/tvarenasport-mk/assets/channels/arena-m2.png",
-      "url": "http://telekomsrbije.com:2095/play/lhpjmkfVyhON1JAiZCx7vgvje3t-Jiqa5d94ZBmKAqR25sVNOuyj97sUY8aJBFf4",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_19",
-      "name": "Arena Sport Premium M3",
-      "logo": "https://tvarenasport.mk/wp-content/themes/tvarenasport-mk/assets/channels/arena-m3.png",
-      "url": "http://telekomsrbije.com:2095/play/lhpjmkfVyhON1JAiZCx7vgvje3t-Jiqa5d94ZBmKAqSVr5S9_a_TNo_sg7gE1yvH",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_20",
-      "name": "Arryadia",
-      "logo": "https://i.imgur.com/XjzK3gZ.png",
-      "url": "http://149.100.11.252:8000/play/a065/index.m3u8",
-      "quality": "720p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8",
+        "https://streaming.astrakhan.ru/astrakhanrusporthd/playlist.m3u8"
+      ]
     },
     {
       "id": "sport_ch_21",
       "name": "AS3 Sport TV",
       "logo": "https://i.ibb.co/bRmGbsyV/A3-SPORTTV.jpg",
       "url": "https://streamtv.as3sport.online:3394/hybrid/play.m3u8",
+      "directUrl": "https://streamtv.as3sport.online:3394/hybrid/play.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fstreamtv.as3sport.online%3A3394%2Fhybrid%2Fplay.m3u8",
       "quality": "1080p",
       "category": "general",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streaming.astrakhan.ru/astrakhanrusporthd/playlist.m3u8"
+      ]
     },
     {
       "id": "sport_ch_22",
       "name": "Astrahan.Ru Sport",
       "logo": "https://i.imgur.com/BKaEtqL.png",
       "url": "https://streaming.astrakhan.ru/astrakhanrusporthd/playlist.m3u8",
+      "directUrl": "https://streaming.astrakhan.ru/astrakhanrusporthd/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fstreaming.astrakhan.ru%2Fastrakhanrusporthd%2Fplaylist.m3u8",
       "quality": "720p",
       "category": "general",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
       "id": "sport_ch_23",
       "name": "ATG Live",
       "logo": "https://i.imgur.com/bPWFXkL.png",
       "url": "https://kanal75xto-llhls.akamaized.net/live/Data/atg-kanal-15-02a-rr/HLS-Legacy-HL/atg-kanal-15-02a-rr.m3u8",
+      "directUrl": "https://kanal75xto-llhls.akamaized.net/live/Data/atg-kanal-15-02a-rr/HLS-Legacy-HL/atg-kanal-15-02a-rr.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fkanal75xto-llhls.akamaized.net%2Flive%2FData%2Fatg-kanal-15-02a-rr%2FHLS-Legacy-HL%2Fatg-kanal-15-02a-rr.m3u8",
       "quality": "720p",
       "category": "general",
       "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_25",
-      "name": "AyM Sports",
-      "logo": "https://i.imgur.com/yu3Bpbd.png",
-      "url": "http://168.196.127.137:6001/play/a06v/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_26",
-      "name": "Azteca Deportes Network",
-      "logo": "https://match-images.icdb.tv/5913207f2494844101287828e87625eb.jpg",
-      "url": "http://209.14.115.253:8081/azteca-deportes/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
       "id": "sport_ch_27",
       "name": "Bahrain Sports 1 [Not 24/7]",
       "logo": "https://i.imgur.com/fBpLsbC.png",
       "url": "https://5c7b683162943.streamlock.net/live/ngrp:sportsone_all/playlist.m3u8",
+      "directUrl": "https://5c7b683162943.streamlock.net/live/ngrp:sportsone_all/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F5c7b683162943.streamlock.net%2Flive%2Fngrp%3Asportsone_all%2Fplaylist.m3u8",
       "quality": "720p",
       "category": "general",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
       "id": "sport_ch_28",
       "name": "Bahrain Sports 2 [Not 24/7]",
       "logo": "https://i.imgur.com/ZkuZmIo.png",
       "url": "https://5c7b683162943.streamlock.net/live/ngrp:bahrainsportstwo_all/playlist.m3u8",
+      "directUrl": "https://5c7b683162943.streamlock.net/live/ngrp:bahrainsportstwo_all/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F5c7b683162943.streamlock.net%2Flive%2Fngrp%3Abahrainsportstwo_all%2Fplaylist.m3u8",
       "quality": "720p",
       "category": "general",
       "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_29",
-      "name": "Band Sports",
-      "logo": "https://i.imgur.com/EuPvzJe.png",
-      "url": "https://cdn-5.nxplay.com.br/BAND_SPORTS/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_30",
-      "name": "Barca TV",
-      "logo": "https://i.imgur.com/d8x7c8i.png",
-      "url": "https://live20.bozztv.com/dvrfl06/astv/astv-barca/index.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_31",
-      "name": "beIN Sports 1",
-      "logo": "https://i.imgur.com/Vtk2cGI.png",
-      "url": "http://primetv.cc.cd/beinfhd11/tracks-v1a1/mono.tbin.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_32",
-      "name": "beIN Sports 1 Turk",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/2/27/BeinSports1.svg/revision/latest?cb=20230910184457",
-      "url": "https://andro.mangeinde4.lat/checklist/androstreamlivebs1.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_33",
-      "name": "beIN Sports 2",
-      "logo": "https://i.imgur.com/vUJZSvs.png",
-      "url": "http://primetv.cc.cd/beinfhd22/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_34",
-      "name": "beIN Sports 2 Turk",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/4/40/BeinSports2.svg/revision/latest?cb=20230910185720",
-      "url": "https://andro.mangeinde4.lat/checklist/androstreamlivebs2.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_35",
-      "name": "beIN Sports 3",
-      "logo": "https://i.imgur.com/UYSMao3.png",
-      "url": "http://primetv.cc.cd/beinfhd33/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_36",
-      "name": "beIN Sports 3 Turk",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/5/53/BeIN_Sports_3_2017_Rectangle.png/revision/latest/scale-to-width-down/1000?cb=20251213114000",
-      "url": "https://andro.mangeinde4.lat/checklist/androstreamlivebs3.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_37",
-      "name": "beIN Sports 4",
-      "logo": "https://i.imgur.com/vwAgJNi.png",
-      "url": "http://primetv.cc.cd/beinfhd44/tracks-v1a1/mono.tbin.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_38",
-      "name": "beIN Sports 4 Turk",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/9/96/Logo_bein_sports_4.png/revision/latest/scale-to-width-down/1000?cb=20251213115820",
-      "url": "https://andro.mangeinde4.lat/checklist/androstreamlivebs4.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_39",
-      "name": "beIN Sports 5",
-      "logo": "https://i.imgur.com/2Rha5aY.png",
-      "url": "http://primetv.cc.cd/beinfhd55/tracks-v1a1/mono.tbin.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_40",
-      "name": "beIN Sports 5 Turk",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/1/14/BeIN%2Bsports%2B5.png/revision/latest/scale-to-width-down/1000?cb=20251214104942",
-      "url": "https://andro.mangeinde4.lat/checklist/androstreamlivebs5.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_41",
-      "name": "beIN Sports 6",
-      "logo": "https://i.imgur.com/0wBdLYb.png",
-      "url": "http://primetv.cc.cd/beinfhd66/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_42",
-      "name": "beIN Sports 7",
-      "logo": "https://i.imgur.com/iODFwZi.png",
-      "url": "http://primetv.cc.cd/beinfhd77/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_43",
-      "name": "beIN Sports 8",
-      "logo": "https://i.imgur.com/CaFEyVn.png",
-      "url": "http://primetv.cc.cd/beinfhd88/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_44",
-      "name": "beIN Sports Haber",
-      "logo": "https://i.imgur.com/QWo0x7S.jpg",
-      "url": "https://andro.mangeinde4.lat/checklist/androstreamlivebsh.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_45",
-      "name": "beIN SPORTS XTRA",
-      "logo": "https://i.ibb.co/HT49GPmB/XTRA-2.png",
-      "url": "https://bein-xtra-bein.amagi.tv/playlist.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_46",
-      "name": "beIN SPORTS XTRA en Espanol",
-      "logo": "https://i.imgur.com/V562tpO.png",
-      "url": "http://201.190.41.246:9060/play/a03y/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_47",
-      "name": "BEK Sports West",
-      "logo": "https://i.imgur.com/1l3t5jd.png",
-      "url": "https://cdn3.wowza.com/5/ZWQ1K2NYTmpFbGsr/BEK-WOWZA-1/smil:BEKPRIMEW.smil/playlist.m3u8",
-      "quality": "720p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
       "id": "sport_ch_48",
       "name": "Belarus-5 [Not 24/7]",
       "logo": "https://i.imgur.com/NJsRFud.png",
       "url": "https://ngtrk.dc.beltelecom.by/ngtrk/smil:belarus5.smil/playlist.m3u8",
+      "directUrl": "https://ngtrk.dc.beltelecom.by/ngtrk/smil:belarus5.smil/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fngtrk.dc.beltelecom.by%2Fngtrk%2Fsmil%3Abelarus5.smil%2Fplaylist.m3u8",
       "quality": "1080p",
       "category": "general",
       "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_49",
-      "name": "Belarus-5 HD",
-      "logo": "https://i.imgur.com/NJsRFud.png",
-      "url": "http://178.124.179.122:8080/BT5/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_50",
-      "name": "Belarus-5 Internet [Not 24/7]",
-      "logo": "https://i.imgur.com/NJsRFud.png",
-      "url": "https://edge59.dc.beltelecom.by/ngtrk/smil:belarus5int.smil/playlist.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_52",
-      "name": "Billiard TV [Geo-blocked]",
-      "logo": "https://i.imgur.com/BZijfKh.png",
-      "url": "https://pb-wm04vonaerv0k.akamaized.net/billi.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_53",
-      "name": "Boks TV",
-      "logo": "https://i.imgur.com/R1UjyfX.png",
-      "url": "http://31.148.48.15/Boks_TV/index.m3u8",
-      "quality": "720p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_54",
-      "name": "Brondby TV",
-      "logo": "https://images.pluto.tv/channels/685029cda1e091e16ff57fc8/colorLogoPNG_1750246109707.png",
-      "url": "https://jmp2.uk/plu-685029cda1e091e16ff57fc8.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_55",
-      "name": "Canal do Inter [Not 24/7]",
-      "logo": "https://i.imgur.com/TQFWEIS.png",
-      "url": "https://video01.soultv.com.br/internacional/internacional/playlist.m3u8",
-      "quality": "720p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
       "id": "sport_ch_56",
       "name": "Canal Showsport",
       "logo": "https://i.imgur.com/0L9tW3Z.png",
       "url": "https://livestream.lumpentv.com.ar/hls/lumpen.m3u8",
+      "directUrl": "https://livestream.lumpentv.com.ar/hls/lumpen.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Flivestream.lumpentv.com.ar%2Fhls%2Flumpen.m3u8",
       "quality": "720p",
       "category": "general",
       "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_57",
-      "name": "Canal+ Sport 2 SK",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/a/ab/CANAL%2B_SPORT_2.svg/revision/latest?cb=20241028202739",
-      "url": "http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-sk-canal-plus-sport2/live_fullhd?offsetSeconds=0",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_58",
-      "name": "Canal+ Sport 3 SK",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/4/4c/CANAL%2B_SPORT_3.svg/revision/latest?cb=20241028202810",
-      "url": "http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-sk-canal-plus-sport3/live_fullhd?offsetSeconds=0",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_59",
-      "name": "Canal+ Sport 4 SK",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/8/82/CANAL%2B_SPORT_4.svg/revision/latest?cb=20241028202820",
-      "url": "http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-sk-canal-plus-sport4/live_fullhd?offsetSeconds=0",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_60",
-      "name": "Canal+ Sport 5 SK",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/3/39/CANAL%2B_SPORT_5.svg/revision/latest?cb=20241028202829",
-      "url": "http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-sk-canal-plus-sport5/live_fullhd?offsetSeconds=0",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_61",
-      "name": "Canal+ Sport 6 SK",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/3/3b/Canal%2B_Sport_6.svg/revision/latest?cb=20251106141229",
-      "url": "http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-sk-canal-plus-sport6/live_fullhd?offsetSeconds=0",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_62",
-      "name": "Canal+ Sport 7 SK",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/0/03/Canal%2B_Sport_7.svg/revision/latest?cb=20251106141245",
-      "url": "http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-sk-canal-plus-sport7/live_fullhd?offsetSeconds=0",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_63",
-      "name": "Canal+ Sport 8 SK",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/6/64/Canal%2B_Sport_8.svg/revision/latest?cb=20251106141257",
-      "url": "http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-sk-canal-plus-sport8/live_fullhd?offsetSeconds=0",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_64",
-      "name": "Canal+ Sport [Geo-blocked]",
-      "logo": "https://i.imgur.com/EOXnU15.png",
-      "url": "http://tv.streambox.fr/live/testlivestream/testlivestream/31.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_65",
-      "name": "Canal+ Sport SK",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/2/25/Canal%2B_Sport_2023.svg/revision/latest?cb=20230901182304",
-      "url": "http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-sk-canal-plus-sport/live_fullhd?offsetSeconds=0",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_66",
-      "name": "CazeTV",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/thumb/6/64/Caz%C3%A9TV_logo.svg/1280px-Caz%C3%A9TV_logo.svg.png",
-      "url": "http://138.204.86.4:8080/CAZE_TV/playlist.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_67",
-      "name": "CBC Sport [Geo-blocked]",
-      "logo": "https://i.imgur.com/3mEdjuq.png",
-      "url": "https://mn-nl.mncdn.com/cbcsports_live/cbcsports/playlist.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
       "id": "sport_ch_68",
       "name": "CBS Sports Golazo Network",
       "logo": "https://i.imgur.com/eMjutHS.png",
       "url": "https://dai.google.com/linear/hls/event/7f3Wv6f7QEKfQna22jHqLQ/master.m3u8",
+      "directUrl": "https://dai.google.com/linear/hls/event/7f3Wv6f7QEKfQna22jHqLQ/master.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fdai.google.com%2Flinear%2Fhls%2Fevent%2F7f3Wv6f7QEKfQna22jHqLQ%2Fmaster.m3u8",
       "quality": "720p",
       "category": "general",
       "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_69",
-      "name": "CBS Sports HQ",
-      "logo": "https://i.imgur.com/q8BENJg.png",
-      "url": "https://jmp2.uk/plu-5e9f2c05172a0f0007db4786.m3u8",
-      "quality": "720p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_70",
-      "name": "CCTV-5+",
-      "logo": "https://i.imgur.com/OK8mdJV.png",
-      "url": "https://php.jdshipin.com/TVOD/iptv.php?id=cctv5p",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_71",
-      "name": "CCTV-16 HD",
-      "logo": "https://i.imgur.com/ZzV6JQp.png",
-      "url": "http://74.91.26.218:82/live/cctv16hd.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_72",
-      "name": "CCTV-Billiards",
-      "logo": "https://i.imgur.com/WK3keM9.png",
-      "url": "http://38.75.136.137:98/gslb/dsdqpub/ystq.m3u8?auth=testpub",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_75",
-      "name": "CDN Deportes [Not 24/7]",
-      "logo": "https://i.imgur.com/yU5LqTL.png",
-      "url": "https://hls.tvabierta.net/hls/036.m3u8",
-      "quality": "720p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_76",
-      "name": "Claro Sports",
-      "logo": "https://i.imgur.com/n0kd17r.png",
-      "url": "http://168.196.127.137:6001/play/a08r/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_77",
-      "name": "Colimdo TV",
-      "logo": "https://i.imgur.com/ZeUgLCa.png",
-      "url": "https://cnn.livestreaminggroup.info:3132/live/colimdotvlive.m3u8",
-      "quality": "720p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_80",
-      "name": "CRTV (Chile)",
-      "logo": "https://i2.paste.pics/bf68b159547597c39574aec9dd7c626a.png",
-      "url": "https://stmv2.voxtvhd.com.br/crtvchile/crtvchile/playlist.m3u8",
-      "quality": "720p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_81",
-      "name": "CT Sport",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/%C4%8CT_sport_logo.png/960px-%C4%8CT_sport_logo.png",
-      "url": "http://88.212.15.50/live/test_ctsport_25p/playlist.m3u8",
-      "quality": "720p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_83",
-      "name": "DAZN Darts x Pluto TV",
-      "logo": "https://images.pluto.tv/channels/64b67f0424ade50008a3be17/colorLogoPNG.png",
-      "url": "https://jmp2.uk/plu-64b67f0424ade50008a3be17.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_84",
-      "name": "DAZN Heldinnen x Pluto TV",
-      "logo": "https://images.pluto.tv/channels/64afe50c5dc16600087f3227/colorLogoPNG.png",
-      "url": "https://jmp2.uk/plu-64afe50c5dc16600087f3227.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
       "id": "sport_ch_86",
       "name": "DD Sports HD",
       "logo": "https://dtil.tmsimg.com/assets/s158255_ld_h15_aa.png?lock=720x540",
       "url": "https://cdn.pishow.tv/ott/live/1161/master.m3u8",
+      "directUrl": "https://cdn.pishow.tv/ott/live/1161/master.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fcdn.pishow.tv%2Fott%2Flive%2F1161%2Fmaster.m3u8",
       "quality": "1080p",
       "category": "general",
       "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_87",
-      "name": "Deportes TVC",
-      "logo": "https://i.imgur.com/Y1t8xkL.png",
-      "url": "http://162.19.255.233:8080/play/UNbAl57p9hXZClOu56FCTYXmD-MOS3u5IUkeXPpBt80/m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_88",
-      "name": "DeporTV",
-      "logo": "https://i.imgur.com/THk9ARS.png",
-      "url": "http://158.172.155.130:8000/play/a09y/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_89",
-      "name": "Digi Sport 2 HD (1080i)",
-      "logo": "https://i.imgur.com/KWDUi3v.png",
-      "url": "https://lbgo.bozztv.com/ssh101/ssh101/digisport222/playlist.m3u8",
-      "quality": "HD",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_90",
-      "name": "DiviSport",
-      "logo": "https://i.logos-download.com/114030/29915-s5120-904df224e4c030fefcc45adda448b6e8.png/DiviSport_Logo_2023-s5120.png",
-      "url": "http://stream.mcquack.net/457/index.m3u8",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
-    },
-    {
-      "id": "sport_ch_91",
-      "name": "Dong Nai TV 2",
-      "logo": "https://i.imgur.com/tNKPSkO.png",
-      "url": "https://freem3u.xyz/api/live/play.m3u8?vid=255",
-      "quality": "1080p",
-      "category": "general",
-      "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
       "id": "sport_ch_92",
       "name": "DraftKings Network",
       "logo": "https://i.imgur.com/SFYhgrt.png",
       "url": "https://na.linear.zype.com/e0bd0e23-a958-4e43-8164-4f2fef8876a8/fd3614bd-90bf-4530-a277-65ae3a1720c8-zype/live.m3u8",
+      "directUrl": "https://na.linear.zype.com/e0bd0e23-a958-4e43-8164-4f2fef8876a8/fd3614bd-90bf-4530-a277-65ae3a1720c8-zype/live.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fna.linear.zype.com%2Fe0bd0e23-a958-4e43-8164-4f2fef8876a8%2Ffd3614bd-90bf-4530-a277-65ae3a1720c8-zype%2Flive.m3u8",
       "quality": "1080p",
       "category": "general",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_93",
-      "name": "DSports 2",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/DIRECTV_Sports_2_Latin_America_%282018%29.svg/960px-DIRECTV_Sports_2_Latin_America_%282018%29.svg.png",
-      "url": "http://187.102.208.209:8000/play/a0bq/index.m3u8",
+      "id": "sport_ch_45",
+      "name": "beIN SPORTS XTRA",
+      "logo": "https://i.ibb.co/HT49GPmB/XTRA-2.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fbein-xtra-bein.amagi.tv%2Fplaylist.m3u8",
+      "directUrl": "https://bein-xtra-bein.amagi.tv/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fbein-xtra-bein.amagi.tv%2Fplaylist.m3u8",
       "quality": "1080p",
       "category": "general",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_94",
-      "name": "DSports",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/DirecTV_Sports_Latin_America_%282018%29.png/960px-DirecTV_Sports_Latin_America_%282018%29.png",
-      "url": "http://38.187.7.252:8000/play/a03d/index.m3u8",
-      "quality": "1080p",
+      "id": "sport_ch_54",
+      "name": "Brondby TV",
+      "logo": "https://images.pluto.tv/channels/685029cda1e091e16ff57fc8/colorLogoPNG_1750246109707.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-685029cda1e091e16ff57fc8.m3u8",
+      "directUrl": "https://jmp2.uk/plu-685029cda1e091e16ff57fc8.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-685029cda1e091e16ff57fc8.m3u8",
+      "quality": "HD",
       "category": "general",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
     },
     {
-      "id": "sport_ch_95",
-      "name": "El-Heddaf TV",
-      "logo": "https://i.imgur.com/cDkIDIA.png",
-      "url": "https://live.elheddaftv.com:8081/elheddaftv/index.m3u8",
+      "id": "sport_ch_69",
+      "name": "CBS Sports HQ",
+      "logo": "https://i.imgur.com/q8BENJg.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-5e9f2c05172a0f0007db4786.m3u8",
+      "directUrl": "https://jmp2.uk/plu-5e9f2c05172a0f0007db4786.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-5e9f2c05172a0f0007db4786.m3u8",
+      "quality": "720p",
+      "category": "general",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_70",
+      "name": "CCTV-5+",
+      "logo": "https://i.imgur.com/OK8mdJV.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fphp.jdshipin.com%2FTVOD%2Fiptv.php%3Fid%3Dcctv5p",
+      "directUrl": "https://php.jdshipin.com/TVOD/iptv.php?id=cctv5p",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fphp.jdshipin.com%2FTVOD%2Fiptv.php%3Fid%3Dcctv5p",
       "quality": "1080p",
       "category": "general",
       "country": "US",
-      "isLive": true
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_83",
+      "name": "DAZN Darts x Pluto TV",
+      "logo": "https://images.pluto.tv/channels/64b67f0424ade50008a3be17/colorLogoPNG.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-64b67f0424ade50008a3be17.m3u8",
+      "directUrl": "https://jmp2.uk/plu-64b67f0424ade50008a3be17.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-64b67f0424ade50008a3be17.m3u8",
+      "quality": "HD",
+      "category": "general",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
+    },
+    {
+      "id": "sport_ch_84",
+      "name": "DAZN Heldinnen x Pluto TV",
+      "logo": "https://images.pluto.tv/channels/64afe50c5dc16600087f3227/colorLogoPNG.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-64afe50c5dc16600087f3227.m3u8",
+      "directUrl": "https://jmp2.uk/plu-64afe50c5dc16600087f3227.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-64afe50c5dc16600087f3227.m3u8",
+      "quality": "HD",
+      "category": "general",
+      "country": "US",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8",
+        "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_NUxpdmVodHRwcz",
+      "name": "5Live",
+      "logo": "https://i.imgur.com/0yr3yvd.png",
+      "url": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_live/live.livx/playlist.m3u8",
+      "directUrl": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_live/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.il.cdn-redge.media%2Flivehls%2Foil%2Ffreetv%2Flive%2Fsport_5_live%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_NU1heGh0dHBzOi",
+      "name": "5Max",
+      "logo": "https://i.postimg.cc/XNmh01pH/5sport-max-il.png",
+      "url": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_max/live.livx/playlist.m3u8",
+      "directUrl": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_max/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.il.cdn-redge.media%2Flivehls%2Foil%2Ffreetv%2Flive%2Fsport_5_max%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_NVBsdXNodHRwcz",
+      "name": "5Plus",
+      "logo": "https://i.imgur.com/L3RA9Lv.png",
+      "url": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+      "directUrl": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.il.cdn-redge.media%2Flivehls%2Foil%2Ffreetv%2Flive%2Fsport_5_plus%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8",
+        "https://live-evg10.tv360.bitel.com.pe/bitel/bicolorfree_abr/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_NVNwb3J0aHR0cH",
+      "name": "5Sport",
+      "logo": "https://i.imgur.com/dRVsB89.png",
+      "url": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5/live.livx/playlist.m3u8",
+      "directUrl": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.il.cdn-redge.media%2Flivehls%2Foil%2Ffreetv%2Flive%2Fsport_5%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "HD",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_NVNwb3J0IDRLaH",
+      "name": "5Sport 4K",
+      "logo": "https://i.imgur.com/Msfhpqd.png",
+      "url": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_4k_avc/live.livx/playlist.m3u8",
+      "directUrl": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_4k_avc/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.il.cdn-redge.media%2Flivehls%2Foil%2Ffreetv%2Flive%2Fsport_5_4k_avc%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_NVN0YXJzaHR0cH",
+      "name": "5Stars",
+      "logo": "https://i.imgur.com/IQtAKIa.png",
+      "url": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+      "directUrl": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.il.cdn-redge.media%2Flivehls%2Foil%2Ffreetv%2Flive%2Fsport_5_starz%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8",
+        "https://live-evg10.tv360.bitel.com.pe/bitel/bicolorfree_abr/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_QSBTcG9ydHNodH",
+      "name": "A Sports",
+      "logo": "https://i.imgur.com/EVJuFRs.png",
+      "url": "https://live.msnetworks.net/a-sports/master.m3u8",
+      "directUrl": "https://live.msnetworks.net/a-sports/master.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Flive.msnetworks.net%2Fa-sports%2Fmaster.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live-evg10.tv360.bitel.com.pe/bitel/bicolorfree_abr/playlist.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_QUNMIENvcm5ob2",
+      "name": "ACL Cornhole TV",
+      "logo": "https://i.imgur.com/lBIq2ZD.png",
+      "url": "https://bbb-aclco-victoryplus.otteravision.com/bbb/aclco/aclco.m3u8",
+      "directUrl": "https://bbb-aclco-victoryplus.otteravision.com/bbb/aclco/aclco.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fbbb-aclco-victoryplus.otteravision.com%2Fbbb%2Faclco%2Faclco.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_QW1lcmljYW4gTm",
+      "name": "American Ninja Warrior",
+      "logo": "https://raw.githubusercontent.com/RoqueDJ/iptv-svg/main/1792421696158.png",
+      "url": "https://d4whmvwm0rdvi.cloudfront.net/10007/99951318/hls/master.m3u8?ads._fw_app_bundle=web.xumo.com&ads._fw_app_store_url=&ads._fw_content_category=&ads._fw_content_genre=&ads._fw_content_language=en&ads._fw_content_rating=&ads._fw_coppa=0&ads._fw_deviceMake=GitHubAction&ads._fw_deviceType=3-Connected_TV&ads._fw_device_model=PythonScript&ads._fw_did=a5090924-15b1-4b7f-b6cd-2f06e2ba51e1&ads._fw_is_lat=0&ads._fw_us_privacy=&ads._fw_vcid2=512116:a5090924-15b1-4b7f-b6cd-2f06e2ba51e1&ads.afid=405342864&ads.appName=XumoPlay&ads.appVersion=1.0.0&ads.asnw=169843&ads.channelId=99951318&ads.csid=xumo_web_NBCUAmericanNinjaWarrior_ssai_cro&ads.sfid=19647852&ads.xumo_channelId=99951318&ads.xumo_contentId=4063&ads.xumo_contentName=NBCUAmericanNinjaWarrior&ads.xumo_providerId=4063&ads.xumo_providerName=NBCUAmericanNinjaWarrior",
+      "directUrl": "https://d4whmvwm0rdvi.cloudfront.net/10007/99951318/hls/master.m3u8?ads._fw_app_bundle=web.xumo.com&ads._fw_app_store_url=&ads._fw_content_category=&ads._fw_content_genre=&ads._fw_content_language=en&ads._fw_content_rating=&ads._fw_coppa=0&ads._fw_deviceMake=GitHubAction&ads._fw_deviceType=3-Connected_TV&ads._fw_device_model=PythonScript&ads._fw_did=a5090924-15b1-4b7f-b6cd-2f06e2ba51e1&ads._fw_is_lat=0&ads._fw_us_privacy=&ads._fw_vcid2=512116:a5090924-15b1-4b7f-b6cd-2f06e2ba51e1&ads.afid=405342864&ads.appName=XumoPlay&ads.appVersion=1.0.0&ads.asnw=169843&ads.channelId=99951318&ads.csid=xumo_web_NBCUAmericanNinjaWarrior_ssai_cro&ads.sfid=19647852&ads.xumo_channelId=99951318&ads.xumo_contentId=4063&ads.xumo_contentName=NBCUAmericanNinjaWarrior&ads.xumo_providerId=4063&ads.xumo_providerName=NBCUAmericanNinjaWarrior",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fd4whmvwm0rdvi.cloudfront.net%2F10007%2F99951318%2Fhls%2Fmaster.m3u8%3Fads._fw_app_bundle%3Dweb.xumo.com%26ads._fw_app_store_url%3D%26ads._fw_content_category%3D%26ads._fw_content_genre%3D%26ads._fw_content_language%3Den%26ads._fw_content_rating%3D%26ads._fw_coppa%3D0%26ads._fw_deviceMake%3DGitHubAction%26ads._fw_deviceType%3D3-Connected_TV%26ads._fw_device_model%3DPythonScript%26ads._fw_did%3Da5090924-15b1-4b7f-b6cd-2f06e2ba51e1%26ads._fw_is_lat%3D0%26ads._fw_us_privacy%3D%26ads._fw_vcid2%3D512116%3Aa5090924-15b1-4b7f-b6cd-2f06e2ba51e1%26ads.afid%3D405342864%26ads.appName%3DXumoPlay%26ads.appVersion%3D1.0.0%26ads.asnw%3D169843%26ads.channelId%3D99951318%26ads.csid%3Dxumo_web_NBCUAmericanNinjaWarrior_ssai_cro%26ads.sfid%3D19647852%26ads.xumo_channelId%3D99951318%26ads.xumo_contentId%3D4063%26ads.xumo_contentName%3DNBCUAmericanNinjaWarrior%26ads.xumo_providerId%3D4063%26ads.xumo_providerName%3DNBCUAmericanNinjaWarrior",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_QW50ZW5hUGxheS",
+      "name": "AntenaPlay Events",
+      "logo": "https://static.wikia.nocookie.net/logopedia/images/8/87/Antena_Play_symbol_white_2022.svg/revision/latest/scale-to-width-down/1000?cb=20251128201145",
+      "url": "https://live77cdn2.antenaplay.ro/live2_sdi03/live2_sdi03_3000k.m3u8",
+      "directUrl": "https://live77cdn2.antenaplay.ro/live2_sdi03/live2_sdi03_3000k.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Flive77cdn2.antenaplay.ro%2Flive2_sdi03%2Flive2_sdi03_3000k.m3u8",
+      "quality": "HD",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_YmVJTiBTUE9SVF",
+      "name": "beIN SPORTS XTRA en Espanol",
+      "logo": "https://i.imgur.com/V562tpO.png",
+      "url": "https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8",
+      "directUrl": "https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fdc1644a9jazgj.cloudfront.net%2FbeIN_Sports_Xtra_Espanol.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_Qmljb2xvcitodH",
+      "name": "Bicolor+",
+      "logo": "https://img-evg3.tv360.bitel.com.pe/peru-image/2026/09/24/00/1790182833200/6a8e1eb7f5d6_640_360.png",
+      "url": "https://live-evg10.tv360.bitel.com.pe/bitel/bicolorfree_abr/playlist.m3u8",
+      "directUrl": "https://live-evg10.tv360.bitel.com.pe/bitel/bicolorfree_abr/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Flive-evg10.tv360.bitel.com.pe%2Fbitel%2Fbicolorfree_abr%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_Qmljb2xvcisgUH",
+      "name": "Bicolor+ Premium",
+      "logo": "https://img-evg3.tv360.bitel.com.pe/peru-image/2026/09/24/00/1790183086681/1dff7002a22a_640_360.png",
+      "url": "https://live-evg10.tv360.bitel.com.pe/bitel/bicolorpremium_abr/bitel/bicolorpremium_720p/chunks.m3u8",
+      "directUrl": "https://live-evg10.tv360.bitel.com.pe/bitel/bicolorpremium_abr/bitel/bicolorpremium_720p/chunks.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Flive-evg10.tv360.bitel.com.pe%2Fbitel%2Fbicolorpremium_abr%2Fbitel%2Fbicolorpremium_720p%2Fchunks.m3u8",
+      "quality": "HD",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_Qmljb2xvcisgUH",
+      "name": "Bicolor+ Premium 2",
+      "logo": "https://img-evg3.tv360.bitel.com.pe/peru-image/2026/09/24/03/1790194132371/1e57475a9a6b_640_360.png",
+      "url": "https://live-evg10.tv360.bitel.com.pe/bitel/bicolorpremium2_abr/playlist.m3u8",
+      "directUrl": "https://live-evg10.tv360.bitel.com.pe/bitel/bicolorpremium2_abr/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Flive-evg10.tv360.bitel.com.pe%2Fbitel%2Fbicolorpremium2_abr%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_Qmljb2xvcisgUH",
+      "name": "Bicolor+ Premium 3",
+      "logo": "https://img-evg3.tv360.bitel.com.pe/peru-image/2026/09/24/03/1790194198636/d91910da3254_640_360.png",
+      "url": "https://live-evg10.tv360.bitel.com.pe/bitel/bicolorpremium3_abr/playlist.m3u8",
+      "directUrl": "https://live-evg10.tv360.bitel.com.pe/bitel/bicolorpremium3_abr/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Flive-evg10.tv360.bitel.com.pe%2Fbitel%2Fbicolorpremium3_abr%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_Q2x1YiBUVmh0dH",
+      "name": "Club TV",
+      "logo": null,
+      "url": "https://5a1178b42cc03.streamlock.net/travel/travel/playlist.m3u8",
+      "directUrl": "https://5a1178b42cc03.streamlock.net/travel/travel/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F5a1178b42cc03.streamlock.net%2Ftravel%2Ftravel%2Fplaylist.m3u8",
+      "quality": "HD",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RG9uZyBOYWkgVF",
+      "name": "Dong Nai TV 2",
+      "logo": "https://i.imgur.com/tNKPSkO.png",
+      "url": "https://vtvgolive-ott3.vtvdigital.vn/live/dongnai2tv/chunklist_2.m3u8",
+      "directUrl": "https://vtvgolive-ott3.vtvdigital.vn/live/dongnai2tv/chunklist_2.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fvtvgolive-ott3.vtvdigital.vn%2Flive%2Fdongnai2tv%2Fchunklist_2.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RXF1aWRpYWh0dH",
+      "name": "Equidia",
+      "logo": "https://i.imgur.com/QPpbRcZ.png",
+      "url": "https://raw.githubusercontent.com/Paradise-91/ParaTV/main/streams/equidia/live2.m3u8",
+      "directUrl": "https://raw.githubusercontent.com/Paradise-91/ParaTV/main/streams/equidia/live2.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fraw.githubusercontent.com%2FParadise-91%2FParaTV%2Fmain%2Fstreams%2Fequidia%2Flive2.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RVNQTjg6IFRoZS",
+      "name": "ESPN8: The Ocho",
+      "logo": "https://images.fubo.tv/channel-config-ui/station-logos/on-dark/espn_8_the_ocho_bw.png",
+      "url": "https://d3b6q2ou5kp8ke.cloudfront.net/ESPNTheOcho.m3u8",
+      "directUrl": "https://d3b6q2ou5kp8ke.cloudfront.net/ESPNTheOcho.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fd3b6q2ou5kp8ke.cloudfront.net%2FESPNTheOcho.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RXNwb3J0MyBPcm",
+      "name": "Esport3 Originals",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Esport3.svg/960px-Esport3.svg.png",
+      "url": "https://directes-tv-int.3catdirectes.cat/live-content/esport3-hls/master.m3u8",
+      "directUrl": "https://directes-tv-int.3catdirectes.cat/live-content/esport3-hls/master.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fdirectes-tv-int.3catdirectes.cat%2Flive-content%2Fesport3-hls%2Fmaster.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RXVyb3Nwb3J0ID",
+      "name": "Eurosport 1",
+      "logo": "https://i.imgur.com/olQJgm7.png",
+      "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1/live.livx/playlist.m3u8",
+      "directUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.eu.cdn-redge.media%2Flivehls%2Foeu%2Fmt%2Flive%2Feurosport_1%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RXVyb3Nwb3J0ID",
+      "name": "Eurosport 1 Italy",
+      "logo": "https://i.imgur.com/olQJgm7.png",
+      "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1_it/live.livx/playlist.m3u8",
+      "directUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1_it/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.eu.cdn-redge.media%2Flivehls%2Foeu%2Fmt%2Flive%2Feurosport_1_it%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RXVyb3Nwb3J0ID",
+      "name": "Eurosport 1 Russia",
+      "logo": "https://i.imgur.com/olQJgm7.png",
+      "url": "https://s7.iptv-24.net/1439/playlist.m3u8",
+      "directUrl": "https://s7.iptv-24.net/1439/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fs7.iptv-24.net%2F1439%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RXVyb3Nwb3J0ID",
+      "name": "Eurosport 1 UK",
+      "logo": "https://i.imgur.com/olQJgm7.png",
+      "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1_en/live.livx/playlist.m3u8",
+      "directUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1_en/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.eu.cdn-redge.media%2Flivehls%2Foeu%2Fmt%2Flive%2Feurosport_1_en%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RXVyb3Nwb3J0ID",
+      "name": "Eurosport 2",
+      "logo": "https://i.imgur.com/f56dHgR.png",
+      "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_2/live.livx/playlist.m3u8",
+      "directUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_2/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.eu.cdn-redge.media%2Flivehls%2Foeu%2Fmt%2Flive%2Feurosport_2%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RXVyb3Nwb3J0ID",
+      "name": "Eurosport 2 Italy",
+      "logo": "https://i.imgur.com/f56dHgR.png",
+      "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_2_it/live.livx/playlist.m3u8",
+      "directUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_2_it/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.eu.cdn-redge.media%2Flivehls%2Foeu%2Fmt%2Flive%2Feurosport_2_it%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "HD",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RXVyb3Nwb3J0ID",
+      "name": "Eurosport 2 Russia",
+      "logo": "https://i.imgur.com/f56dHgR.png",
+      "url": "https://s7.iptv-24.net/1452/playlist.m3u8",
+      "directUrl": "https://s7.iptv-24.net/1452/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fs7.iptv-24.net%2F1452%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RXVyb3Nwb3J0ID",
+      "name": "Eurosport 2 UK",
+      "logo": "https://i.imgur.com/f56dHgR.png",
+      "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_2_en/live.livx/playlist.m3u8",
+      "directUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_2_en/live.livx/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fr.eu.cdn-redge.media%2Flivehls%2Foeu%2Fmt%2Flive%2Feurosport_2_en%2Flive.livx%2Fplaylist.m3u8",
+      "quality": "HD",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RXVyb3Zpc2lvbi",
+      "name": "Eurovision Sport",
+      "logo": "https://images.ctfassets.net/2b1dkanupt14/1A1Z8Gcn2NkbJRzTjxuj6h/2c14436cdc5b78e746a256e9f0c11a70/eurovision-icon.png",
+      "url": "https://amg26268-amg26268c34-amgplt0018.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg26268-amg26268c34-amgplt0018/playlist.m3u8",
+      "directUrl": "https://amg26268-amg26268c34-amgplt0018.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg26268-amg26268c34-amgplt0018/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Famg26268-amg26268c34-amgplt0018.playout.now3.amagi.tv%2Fts-us-e2-n1%2Fplaylist%2Famg26268-amg26268c34-amgplt0018%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RmxvSG9ja2V5aH",
+      "name": "FloHockey",
+      "logo": "https://images.fubo.tv/channel-config-ui/station-logos/on-dark/flohockey-white.png",
+      "url": "https://amg02278-amg02278c2-flosports-worldwide-9916.playouts.now.amagi.tv/playlist.m3u8",
+      "directUrl": "https://amg02278-amg02278c2-flosports-worldwide-9916.playouts.now.amagi.tv/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Famg02278-amg02278c2-flosports-worldwide-9916.playouts.now.amagi.tv%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_Rk9OIFRWaHR0cH",
+      "name": "FON TV",
+      "logo": "https://play-lh.googleusercontent.com/J0YeRB884koVfecR2mp43Y2mbNtRVTSSOiq2U1gkITJ9IxzIM4VA71Rqbh3UlREI4mCnlxGHm4wxoujt5ZH1AQ",
+      "url": "https://fonstreams.mediacdn.ru/stream/fontvclear/playlist.m3u8",
+      "directUrl": "https://fonstreams.mediacdn.ru/stream/fontvclear/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Ffonstreams.mediacdn.ru%2Fstream%2Ffontvclear%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_Rm94IERlcG9ydG",
+      "name": "Fox Deportes",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/FOX_Deportes_logo.png/960px-FOX_Deportes_logo.png",
+      "url": "https://live-manifest.production-public.tubi.io/live/d906efca-1302-4e29-b0d9-9a1d7a305d69/playlist.m3u8",
+      "directUrl": "https://live-manifest.production-public.tubi.io/live/d906efca-1302-4e29-b0d9-9a1d7a305d69/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Flive-manifest.production-public.tubi.io%2Flive%2Fd906efca-1302-4e29-b0d9-9a1d7a305d69%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_Rm94IFNwb3J0cy",
+      "name": "Fox Sports News",
+      "logo": "https://i.imgur.com/FhMQrJk.png",
+      "url": "https://skynewsau-live-premium.akamaized.net/hls/live/2105307/foxsportsnews/live_1080p.m3u8",
+      "directUrl": "https://skynewsau-live-premium.akamaized.net/hls/live/2105307/foxsportsnews/live_1080p.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fskynewsau-live-premium.akamaized.net%2Fhls%2Flive%2F2105307%2Ffoxsportsnews%2Flive_1080p.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RlRGIFNwb3J0c2",
+      "name": "FTF Sports",
+      "logo": "https://i.imgur.com/yvUjOI3.png",
+      "url": "https://1593604785.rsc.cdn77.org/FTF/FTF_SCTE.m3u8",
+      "directUrl": "https://1593604785.rsc.cdn77.org/FTF/FTF_SCTE.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2F1593604785.rsc.cdn77.org%2FFTF%2FFTF_SCTE.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RlRWaHR0cHM6Ly",
+      "name": "FTV",
+      "logo": "https://i.imgur.com/YOr1Oac.png",
+      "url": "https://master.tucableip.com/ftvhd/index.m3u8",
+      "directUrl": "https://master.tucableip.com/ftvhd/index.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fmaster.tucableip.com%2Fftvhd%2Findex.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RlVFTCBUVmh0dH",
+      "name": "FUEL TV",
+      "logo": "https://i.imgur.com/I8mviBy.png",
+      "url": "https://amg01074-fueltv-fueltvemeaen-rakuten-b6j62.amagi.tv/hls/amagi_hls_data_rakutenAA-fueltvemeaen/CDN/master.m3u8",
+      "directUrl": "https://amg01074-fueltv-fueltvemeaen-rakuten-b6j62.amagi.tv/hls/amagi_hls_data_rakutenAA-fueltvemeaen/CDN/master.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Famg01074-fueltv-fueltvemeaen-rakuten-b6j62.amagi.tv%2Fhls%2Famagi_hls_data_rakutenAA-fueltvemeaen%2FCDN%2Fmaster.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RlVFTCBUViBBVW",
+      "name": "FUEL TV AU",
+      "logo": "https://i.imgur.com/I8mviBy.png",
+      "url": "https://amg01074-fueltv-fueltvau-samsungau-g09kq.amagi.tv/playlist/amg01074-fueltv-fueltvau-samsungau/playlist.m3u8",
+      "directUrl": "https://amg01074-fueltv-fueltvau-samsungau-g09kq.amagi.tv/playlist/amg01074-fueltv-fueltvau-samsungau/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Famg01074-fueltv-fueltvau-samsungau-g09kq.amagi.tv%2Fplaylist%2Famg01074-fueltv-fueltvau-samsungau%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_R2FtZStodHRwcz",
+      "name": "Game+",
+      "logo": "https://i.imgur.com/Lj69WbR.png",
+      "url": "https://a-cdn.klowdtv.com/live2/fntsy_720p/playlist.m3u8",
+      "directUrl": "https://a-cdn.klowdtv.com/live2/fntsy_720p/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fa-cdn.klowdtv.com%2Flive2%2Ffntsy_720p%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_SEJDVS1HTyBTcG",
+      "name": "HBCU-GO Sports",
+      "logo": "https://i.imgur.com/TY6sx5W.png",
+      "url": "https://a-cdn.klowdtv.com/live3/hbcugo_720p/playlist.m3u8",
+      "directUrl": "https://a-cdn.klowdtv.com/live3/hbcugo_720p/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fa-cdn.klowdtv.com%2Flive3%2Fhbcugo_720p%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_SG9yc2UgVFZodH",
+      "name": "Horse TV",
+      "logo": "https://i.imgur.com/nK4UUX4.png",
+      "url": "https://a-cdn.klowdtv.com/live2/horsetv_720p/playlist.m3u8",
+      "directUrl": "https://a-cdn.klowdtv.com/live2/horsetv_720p/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fa-cdn.klowdtv.com%2Flive2%2Fhorsetv_720p%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_SW50ZXIgVFZodH",
+      "name": "Inter TV",
+      "logo": "https://i.imgur.com/FUTqh2L.png",
+      "url": "https://d3k8wzt41aflvx.cloudfront.net/INTERTV/Live.m3u8",
+      "directUrl": "https://d3k8wzt41aflvx.cloudfront.net/INTERTV/Live.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fd3k8wzt41aflvx.cloudfront.net%2FINTERTV%2FLive.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_SW5Ucm91YmxlaH",
+      "name": "InTrouble",
+      "logo": "https://i.imgur.com/a40chFI.png",
+      "url": "https://amg00861-amg00861c6-stirr-us-8229.playouts.now.amagi.tv/playlist.m3u8",
+      "directUrl": "https://amg00861-amg00861c6-stirr-us-8229.playouts.now.amagi.tv/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Famg00861-amg00861c6-stirr-us-8229.playouts.now.amagi.tv%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_SVJJQiAzaHR0cH",
+      "name": "IRIB 3",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/IRIB_TV3_LOGO.svg/960px-IRIB_TV3_LOGO.svg.png",
+      "url": "https://ncdn.telewebion.ir/tv3/live/playlist.m3u8",
+      "directUrl": "https://ncdn.telewebion.ir/tv3/live/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fncdn.telewebion.ir%2Ftv3%2Flive%2Fplaylist.m3u8",
+      "quality": "HD",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_SVRWIERlcG9ydG",
+      "name": "ITV Deportes",
+      "logo": "https://iili.io/J1kV1Bn.png",
+      "url": "https://thm-it-roku.otteravision.com/thm/it/it.m3u8",
+      "directUrl": "https://thm-it-roku.otteravision.com/thm/it/it.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fthm-it-roku.otteravision.com%2Fthm%2Fit%2Fit.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_Sm9yZGFuIFNwb3",
+      "name": "Jordan Sport",
+      "logo": "https://i.imgur.com/2EmrZPQ.png",
+      "url": "https://jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8",
+      "directUrl": "https://jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjrtv-live.ercdn.net%2Fjordansporthd%2Fjordansporthd.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_S2FiYWRkaSAyNH",
+      "name": "Kabaddi 24x7",
+      "logo": "https://papaji.freetvindia.com/media/kabaddi_24x7.png",
+      "url": "https://samitaorigin.tangotv.in/KABADDI24X7/SAMITAORIGIN/index.m3u8",
+      "directUrl": "https://samitaorigin.tangotv.in/KABADDI24X7/SAMITAORIGIN/index.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fsamitaorigin.tangotv.in%2FKABADDI24X7%2FSAMITAORIGIN%2Findex.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_S296b29tIFRWaH",
+      "name": "Kozoom TV",
+      "logo": "https://i.imgur.com/M1Ee79b.png",
+      "url": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/fdd6f243-f971-4a1a-9510-97ac01d6b37f/manifest.m3u8",
+      "directUrl": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/fdd6f243-f971-4a1a-9510-97ac01d6b37f/manifest.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fstreams2.sofast.tv%2Fv1%2Fmaster%2F611d79b11b77e2f571934fd80ca1413453772ac7%2Ffdd6f243-f971-4a1a-9510-97ac01d6b37f%2Fmanifest.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_S1RWIFNwb3J0aH",
+      "name": "KTV Sport",
+      "logo": "https://i.imgur.com/R1hGX1d.png",
+      "url": "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist_b3500000_t64MTA4MHA=.m3u8",
+      "directUrl": "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist_b3500000_t64MTA4MHA=.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fkwtspta.cdn.mangomolo.com%2Fsp%2Fsmil%3Asp.stream.smil%2Fchunklist_b3500000_t64MTA4MHA%3D.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_S1RWIFNwb3J0IF",
+      "name": "KTV Sport Plus",
+      "logo": "https://i.imgur.com/l4oX0gf.png",
+      "url": "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist_b3500000_t64NzIwcA==.m3u8",
+      "directUrl": "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist_b3500000_t64NzIwcA==.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fkwtsplta.cdn.mangomolo.com%2Fspl%2Fsmil%3Aspl.stream.smil%2Fchunklist_b3500000_t64NzIwcA%3D%3D.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_TGFjcm9zc2UgVF",
+      "name": "Lacrosse TV",
+      "logo": "https://yt3.googleusercontent.com/ytc/AIdro_m_xSJFydxZ9QBU-85OuchjmzS0Bo0_Tukmk7to8hBfyl8=s512-c-k-c0x00ffffff-no-rj",
+      "url": "https://a-cdn.klowdtv.com/live2/lsn_720p/playlist.m3u8",
+      "directUrl": "https://a-cdn.klowdtv.com/live2/lsn_720p/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fa-cdn.klowdtv.com%2Flive2%2Flsn_720p%2Fplaylist.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_TSBTcG9ydHNodH",
+      "name": "M Sports",
+      "logo": "https://msports.pk/wp-content/uploads/2026/02/m-sports-300.png",
+      "url": "https://cdn.rabta.stream/M-Sports/index.m3u8",
+      "directUrl": "https://cdn.rabta.stream/M-Sports/index.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fcdn.rabta.stream%2FM-Sports%2Findex.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_TWFkZWluQk8gVF",
+      "name": "MadeinBO TV",
+      "logo": "https://i.imgur.com/47X44DD.png",
+      "url": "https://srvx1.selftv.video/dmchannel/live/playlist.m3u8",
+      "directUrl": "https://srvx1.selftv.video/dmchannel/live/playlist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fsrvx1.selftv.video%2Fdmchannel%2Flive%2Fplaylist.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": true,
+      "needsProxy": false,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_QW50ZW5hU3Bvcn",
+      "name": "AntenaSport",
+      "logo": "https://cdn.as.ro/wp-content/themes/antenasport/images/icons-as/as.svg",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fstream1.antenaplay.ro%2Fas%2FAS.ro%2Fchunklist.m3u8",
+      "directUrl": "https://stream1.antenaplay.ro/as/AS.ro/chunklist.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fstream1.antenaplay.ro%2Fas%2FAS.ro%2Fchunklist.m3u8",
+      "quality": "HD",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_Q0ROIERlcG9ydG",
+      "name": "CDN Deportes",
+      "logo": "https://i.imgur.com/yU5LqTL.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fcanalesdominicanos.live%2Fs.php%3Fc%3D036%26f%3Dstream.m3u8",
+      "directUrl": "https://canalesdominicanos.live/s.php?c=036&f=stream.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fcanalesdominicanos.live%2Fs.php%3Fc%3D036%26f%3Dstream.m3u8",
+      "quality": "720p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RkNLIExvdmluZG",
+      "name": "FCK Lovinderne",
+      "logo": "https://images.pluto.tv/channels/68ac5403de4a734954b5ab75/colorLogoPNG_1756124331035.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-68ac5403de4a734954b5ab75.m3u8",
+      "directUrl": "https://jmp2.uk/plu-68ac5403de4a734954b5ab75.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fjmp2.uk%2Fplu-68ac5403de4a734954b5ab75.m3u8",
+      "quality": "HD",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_RnVibyBTcG9ydH",
+      "name": "Fubo Sports Network",
+      "logo": "https://i.imgur.com/qFNRJLb.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fdnf08l6u6uxnz.cloudfront.net%2Fmaster.m3u8",
+      "directUrl": "https://dnf08l6u6uxnz.cloudfront.net/master.m3u8",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fdnf08l6u6uxnz.cloudfront.net%2Fmaster.m3u8",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
+    },
+    {
+      "id": "iptv_SFRTcG9yIFRWaH",
+      "name": "HTSpor TV",
+      "logo": "https://www.htspor.com/images/manifest/social-share-logo.png",
+      "url": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fciner.daioncdn.net%2Fht-spor%2Fht-spor.m3u8%3Fapp%3Dweb",
+      "directUrl": "https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web",
+      "proxyUrl": "https://ssmoviestvs.site/api/v1/sports/proxy?url=https%3A%2F%2Fciner.daioncdn.net%2Fht-spor%2Fht-spor.m3u8%3Fapp%3Dweb",
+      "quality": "1080p",
+      "category": "sports_news",
+      "country": "INT",
+      "isLive": true,
+      "corsEnabled": false,
+      "needsProxy": true,
+      "mirrors": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8",
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8",
+        "https://live.msnetworks.net/a-sports/master.m3u8"
+      ]
     }
   ]
 }

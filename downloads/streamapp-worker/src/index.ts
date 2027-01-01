@@ -6898,128 +6898,162 @@ export default {
 
 
 
+                const origLangCode = (resolvedOriginalLang || 'en').toLowerCase().trim().split(/[-_]/)[0] || 'en';
+                const origLangMeta = GLOBAL_CATALOG_LANGUAGES.find(g => g.code === origLangCode);
+                const origLangName = origLangMeta ? origLangMeta.name : origLangCode.toUpperCase();
+                const origLangFlag = origLangMeta ? origLangMeta.flag : '🌐';
+                const requestedLangRaw = (url.searchParams.get('lang') || url.searchParams.get('targetLanguage') || '').toLowerCase().trim().split(/[-_]/)[0];
+                const requestedLangMeta = requestedLangRaw ? GLOBAL_CATALOG_LANGUAGES.find(g => g.code === requestedLangRaw) : null;
+
                 // 2. Curated Islamic Titles direct & verified streams
                 if (curatedIslamicObj) {
                     const islamicStreams = getIslamicStreams(curatedIslamicObj, parsedS, parsedE);
                     streams.push(...islamicStreams);
                 } else if (tmdbId && tmdbId !== "null") {
-                    // 2. VidStuck - Sub-200ms Ultra Fast Universal HTML5 Streaming (Primary donkey.to backup)
+                    // Explicit MovieBox-style per-language AudioTrack option when a dub is requested
+                    if (requestedLangMeta && requestedLangRaw !== origLangCode) {
+                        const dubUrl = isTv
+                            ? `https://vidstuck.cc/embed/tv/${tmdbId}/${season}/${episode}?loading=2&color=FFA500&dubLang=${encodeURIComponent(requestedLangRaw)}&dubType=1`
+                            : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500&dubLang=${encodeURIComponent(requestedLangRaw)}&dubType=1`;
+                        streams.push({
+                            label: `${requestedLangMeta.flag} ${requestedLangMeta.name} Dub (Multi-Audio)`,
+                            provider: `vidstuck_dub_${requestedLangRaw}`,
+                            url: dubUrl,
+                            format: "embed",
+                            quality: "1080p",
+                            language: requestedLangRaw,
+                            languageName: requestedLangMeta.name,
+                            flag: requestedLangMeta.flag,
+                            isDub: true,
+                            isSub: false,
+                            isOriginal: false,
+                            subjectId: `tmdb:${tmdbId}:${requestedLangRaw}`
+                        });
+                    }
+
+                    // VidStuck - Sub-200ms Ultra Fast Universal HTML5 Streaming (original audio)
                     streams.push({
-                        label: "⚡ VidStuck Ultra Fast (HD)",
+                        label: `⚡ VidStuck Ultra Fast (${origLangName})`,
                         provider: "vidstuck",
                         url: isTv ? `https://vidstuck.cc/embed/tv/${tmdbId}/${season}/${episode}?loading=2` : `https://vidstuck.cc/embed/movie/${tmdbId}?loading=2&color=FFA500`,
                         format: "embed",
                         quality: "1080p",
-                        language: "en",
-                        languageName: "English"
+                        language: origLangCode,
+                        languageName: origLangName,
+                        flag: origLangFlag,
+                        isDub: false,
+                        isOriginal: true,
+                        subjectId: `tmdb:${tmdbId}:${origLangCode}`
                     });
 
-                    // 2. NontonGo HD (Explicit ALLOWALL / frame-ancestors * Multi-Server)
+                    // NontonGo HD (Explicit ALLOWALL / frame-ancestors * Multi-Server)
                     streams.push({
-                        label: "⚡ NontonGo HD",
+                        label: `⚡ NontonGo HD (${origLangName})`,
                         provider: "nontongo",
                         url: isTv ? `https://www.NontonGo.win/embed/tv/${tmdbId}/${season}/${episode}` : `https://www.NontonGo.win/embed/movie/${tmdbId}`,
                         format: "embed",
                         quality: "1080p",
-                        language: "en",
-                        languageName: "English"
+                        language: origLangCode,
+                        languageName: origLangName,
+                        flag: origLangFlag,
+                        isDub: false,
+                        isOriginal: true,
+                        subjectId: `tmdb:${tmdbId}:${origLangCode}`
                     });
 
-                    // 2. VidSrc HD Server
+                    // VidSrc HD Server
                     streams.push({
-                        label: "⚡ VidSrc HD",
+                        label: `⚡ VidSrc HD (${origLangName})`,
                         provider: "vidsrc",
                         url: isTv ? `https://vidsrc.to/embed/tv/${tmdbId}/${season}/${episode}` : `https://vidsrc.to/embed/movie/${tmdbId}`,
                         format: "embed",
                         quality: "1080p",
-                        language: "en",
-                        languageName: "English"
+                        language: origLangCode,
+                        languageName: origLangName,
+                        flag: origLangFlag,
+                        isDub: false,
+                        isOriginal: true,
+                        subjectId: `tmdb:${tmdbId}:${origLangCode}`
                     });
 
-                    
-
-                    // 4. 2Embed Multi-Server
+                    // 2Embed Multi-Server
                     streams.push({
-                        label: "⚡ 2Embed Multi-Server",
+                        label: `⚡ 2Embed Multi-Server (${origLangName})`,
                         provider: "2embed",
                         url: isTv ? `https://www.2embed.cc/embed/tmdb/tv?id=${tmdbId}&s=${season}&e=${episode}` : `https://www.2embed.cc/embed/tmdb/movie?id=${tmdbId}`,
                         format: "embed",
                         quality: "HD",
-                        language: "en",
-                        languageName: "English"
+                        language: origLangCode,
+                        languageName: origLangName,
+                        flag: origLangFlag,
+                        isDub: false,
+                        isOriginal: true,
+                        subjectId: `tmdb:${tmdbId}:${origLangCode}`
                     });
 
-                    
-
-                    // 5. VidSrc RIP Fast
+                    // VidSrc RIP Fast
                     streams.push({
-                        label: "⚡ VidSrc RIP (Fast)",
+                        label: `⚡ VidSrc RIP (${origLangName})`,
                         provider: "vidsrc_rip",
                         url: isTv ? `https://vidsrc.rip/embed/tv/${tmdbId}/${season}/${episode}` : `https://vidsrc.rip/embed/movie/${tmdbId}`,
                         format: "embed",
                         quality: "1080p",
-                        language: "en",
-                        languageName: "English"
+                        language: origLangCode,
+                        languageName: origLangName,
+                        flag: origLangFlag,
+                        isDub: false,
+                        isOriginal: true,
+                        subjectId: `tmdb:${tmdbId}:${origLangCode}`
                     });
 
-                    // 6. VidSrc HD Server
+                    // Vidlink Pro (Ad-Free HD Server)
                     streams.push({
-                        label: "⚡ VidSrc HD",
-                        provider: "vidsrc",
-                        url: `https://vidsrc.to/embed/${tvVidSrc}`,
-                        format: "embed",
-                        quality: "1080p",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    // 8. Vidlink Pro (Ad-Free HD Server)
-                    streams.push({
-                        label: "⚡ Vidlink (Ad-Free 1080p HD)",
+                        label: `⚡ Vidlink (${origLangName} 1080p)`,
                         provider: "vidlink",
                         url: `https://vidlink.pro/${tvVidLink}`,
                         format: "embed",
                         quality: "1080p",
-                        language: "en",
-                        languageName: "English"
-                    });
-
-                    // 9. 2Embed Multi-Server
-                    streams.push({
-                        label: "⚡ 2Embed Multi-Server",
-                        provider: "2embed",
-                        url: `https://www.2embed.cc/embed/tmdb/${tv2Embed}`,
-                        format: "embed",
-                        quality: "HD",
-                        language: "en",
-                        languageName: "English"
+                        language: origLangCode,
+                        languageName: origLangName,
+                        flag: origLangFlag,
+                        isDub: false,
+                        isOriginal: true,
+                        subjectId: `tmdb:${tmdbId}:${origLangCode}`
                     });
                 }
 
                 // 3. IMDb-based providers (Working for international titles with IMDb IDs)
                 if (imdbId && imdbId !== "null") {
                     streams.push({
-                        label: "⚡ VidStuck (IMDb Server)",
+                        label: `⚡ VidStuck IMDb (${origLangName})`,
                         provider: "vidstuck_imdb",
                         url: isTv ? `https://vidstuck.cc/embed/tv/${imdbId}/${season}/${episode}?loading=2` : `https://vidstuck.cc/embed/movie/${imdbId}?loading=2`,
                         format: "embed",
                         quality: "1080p",
-                        language: "en",
-                        languageName: "English"
+                        language: origLangCode,
+                        languageName: origLangName,
+                        flag: origLangFlag,
+                        isDub: false,
+                        isOriginal: true,
+                        subjectId: `imdb:${imdbId}:${origLangCode}`
                     });
 
                     // vidsrc.buzz was dropped here: it is a hostile host and the catalog
                     // still carries rows for it.
-// vidy_imdb resolve stream removed (banned)
+                    // vidy_imdb resolve stream removed (banned)
 
                     streams.push({
-                        label: "⚡ VidSrc (IMDb Server)",
+                        label: `⚡ VidSrc IMDb (${origLangName})`,
                         provider: "vidsrc_imdb",
                         url: isTv ? `https://vidsrc.me/embed/tv?imdb=${imdbId}&season=${season}&episode=${episode}` : `https://vidsrc.me/embed/movie?imdb=${imdbId}`,
                         format: "embed",
                         quality: "1080p",
-                        language: "en",
-                        languageName: "English"
+                        language: origLangCode,
+                        languageName: origLangName,
+                        flag: origLangFlag,
+                        isDub: false,
+                        isOriginal: true,
+                        subjectId: `imdb:${imdbId}:${origLangCode}`
                     });
 
                     // Secondary IMDb-backed fallback via PlayIMDb (player.imdb.su)

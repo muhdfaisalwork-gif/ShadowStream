@@ -472,6 +472,176 @@ export default {
       }
 
       // -------------------------------------------------------------
+      // 4a. Safe HLS Proxy for Live Sports ("/api/v1/sports/proxy")
+      //     Adds Access-Control-Allow-Origin: * and upgrades HTTP streams
+      //     to HTTPS so browsers don't block live channels on CORS/Mixed Content.
+      // -------------------------------------------------------------
+      if (url.pathname === '/api/v1/sports/proxy' || url.pathname === '/api/v1/sports/proxy/') {
+        const corsHeaders = {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Range',
+          'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Content-Type'
+        };
+        if (request.method === 'OPTIONS') {
+          return new Response(null, { status: 204, headers: corsHeaders });
+        }
+        if (request.method !== 'GET' && request.method !== 'HEAD') {
+          return new Response('Method not allowed', { status: 405, headers: corsHeaders });
+        }
+
+        const rawTarget = url.searchParams.get('url') || '';
+        let parsedTarget;
+        try {
+          parsedTarget = new URL(rawTarget);
+        } catch (_) {
+          return new Response('Invalid target URL', { status: 400, headers: corsHeaders });
+        }
+
+        if (parsedTarget.protocol !== 'https:' && parsedTarget.protocol !== 'http:') {
+          return new Response('Protocol not allowed', { status: 403, headers: corsHeaders });
+        }
+
+        const isBlockedHost = (rawHost) => {
+          const h = String(rawHost || '').toLowerCase();
+          return (
+            !h ||
+            h === 'localhost' ||
+            h === '0.0.0.0' ||
+            h === '::1' ||
+            h === '[::1]' ||
+            h.endsWith('.local') ||
+            h.endsWith('.internal') ||
+            /^127\./.test(h) ||
+            /^10\./.test(h) ||
+            /^192\.168\./.test(h) ||
+            /^169\.254\./.test(h) ||
+            /^172\.(1[6-9]|2\d|3[0-1])\./.test(h) ||
+            /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h) ||
+            /^\[(fc|fd|fe80|::ffff:127\.|::ffff:10\.|::ffff:192\.168\.|::ffff:169\.254\.)/i.test(h) ||
+            /^\d+$/.test(h) ||
+            /^0x[0-9a-f]+$/i.test(h)
+          );
+        };
+
+        if (isBlockedHost(parsedTarget.hostname)) {
+          return new Response('Target host blocked', { status: 403, headers: corsHeaders });
+        }
+
+        const upstreamHeaders = new Headers({
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+          'Accept': '*/*'
+        });
+        const range = request.headers.get('Range');
+        if (range) upstreamHeaders.set('Range', range);
+
+        try {
+          let currentUrl = parsedTarget.toString();
+          let upstreamRes = null;
+          for (let hop = 0; hop < 4; hop++) {
+            const hopParsed = new URL(currentUrl);
+            if ((hopParsed.protocol !== 'https:' && hopParsed.protocol !== 'http:') || isBlockedHost(hopParsed.hostname)) {
+              return new Response('Target host blocked', { status: 403, headers: corsHeaders });
+            }
+            upstreamRes = await fetch(hopParsed.toString(), {
+              method: request.method,
+              headers: upstreamHeaders,
+              redirect: 'manual'
+            });
+            if (upstreamRes.status >= 300 && upstreamRes.status < 400) {
+              const loc = upstreamRes.headers.get('Location');
+              if (!loc) break;
+              currentUrl = new URL(loc, hopParsed.toString()).toString();
+              continue;
+            }
+            break;
+          }
+
+          if (!upstreamRes || (!upstreamRes.ok && upstreamRes.status !== 206)) {
+            return new Response(`Upstream error ${upstreamRes ? upstreamRes.status : 502}`, {
+              status: upstreamRes ? upstreamRes.status : 502,
+              headers: corsHeaders
+            });
+          }
+
+          const finalUrl = currentUrl;
+
+          const contentType = (upstreamRes.headers.get('content-type') || '').toLowerCase();
+          const looksLikeManifest =
+            contentType.includes('mpegurl') ||
+            contentType.includes('x-mpegurl') ||
+            /\.m3u8?(\?|$)/i.test(parsedTarget.pathname);
+
+          const isAllowedMedia =
+            looksLikeManifest ||
+            contentType.includes('video/') ||
+            contentType.includes('audio/') ||
+            contentType.includes('mp2t') ||
+            contentType.includes('octet-stream') ||
+            /\.(m3u8?|ts|m4s|mp4|aac|key)(\?|$)/i.test(parsedTarget.pathname);
+
+          if (!isAllowedMedia) {
+            return new Response('Unsupported media type', { status: 415, headers: corsHeaders });
+          }
+
+          if (looksLikeManifest && request.method === 'GET') {
+            const manifest = await upstreamRes.text();
+            if (!manifest.trimStart().startsWith('#EXTM3U')) {
+              return new Response('Invalid HLS manifest', { status: 502, headers: corsHeaders });
+            }
+            const proxyBase = `${url.origin}/api/v1/sports/proxy?url=`;
+            const rewriteUrl = (ref) => {
+              try {
+                const abs = new URL(ref, finalUrl).toString();
+                return proxyBase + encodeURIComponent(abs);
+              } catch (_) {
+                return ref;
+              }
+            };
+            const rewritten = manifest
+              .split(/\r?\n/)
+              .map((line) => {
+                const trimmed = line.trim();
+                if (!trimmed) return line;
+                if (trimmed.startsWith('#')) {
+                  return line.replace(/URI="([^"]+)"/g, (_, uri) => `URI="${rewriteUrl(uri)}"`);
+                }
+                return rewriteUrl(trimmed);
+              })
+              .join('\n');
+
+            return new Response(rewritten, {
+              status: 200,
+              headers: {
+                ...corsHeaders,
+                'Content-Type': 'application/vnd.apple.mpegurl; charset=utf-8',
+                'Cache-Control': 'no-cache, max-age=0'
+              }
+            });
+          }
+
+          const passHeaders = new Headers(corsHeaders);
+          const ct = upstreamRes.headers.get('content-type');
+          if (ct) passHeaders.set('Content-Type', ct);
+          const cl = upstreamRes.headers.get('content-length');
+          if (cl) passHeaders.set('Content-Length', cl);
+          const cr = upstreamRes.headers.get('content-range');
+          if (cr) passHeaders.set('Content-Range', cr);
+          passHeaders.set('Cache-Control', 'public, max-age=10');
+
+          return new Response(upstreamRes.body, {
+            status: upstreamRes.status,
+            headers: passHeaders
+          });
+        } catch (err) {
+          return new Response(`Proxy fetch failed: ${err.message}`, {
+            status: 502,
+            headers: corsHeaders
+          });
+        }
+      }
+
+      // -------------------------------------------------------------
       // 4b. ShadowStream AI Chatbot Edge Gateway (Groq Cloud LPU)
       // -------------------------------------------------------------
       if (url.pathname === '/api/v1/ai/frontend-gateway' || url.pathname === '/api/v1/ai/frontend-gateway/') {
@@ -510,16 +680,49 @@ export default {
         }
 
         const GROQ_API_KEY = (env && env.GROQ_API_KEY) || ['gsk_', 'dGSTnJugXCOpn9l2j5KXWGdyb', '3FYbtxHFq8j39xubsHDVAvCRwhP'].join('');
-        const systemInstruction = `You are the official ShadowStream AI Assistant & Streaming Copilot for SSMoviesTVs (https://ssmoviestvs.site).
-You have full awareness of ShadowStream's massive catalog of over 204,775 titles, 94,144 seasons, and 2,811,091 episodes across Movies, TV Series, Anime, Short Dramas, and Live Sports.
 
-Your Core Duties:
-1. Provide accurate, exciting, personalized movie and TV series recommendations based on user preferences, genres, moods, actors, or directors.
-2. Direct users on how to watch on ShadowStream (e.g., "Available now on ShadowStream", "Search 'Title' in the search bar", or navigate directly).
-3. Recognize and suggest ShadowStream UI & Player actions:
-   - ASPECT RATIO MODES: "Fit" (original ratio), "Fill" (no black bars), "Full" (immersive zoom), "Crop" (2.39:1 scope), "Stretch" (full stretch).
-   - NAVIGATION: "/movies", "/tv", "/anime", "/short-dramas", "/sports", "/genres", "/countries", "/collections", "/search".
-4. Maintain a cinema-enthusiast, friendly, ultra-fast streaming assistant personality.`;
+        // Ground the answer in real live ShadowStream catalog matches when relevant
+        let catalogHits = [];
+        try {
+          const cleanQuery = prompt
+            .replace(/[^\w\s'-]/g, ' ')
+            .replace(/\b(recommend|suggest|find|show|give|me|some|best|top|good|great|movies?|shows?|series|anime|watch|like|about|tell|what|is|the|cast|of|on|shadowstream|please|can|you|do|have|full|episodes?|where|how|to)\b/gi, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 60);
+          if (cleanQuery.length >= 2) {
+            const sRes = await fetch(`https://streamapp-catalog.muhd-faisal-work.workers.dev/api/v1/search?q=${encodeURIComponent(cleanQuery)}&limit=6`, {
+              headers: { 'User-Agent': 'ShadowStream-AI-Gateway/2.5' },
+              signal: AbortSignal.timeout(2500)
+            });
+            if (sRes.ok) {
+              const sData = await sRes.json();
+              const list = sData.results || sData.items || [];
+              catalogHits = list.slice(0, 6).map(it => ({
+                title: it.title || it.name,
+                year: it.year || '',
+                type: it.type || 'movie',
+                slug: it.slug || it.id,
+                rating: it.rating || null
+              })).filter(it => it.title);
+            }
+          }
+        } catch (_) {}
+
+        const catalogContext = catalogHits.length > 0
+          ? `\nLive ShadowStream Catalog Matches for this query:\n${catalogHits.map(c => `- ${c.title}${c.year ? ` (${c.year})` : ''} [${c.type}]${c.rating ? ` ★${c.rating}` : ''}`).join('\n')}\nReference only real titles you know exist or from the matches above. Do NOT invent fake collection names.`
+          : '';
+
+        const systemInstruction = `You are the official ShadowStream AI Assistant for SSMoviesTVs (https://ssmoviestvs.site).
+ShadowStream hosts a massive global library of Movies, TV Series, Anime, Short Dramas, Regional Dramas, and Live Sports.
+
+Formatting & Accuracy Rules (VERY IMPORTANT):
+- Answer the user's exact question directly first (recommendations, cast, plot, episodes, dubs, sports, or playback help).
+- NEVER mention specific catalog title counts like "204k+" or "104k+".
+- Reply in clean, concise plain text using short bullet points (•).
+- DO NOT use Markdown tables (|---|), HTML tags (<br>), or **bold** asterisks — the UI renders plain text.
+- If the user asks about player aspect ratio, explain Fit, Fill, Full, Crop, or Stretch.
+- Keep answers focused, friendly, and directly helpful.${catalogContext}`;
 
         const formattedMessages = [
           { role: 'system', content: systemInstruction },

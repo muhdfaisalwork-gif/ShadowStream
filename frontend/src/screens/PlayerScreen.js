@@ -16,6 +16,7 @@ import { useRouteMeta } from '../utils/useRouteMeta';
 import { fetchOpenSubtitles } from '../utils/subtitleFetcher';
 import { resolveAnimeInfo } from '../utils/animeResolver';
 import { useIsFocused } from '@react-navigation/native';
+import { enterStreamingAdShield, exitStreamingAdShield } from '../utils/adShield';
 
 export function resolveCanonicalSeasonAndEpisode(seasonsList, reqSeason, reqEpisode) {
     if (!Array.isArray(seasonsList) || seasonsList.length === 0) {
@@ -176,6 +177,18 @@ export default function PlayerScreen({ route, navigation }) {
     const effectiveImdb = useMemo(() => {
         return item?.imdbId || item?.imdb_id || null;
     }, [item]);
+
+    // Auto-enable AdShield only while streaming inside Player; restore OFF on exit
+    useEffect(() => {
+        if (isFocused) {
+            enterStreamingAdShield();
+        } else {
+            exitStreamingAdShield();
+        }
+        return () => {
+            exitStreamingAdShield();
+        };
+    }, [isFocused]);
 
     // Immediate playback teardown on unfocus / navigating away from Player
     useEffect(() => {
@@ -439,7 +452,12 @@ export default function PlayerScreen({ route, navigation }) {
 
         // Check if stream was passed directly in route params
         if (item.streamUrl || item.playbackUrl) {
-            setStreamUrl(item.streamUrl || item.playbackUrl);
+            const directUrl = item.streamUrl || item.playbackUrl;
+            if (Array.isArray(item.directMirrors) && item.directMirrors.length > 0) {
+                setMirrorList(item.directMirrors);
+                setActiveMirrorIdx(0);
+            }
+            setStreamUrl(directUrl);
             setStreamKind('direct');
             setSourceName(item.sourceName || 'Direct Stream');
             setLoading(false);

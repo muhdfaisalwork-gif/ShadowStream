@@ -241,12 +241,41 @@ export default function SportsScreen({ navigation }) {
     }, [hubData, selectedCategory, searchQuery]);
 
     const handlePlayChannel = useCallback((channel) => {
+        const proxyFallback = channel.proxyUrl || (channel.directUrl ? `https://ssmoviestvs.site/api/v1/sports/proxy?url=${encodeURIComponent(channel.directUrl)}` : null);
+        const primaryUrl = channel.url || proxyFallback;
+        const mirrorUrls = [];
+        const addMirror = (u, label) => {
+            if (!u || mirrorUrls.some(m => m.url === u)) return;
+            mirrorUrls.push({
+                url: u,
+                mirror: u,
+                playbackUrl: u,
+                provider: u.includes('/sports/proxy') ? 'live_hls_proxy' : 'live_hls_direct',
+                label,
+                sourceName: label,
+                kind: 'direct',
+                quality: channel.quality || 'HD',
+                isLive: true
+            });
+        };
+        addMirror(primaryUrl, `${channel.name} (Primary Live)`);
+        if (proxyFallback && proxyFallback !== primaryUrl) addMirror(proxyFallback, `${channel.name} (CORS Relay)`);
+        if (channel.directUrl && channel.directUrl !== primaryUrl) addMirror(channel.directUrl, `${channel.name} (Direct Stream)`);
+        if (Array.isArray(channel.mirrors)) {
+            channel.mirrors.forEach((mUrl, idx) => {
+                if (mUrl && typeof mUrl === 'string') {
+                    const proxied = `https://ssmoviestvs.site/api/v1/sports/proxy?url=${encodeURIComponent(mUrl)}`;
+                    addMirror(proxied, `${(channel.category || 'sports').toUpperCase()} Backup ${idx + 1}`);
+                }
+            });
+        }
         navigation.navigate('Player', {
             item: {
                 id: channel.id,
                 title: channel.name,
                 type: 'live_tv',
-                streamUrl: channel.url,
+                streamUrl: primaryUrl,
+                directMirrors: mirrorUrls,
                 poster: channel.logo,
                 quality: channel.quality,
                 category: channel.category,

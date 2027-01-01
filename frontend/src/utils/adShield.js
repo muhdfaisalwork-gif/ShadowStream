@@ -21,7 +21,7 @@ function readStoredPreference() {
             if (val !== null) return val === 'true' || val === '1';
         }
     } catch (_) {}
-    return true; // Default to ON
+    return false; // Default OFF while browsing so site/app ads earn revenue; auto-enabled on stream start
 }
 
 function writeStoredPreference(val) {
@@ -397,15 +397,22 @@ export function getBlockedCount() {
     return blockedCount;
 }
 
-/** Set No Ads status and notify listeners */
-export function setNoAdsActive(enabled) {
+let streamingAutoShield = false;
+
+/** Apply AdShield state internally (optionally without persisting browsing preference). */
+function applyNoAdsState(enabled, persist = true) {
     const bool = Boolean(enabled);
-    if (noAdsActive === bool) return;
+    if (noAdsActive === bool) {
+        if (persist) {
+            try { writeStoredPreference(bool); } catch (_) {}
+        }
+        return;
+    }
     noAdsActive = bool;
 
-    try {
-        writeStoredPreference(bool);
-    } catch (_) {}
+    if (persist) {
+        try { writeStoredPreference(bool); } catch (_) {}
+    }
 
     if (installed) {
         syncAdSenseSuppressionCss(bool);
@@ -422,6 +429,28 @@ export function setNoAdsActive(enabled) {
             window.dispatchEvent(new CustomEvent('shadowstream:noads-change', { detail: { enabled: bool } }));
         } catch (_) {}
     }
+}
+
+/** Automatically enable AdShield while user is actively streaming video/live TV. */
+export function enterStreamingAdShield() {
+    streamingAutoShield = true;
+    applyNoAdsState(true, false);
+}
+
+/** Restore user's browsing AdShield preference (default OFF) after leaving the player. */
+export function exitStreamingAdShield() {
+    streamingAutoShield = false;
+    const pinned = readStoredPreference();
+    applyNoAdsState(pinned, false);
+}
+
+export function isStreamingAutoShieldActive() {
+    return streamingAutoShield;
+}
+
+/** Set No Ads status and notify listeners */
+export function setNoAdsActive(enabled) {
+    applyNoAdsState(enabled, true);
 }
 
 /** Toggle No Ads mode between ON and OFF */
@@ -806,6 +835,9 @@ export const __adShield = {
     isAllowedEmbedHost,
     isNoAdsActive,
     setNoAdsActive,
+    enterStreamingAdShield,
+    exitStreamingAdShield,
+    isStreamingAutoShieldActive,
     toggleNoAds,
     getBlockedCount,
     recordBlocked,

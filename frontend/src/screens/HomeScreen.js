@@ -11,6 +11,7 @@ import MediaCard from '../components/MediaCard';
 import CategoryRow from '../components/CategoryRow';
 import SkeletonGrid from '../components/SkeletonGrid';
 import SurpriseModal from '../components/SurpriseModal';
+import OrbitDiscoveryModal from '../components/OrbitDiscoveryModal';
 import AdSenseBanner from '../components/AdSenseBanner';
 import { getApiBase } from '../utils/api';
 import { Storage, HistoryAPI, WatchlistAPI } from '../utils/storage';
@@ -90,6 +91,21 @@ export default function HomeScreen({ navigation }) {
     const [loading, setLoading] = useState(true);
     const [apiStatus, setApiStatus] = useState('loading'); // 'loading' | 'ok' | 'unreachable'
     const [surpriseOpen, setSurpriseOpen] = useState(false);
+    const [orbitOpen, setOrbitOpen] = useState(false);
+    const [heroAudioIdx, setHeroAudioIdx] = useState(0);
+    const HERO_AUDIO_MODES = [
+        { code: null, label: 'Audio: Original' },
+        { code: 'hi', label: 'Audio: Hindi' },
+        { code: 'ur', label: 'Audio: Urdu' },
+        { code: 'en', label: 'Audio: English' },
+        { code: 'fa', label: 'Audio: Persian' },
+        { code: 'es', label: 'Audio: Spanish' },
+        { code: 'ar', label: 'Audio: Arabic' },
+        { code: 'tr', label: 'Audio: Turkish' },
+        { code: 'ja', label: 'Audio: Japanese' },
+        { code: 'ko', label: 'Audio: Korean' },
+    ];
+    const activeHeroAudio = HERO_AUDIO_MODES[heroAudioIdx] || HERO_AUDIO_MODES[0];
     const [selectedTrendingCountry, setSelectedTrendingCountry] = useState('GLOBAL');
     const [countryTrendingItems, setCountryTrendingItems] = useState([]);
     const [countryTrendingLoading, setCountryTrendingLoading] = useState(false);
@@ -422,11 +438,26 @@ export default function HomeScreen({ navigation }) {
                             <View style={styles.heroActionsRow}>
                                 <TouchableOpacity
                                     style={styles.heroPrimaryBtn}
-                                    onPress={() => navigation.navigate('Player', { slug: hero.slug || String(hero.id), item: hero })}
+                                    onPress={() => navigation.navigate('Player', {
+                                        slug: hero.slug || String(hero.id),
+                                        item: hero,
+                                        ...(activeHeroAudio.code ? { targetLanguage: activeHeroAudio.code } : {})
+                                    })}
                                     activeOpacity={0.8}
                                 >
                                     <Text style={styles.heroPrimaryBtnIcon}>▶</Text>
                                     <Text style={styles.heroPrimaryBtnText}>Watch Now</Text>
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    style={styles.heroSecondaryBtn}
+                                    onPress={() => setHeroAudioIdx(i => (i + 1) % HERO_AUDIO_MODES.length)}
+                                    activeOpacity={0.8}
+                                    accessibilityRole="button"
+                                    accessibilityLabel="Cycle preferred audio or dub language"
+                                >
+                                    <Text style={styles.heroSecondaryBtnIcon}>🎙️</Text>
+                                    <Text style={styles.heroSecondaryBtnText}>{activeHeroAudio.label}</Text>
                                 </TouchableOpacity>
 
                                 <TouchableOpacity
@@ -464,6 +495,48 @@ export default function HomeScreen({ navigation }) {
                     </View>
                 )}
 
+                {/* ◎ Afterlight-inspired Quick Discovery Bar */}
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8, flexDirection: 'row', alignItems: 'center' }}
+                >
+                    <TouchableOpacity
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#c4f82a', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}
+                        onPress={() => setOrbitOpen(true)}
+                        accessibilityRole="button"
+                        accessibilityLabel="Open Orbit mood poster spinner"
+                    >
+                        <Text style={{ color: '#0a0b0f', fontWeight: '800', fontSize: 13 }}>◎ Orbit</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999 }}
+                        onPress={() => setSurpriseOpen(true)}
+                        accessibilityRole="button"
+                        accessibilityLabel="Open Surprise Me picker"
+                    >
+                        <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 13 }}>🎲 Surprise Me</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999 }}
+                        onPress={() => navigation.navigate('Movies', { filter: 'dual_audio' })}
+                    >
+                        <Text style={{ color: '#22d3ee', fontWeight: '700', fontSize: 13 }}>🎙️ Audio & Dubs</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999 }}
+                        onPress={() => navigation.navigate('Sports')}
+                    >
+                        <Text style={{ color: '#facc15', fontWeight: '700', fontSize: 13 }}>🏆 Live Sports</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999 }}
+                        onPress={() => navigation.navigate('Search')}
+                    >
+                        <Text style={{ color: '#e2e8f0', fontWeight: '700', fontSize: 13 }}>✨ Tonight</Text>
+                    </TouchableOpacity>
+                </ScrollView>
+
                 {/* 🎲 Surprise Me — Random title discovery picker */}
                 <View style={styles.surpriseRow}>
                     <TouchableOpacity
@@ -477,7 +550,7 @@ export default function HomeScreen({ navigation }) {
                         <View style={styles.surpriseTextCol}>
                             <Text style={styles.surpriseEyebrow}>CAN'T DECIDE?</Text>
                             <Text style={styles.surpriseTitle}>Surprise Me</Text>
-                            <Text style={styles.surpriseSub}>Random pick across 13k+ titles — rated 7.0+</Text>
+                            <Text style={styles.surpriseSub}>Instant top-rated pick across our global catalog — rated 7.0+</Text>
                         </View>
                         <Text style={styles.surpriseArrow}>›</Text>
                     </TouchableOpacity>
@@ -537,7 +610,7 @@ export default function HomeScreen({ navigation }) {
                                 <View style={[styles.livePulseDot, { backgroundColor: '#EF4444' }]} />
                                 <Text style={styles.sectionTitle}>Live Sports & Channels</Text>
                                 <View style={[styles.liveTagBadge, { backgroundColor: 'rgba(239, 68, 68, 0.2)', borderColor: '#EF4444' }]}>
-                                    <Text style={[styles.liveTagBadgeText, { color: '#EF4444' }]}>400+ LIVE</Text>
+                                    <Text style={[styles.liveTagBadgeText, { color: '#EF4444' }]}>VERIFIED LIVE</Text>
                                 </View>
                             </View>
                             <TouchableOpacity onPress={() => navigation.navigate('Sports')} activeOpacity={0.7}>
@@ -554,19 +627,42 @@ export default function HomeScreen({ navigation }) {
                                     <HomeSportsChannelCard
                                         channel={channel}
                                         cardWidth={responsive.cardWidth}
-                                        onPress={(ch) => navigation.navigate('Player', {
-                                            item: {
-                                                id: ch.id,
-                                                title: ch.name,
-                                                type: 'live_tv',
-                                                streamUrl: ch.url,
-                                                poster: ch.logo,
-                                                category: ch.category,
-                                                quality: ch.quality,
-                                                isLive: true,
-                                                sourceName: `${ch.name} (Live HLS)`
-                                            }
-                                        })}
+                                        onPress={(ch) => {
+                                            const proxyFallback = ch.proxyUrl || (ch.directUrl ? `https://ssmoviestvs.site/api/v1/sports/proxy?url=${encodeURIComponent(ch.directUrl)}` : null);
+                                            const primaryUrl = ch.url || proxyFallback;
+                                            const mirrorUrls = [];
+                                            const addM = (u, lbl) => {
+                                                if (!u || mirrorUrls.some(m => m.url === u)) return;
+                                                mirrorUrls.push({
+                                                    url: u,
+                                                    mirror: u,
+                                                    playbackUrl: u,
+                                                    provider: u.includes('/sports/proxy') ? 'live_hls_proxy' : 'live_hls_direct',
+                                                    label: lbl,
+                                                    sourceName: lbl,
+                                                    kind: 'direct',
+                                                    quality: ch.quality || 'HD',
+                                                    isLive: true
+                                                });
+                                            };
+                                            addM(primaryUrl, `${ch.name} (Primary Live)`);
+                                            if (proxyFallback && proxyFallback !== primaryUrl) addM(proxyFallback, `${ch.name} (CORS Relay)`);
+                                            if (ch.directUrl && ch.directUrl !== primaryUrl) addM(ch.directUrl, `${ch.name} (Direct Stream)`);
+                                            navigation.navigate('Player', {
+                                                item: {
+                                                    id: ch.id,
+                                                    title: ch.name,
+                                                    type: 'live_tv',
+                                                    streamUrl: primaryUrl,
+                                                    directMirrors: mirrorUrls,
+                                                    poster: ch.logo,
+                                                    category: ch.category,
+                                                    quality: ch.quality,
+                                                    isLive: true,
+                                                    sourceName: `${ch.name} (Live HLS)`
+                                                }
+                                            });
+                                        }}
                                     />
                                 </View>
                             ))}
@@ -788,6 +884,24 @@ export default function HomeScreen({ navigation }) {
                 visible={surpriseOpen}
                 onClose={() => setSurpriseOpen(false)}
                 navigation={navigation}
+            />
+
+            <OrbitDiscoveryModal
+                visible={orbitOpen}
+                onClose={() => setOrbitOpen(false)}
+                items={[
+                    ...heroSlides,
+                    ...categories.flatMap(c => Array.isArray(c.items) ? c.items.slice(0, 12) : []),
+                    ...featured,
+                ]}
+                onWatch={(selected) => {
+                    setOrbitOpen(false);
+                    navigation.navigate('Player', { slug: selected.slug || String(selected.id), item: selected });
+                }}
+                onDetails={(selected) => {
+                    setOrbitOpen(false);
+                    handleSelectMedia(selected);
+                }}
             />
 
             <MobileTabBar navigation={navigation} activeRoute="Home" />

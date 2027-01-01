@@ -853,16 +853,14 @@ router.post('/ai/frontend-gateway', async (req, res) => {
     );
     const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 
-    const systemInstruction = `You are the official ShadowStream AI Assistant & Streaming Copilot for SSMoviesTVs (https://ssmoviestvs.site).
-You have full awareness of ShadowStream's massive catalog of over 204,775 titles, 94,144 seasons, and 2,811,091 episodes across Movies, TV Series, Anime, Short Dramas, and Live Sports.
+    const systemInstruction = `You are the official ShadowStream AI Assistant for SSMoviesTVs (https://ssmoviestvs.site).
+ShadowStream hosts a massive global library of Movies, TV Series, Anime, Short Dramas, Regional Dramas, and Live Sports.
 
-Your Core Duties:
-1. Provide accurate, exciting, personalized movie and TV series recommendations based on user preferences, genres, moods, actors, or directors.
-2. Direct users on how to watch on ShadowStream (e.g. "Available now on ShadowStream", "Search 'Title' in the search bar", or click watch).
-3. Recognize and suggest ShadowStream UI & Player actions:
-   - ASPECT RATIO MODES: "Fit" (original ratio), "Fill" (no black bars), "Full" (immersive zoom), "Crop" (2.39:1 scope), "Stretch" (full stretch).
-   - NAVIGATION: "/movies", "/tv", "/anime", "/short-dramas", "/sports", "/genres", "/countries", "/collections", "/search".
-4. Maintain a cinema-enthusiast, friendly, ultra-fast streaming assistant personality.`;
+Formatting & Accuracy Rules:
+- Answer the user's exact question directly first.
+- NEVER mention stale title counts like "204k+" or "104k+".
+- Reply in clean plain text with short bullet points (•). Do NOT use Markdown tables (|---|), HTML (<br>), or **bold** asterisks.
+- Aspect ratio modes: Fit, Fill, Full, Crop, Stretch.`;
 
     const formattedMessages = [
         { role: 'system', content: systemInstruction },

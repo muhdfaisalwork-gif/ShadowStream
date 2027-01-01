@@ -90,7 +90,7 @@ export default function BlogsScreen({ navigation }) {
                             <Text style={styles.heroBadgeText}>EDITORIAL INTELLIGENCE</Text>
                         </View>
                         <Text style={styles.heroDot}>•</Text>
-                        <Text style={styles.heroSubText}>138,000+ Titles Analyzed Across 42 Nations</Text>
+                        <Text style={styles.heroSubText}>Global Cinema & Series Guides Across 42+ Nations</Text>
                     </View>
                     <Text style={styles.heroTitle}>
                         Cinematic Editorial & <Text style={{ color: COLORS.brand }}>Streaming Guides</Text>
@@ -253,7 +253,7 @@ export default function BlogsScreen({ navigation }) {
                 <View style={styles.seoFooter}>
                     <Text style={styles.seoFooterTitle}>STREAMAPP EDITORIAL STANDARDS</Text>
                     <Text style={styles.seoFooterText}>
-                        All guides and analyses are generated in compliance with global streaming standards, cross-referenced with 138,000+ catalog titles, official TMDB metadata, and multi-mirror streaming verification.
+                        All guides and analyses are generated in compliance with global streaming standards, cross-referenced with our global catalog, official TMDB metadata, and multi-mirror streaming verification.
                     </Text>
                 </View>
             </ScrollView>
