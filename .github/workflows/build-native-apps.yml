@@ -45,17 +45,23 @@ jobs:
       - name: Build Frontend Dist
         working-directory: frontend
         run: npm ci && npx expo export -p web
-      - name: Install Pillow & Generate Keystore
+      - name: Install Pillow & Restore Permanent Keystore
+        env:
+          SHADOWSTREAM_KEYSTORE_BASE64: ${{ secrets.SHADOWSTREAM_KEYSTORE_BASE64 }}
+          SHADOWSTREAM_KEYSTORE_PASS: ${{ secrets.SHADOWSTREAM_KEYSTORE_PASS }}
         run: |
           pip install pillow
           mkdir -p .secrets
-          keytool -genkeypair -v -keystore .secrets/shadowstream-upload.keystore \
-            -alias shadowstream -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass shadowstream2026 -keypass shadowstream2026 \
-            -dname "CN=ShadowStream, OU=Mobile, O=ShadowStream, L=Global, S=Global, C=US"
+          if [ -z "$SHADOWSTREAM_KEYSTORE_BASE64" ] || [ -z "$SHADOWSTREAM_KEYSTORE_PASS" ]; then
+            echo "FATAL: SHADOWSTREAM_KEYSTORE_BASE64 or SHADOWSTREAM_KEYSTORE_PASS secret is missing!"
+            exit 1
+          fi
+          printf '%s' "$SHADOWSTREAM_KEYSTORE_BASE64" | base64 -d > .secrets/shadowstream-upload.keystore
+          test -s .secrets/shadowstream-upload.keystore
+          echo "Restored permanent keystore ($(wc -c < .secrets/shadowstream-upload.keystore) bytes)"
       - name: Build Signed ShadowStream.apk
         env:
-          SHADOWSTREAM_KEYSTORE_PASS: shadowstream2026
+          SHADOWSTREAM_KEYSTORE_PASS: ${{ secrets.SHADOWSTREAM_KEYSTORE_PASS }}
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           BT_DIR=$(ls -d "${SDK_DIR}/build-tools"/35.* "${SDK_DIR}/build-tools"/34.* 2>/dev/null | sort -V | tail -n 1)
