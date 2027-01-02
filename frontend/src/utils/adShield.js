@@ -57,39 +57,17 @@ const FIRST_PARTY = [
     'opensubtitles.com',
 ];
 
-/** Player embed hosts allowed ONLY inside player iframes (never as popup/link targets when AdShield is ON). */
+/** Verified player embed hosts allowed ONLY inside player iframes (never as popup/link targets when AdShield is ON). */
 const EMBED_HOSTS = [
     'vidstuck.cc',
-    'vidy.st',
-    'donkey.to',
-    'vidsrc.to',
-    'vidsrc.me',
-    'vidsrc.rip',
-    'vidsrc.sh',
-    'vidsrc.pm',
-    'vidsrc.net',
-    'vidsrc.xyz',
-    'vidsrc.in',
-    '2embed.cc',
-    '2embed.skin',
-    '2embed.org',
-    '2embed.to',
-    'nontongo.win',
     'vidlink.pro',
     'vidlink.org',
-    'multiembed.mov',
-    'superembed.stream',
-    'embed.su',
-    'moviesapi.club',
-    'autoembed.co',
-    'autoembed.cc',
+    'animesalt.cx',
+    'animesalt.pw',
     'youtube.com',
     'youtube-nocookie.com',
     'dailymotion.com',
     'geo.dailymotion.com',
-    'imdb.su',
-    'player.imdb.su',
-    'stellarconductornexus.com',
 ];
 
 /** Google AdSense / DoubleClick domains blocked under Option B when No Ads is ON. */

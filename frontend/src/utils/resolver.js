@@ -105,9 +105,12 @@ export async function resolveMirrors(mirrors, ctx) {
             if (m.format === 'video' && m.url) {
                 return { ...m, direct: { url: m.url, type: guessType(m.url) }, resolveMode: 'direct' };
             }
-            // 2. Known iframe embed providers - skip redundant remote worker round-trips for instantaneous loading
+            // 2. Known verified iframe embed providers - skip redundant remote worker round-trips for instantaneous loading
+            const provLower = String(m.provider || '').toLowerCase();
             if (m.format === 'embed' || m.resolveMode === 'iframe_only' ||
-                ['vidstuck', 'vidstuck_imdb', 'nontongo', 'nontongo_imdb', 'vidsrc_rip', 'vidsrc', '2embed', 'smashystream', 'vidlink', 'vidlink_sub', 'vidlink_dub'].includes(String(m.provider || '').toLowerCase())) {
+                ['vidstuck', 'vidstuck_imdb', 'vidlink', 'vidlink_sub', 'vidlink_dub'].includes(provLower) ||
+                provLower.startsWith('vidstuck_dub_') ||
+                provLower.startsWith('animesalt_')) {
                 return { ...m, direct: null, resolveMode: 'iframe_only', mirror: m.url };
             }
             // 3. Fallback to worker resolver

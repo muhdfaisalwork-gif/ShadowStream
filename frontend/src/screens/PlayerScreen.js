@@ -628,39 +628,31 @@ export default function PlayerScreen({ route, navigation }) {
                 const dyn = [];
                 if (finalTmdb) {
                     if (isMovie) {
-                        // 2. VidStuck - Sub-200ms Ultra Fast Universal HTML5 Streaming (Primary donkey.to backup)
                         dyn.push({ source: 'vidstuck', sourceName: 'VidStuck Ultra Fast (HD)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/movie/${finalTmdb}?loading=2&color=FFA500` });
-                        dyn.push({ source: 'vidsrc', sourceName: 'VidSrc HD', kind: 'embed', playbackUrl: `https://vidsrc.to/embed/movie/${finalTmdb}` });
-                        dyn.push({ source: '2embed', sourceName: '2Embed Multi-Server', kind: 'embed', playbackUrl: `https://www.2embed.cc/embed/tmdb/movie?id=${finalTmdb}` });
-                        dyn.push({ source: 'nontongo', sourceName: 'NontonGo HD', kind: 'embed', playbackUrl: `https://www.NontonGo.win/embed/movie/${finalTmdb}` });
                         dyn.push({ source: 'vidlink', sourceName: 'Vidlink (Ad-Free HD)', kind: 'embed', playbackUrl: `https://vidlink.pro/movie/${finalTmdb}` });
                     } else {
-                        // 2. VidStuck - Sub-200ms Ultra Fast Universal HTML5 TV Streaming (Primary donkey.to backup)
                         dyn.push({ source: 'vidstuck', sourceName: 'VidStuck Ultra Fast (HD)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}?loading=2&color=FFA500` });
-                        dyn.push({ source: 'vidsrc', sourceName: 'VidSrc HD', kind: 'embed', playbackUrl: `https://vidsrc.to/embed/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
-                        dyn.push({ source: '2embed', sourceName: '2Embed Multi-Server', kind: 'embed', playbackUrl: `https://www.2embed.cc/embed/tmdb/tv?id=${finalTmdb}&s=${activeS || 1}&e=${activeE || 1}` });
-                        dyn.push({ source: 'nontongo', sourceName: 'NontonGo HD', kind: 'embed', playbackUrl: `https://www.NontonGo.win/embed/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
                         dyn.push({ source: 'vidlink', sourceName: 'Vidlink (Ad-Free HD)', kind: 'embed', playbackUrl: `https://vidlink.pro/tv/${finalTmdb}/${activeS || 1}/${activeE || 1}` });
                     }
                 }
                 if (effectiveImdb) {
                     if (isMovie) {
                         dyn.push({ source: 'vidstuck_imdb', sourceName: 'VidStuck (IMDb Server)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/movie/${effectiveImdb}?loading=2` });
-                        // vidy_imdb removed
-                        dyn.push({ source: 'vidsrc_imdb', sourceName: 'VidSrc (IMDb)', kind: 'embed', playbackUrl: `https://vidsrc.me/embed/movie?imdb=${effectiveImdb}` });
                     } else {
                         dyn.push({ source: 'vidstuck_imdb', sourceName: 'VidStuck (IMDb Server)', kind: 'embed', playbackUrl: `https://vidstuck.cc/embed/tv/${effectiveImdb}/${activeS || 1}/${activeE || 1}?loading=2` });
-                        // vidy_imdb removed
-                        dyn.push({ source: 'vidsrc_imdb', sourceName: 'VidSrc (IMDb)', kind: 'embed', playbackUrl: `https://vidsrc.me/embed/tv?imdb=${effectiveImdb}&season=${activeS || 1}&episode=${activeE || 1}` });
                     }
                 }
                 sourcesToUse = dyn;
             }
             if (Array.isArray(sourcesToUse)) {
+                const REMOVED_SOURCES = ['vidy', 'nontongo', 'vidsrc', '2embed', 'vidsrc_rip', 'playimdb', 'vidsrc_imdb'];
+                const REMOVED_HOSTS = ['vidy.st', 'nontongo.win', 'vidsrc.to', 'vidsrc.me', 'vidsrc.sh', 'vidsrc.rip', '2embed.', 'player.imdb.su', 'imdb.su'];
                 sourcesToUse = sourcesToUse.filter(s => {
                     const src = String(s.source || '').toLowerCase();
                     const url = String(s.playbackUrl || s.url || '').toLowerCase();
-                    return !src.includes('vidy') && !url.includes('vidy.st');
+                    if (REMOVED_SOURCES.some(b => src.includes(b))) return false;
+                    if (REMOVED_HOSTS.some(h => url.includes(h))) return false;
+                    return true;
                 });
             }
 
@@ -673,36 +665,24 @@ export default function PlayerScreen({ route, navigation }) {
                         'archive_org',
                         'direct',
                         'vidstuck',
-                        'nontongo',
-                        'vidsrc',
-                        '2embed',
-                        'vidstuck_imdb',
-                        'vidsrc_imdb',
                         'vidlink_dub',
                         'vidlink_sub',
                         'vidlink',
-                        'vidsrc_rip',
-                        'playimdb',
+                        'vidstuck_imdb',
                     ]
                     : [
                         'archive_org',
                         'direct',
                         'vidstuck',
-                        'nontongo',
-                        'vidsrc',
-                        '2embed',
-                        'vidstuck_imdb',
-                        'vidsrc_imdb',
                         'vidlink_dub',
                         'vidlink_sub',
                         'vidlink',
-                        'vidsrc_rip',
-                        'playimdb',
+                        'vidstuck_imdb',
                         'youtube_official',
                         'youtube_alt',
                         'dailymotion_regional',
                     ];
-                const MAX_MIRRORS = 12;
+                const MAX_MIRRORS = 8;
 
                 const byProvider = new Map();
                 for (const a of sourcesToUse) {
